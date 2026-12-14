@@ -1,0 +1,155 @@
+2026-04-23 09:19:28 [INFO] 🚀 Process for trade ny230426092000a started.
+2026-04-23 09:19:28 [INFO] ✅ Database initialized
+2026-04-23 09:19:28 [INFO] ✅ EventBus initialized
+2026-04-23 09:19:28 [INFO] 📋 Priority: HEDGE(1) > SL(2) > SQF(3) > ROLL(4) > MON(5)
+2026-04-23 09:19:28 [INFO] ✅ Global EventBus set
+2026-04-23 09:19:28 [INFO] ✅ Local event bus initialized for ny230426092000a
+2026-04-23 09:19:28 [INFO] ✅ Handler registered: hedge_needed
+2026-04-23 09:19:28 [INFO] ✅ Handler registered: sl_triggered
+2026-04-23 09:19:28 [INFO] ✅ Handler registered: square_off_needed
+2026-04-23 09:19:28 [INFO] ✅ Handler registered: time_to_square_off
+2026-04-23 09:19:28 [INFO] ✅ Handler registered: partial_square_off_needed
+2026-04-23 09:19:28 [INFO] ✅ Handler registered: roll_needed
+2026-04-23 09:19:28 [INFO] ✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll
+2026-04-23 09:19:28 [INFO] Worker cache seeded with 2 orders for ny230426092000a.
+2026-04-23 09:19:28 [INFO] ✅ Market Data Client initialized.
+2026-04-23 09:19:28 [INFO] ✅ SLMonitor initialized: ny230426092000a
+2026-04-23 09:19:28 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 09:20:00
+2026-04-23 09:19:28 [INFO] ✅ HedgeMonitor initialized: ny230426092000a
+2026-04-23 09:19:28 [INFO]    Interval: 60.0s | Start: 09:20:00
+2026-04-23 09:19:28 [INFO] ✅ RollMonitor initialized: ny230426092000a
+2026-04-23 09:19:28 [INFO]    Interval: 60.0s | Start: 09:20:00 | Div: 2.0
+2026-04-23 09:19:28 [INFO] ✅ SquareOffMonitor initialized for ny230426092000a at 15:27:00
+2026-04-23 09:19:28 [INFO] ✅ StraddlePriceMonitor initialized: ny230426092000a | Interval: 10.0s
+2026-04-23 09:19:28 [INFO] ✅ All monitors initialized for ny230426092000a
+2026-04-23 09:19:28 [INFO] ✅ TradeManager created: ny230426092000a
+2026-04-23 09:19:28 [INFO] 📊 Starting all monitors for trade: ny230426092000a
+2026-04-23 09:19:28 [INFO] 🛡️ SLMonitor enabled: ny230426092000a | First check in 31s
+2026-04-23 09:19:28 [INFO] ✅ HedgeMonitor enabled for ny230426092000a | First check in 31s
+2026-04-23 09:19:28 [INFO] 🔄 RollMonitor enabled: ny230426092000a | First check in 31s
+2026-04-23 09:19:28 [INFO] ⏹️ SquareOffMonitor enabled: ny230426092000a | Exit at 15:27:00
+2026-04-23 09:19:28 [INFO] 🎯 StraddlePriceMonitor enabled: ny230426092000a | Initial HWM: 420.40
+2026-04-23 09:19:28 [INFO] 📨 Command received: UPDATE_CONFIG for ny230426092000a
+2026-04-23 09:19:28 [INFO] [ny230426092000a] Updating configuration: {'symbol': 'NIFTY', 'size': 1, 'entry_time': '09:20:00', 'exit_time': '15:27:00', 'sl_bps': 14, 'hedge_div': 57, 'straddle_div': 4, 'roll_straddle_div': 0.2, 'hedge_monitor_interval': 60.0, 'sl_monitor_interval': 60.0, 'roll_monitor_interval': 60.0, 'roll_flag_check_interval': 60.0, 'hedge_frac': 1.0, 'straddle_price_drop_trigger': 0.0, 'straddle_price_monitor_interval': 10.0, 'hedge_start_time': '09:20:00', 'sl_start_time': '09:20:00', 'roll_start_time': '09:20:00', 'order_lots_per_call': 1, 'buy_buffer': 2, 'sell_buffer': 2}
+2026-04-23 09:19:28 [INFO] 🛑 Stopping all monitors for trade: ny230426092000a
+2026-04-23 09:19:28 [INFO] 🛑 SLMonitor disabled: ny230426092000a
+2026-04-23 09:19:28 [INFO] 🛑 HedgeMonitor disabled for ny230426092000a.
+2026-04-23 09:19:28 [INFO] 🛑 RollMonitor disabled: ny230426092000a
+2026-04-23 09:19:28 [INFO] 🛑 SquareOffMonitor disabled for ny230426092000a.
+2026-04-23 09:19:28 [INFO] 🛑 StraddlePriceMonitor disabled: ny230426092000a
+2026-04-23 09:19:28 [INFO] 🚌 EventBus processing started
+2026-04-23 09:19:28 [INFO] 🚀 Listening to Market Data Service stream on tcp://localhost:5561...
+2026-04-23 09:19:28 [INFO] 💾 Straddle saved: ny230426092000a
+2026-04-23 09:19:28 [INFO] [ny230426092000a] Updated config saved to DB.
+2026-04-23 09:19:28 [INFO] ✅ SLMonitor initialized: ny230426092000a
+2026-04-23 09:19:28 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 09:20:00
+2026-04-23 09:19:28 [INFO] ✅ HedgeMonitor initialized: ny230426092000a
+2026-04-23 09:19:28 [INFO]    Interval: 60.0s | Start: 09:20:00
+2026-04-23 09:19:28 [INFO] ✅ RollMonitor initialized: ny230426092000a
+2026-04-23 09:19:28 [INFO]    Interval: 60.0s | Start: 09:20:00 | Div: 0.2
+2026-04-23 09:19:28 [INFO] ✅ SquareOffMonitor initialized for ny230426092000a at 15:27:00
+2026-04-23 09:19:28 [INFO] ✅ StraddlePriceMonitor initialized: ny230426092000a | Interval: 10.0s
+2026-04-23 09:19:28 [INFO] ✅ All monitors initialized for ny230426092000a
+2026-04-23 09:19:28 [INFO] 📊 Starting all monitors for trade: ny230426092000a
+2026-04-23 09:19:28 [INFO] 🛡️ SLMonitor enabled: ny230426092000a | First check in 31s
+2026-04-23 09:19:28 [INFO] ✅ HedgeMonitor enabled for ny230426092000a | First check in 31s
+2026-04-23 09:19:28 [INFO] 🔄 RollMonitor enabled: ny230426092000a | First check in 31s
+2026-04-23 09:19:28 [INFO] ⏹️ SquareOffMonitor enabled: ny230426092000a | Exit at 15:27:00
+2026-04-23 09:19:28 [INFO] 🎯 StraddlePriceMonitor enabled: ny230426092000a | Initial HWM: 420.40
+2026-04-23 09:19:28 [INFO] ✅ [ny230426092000a] Monitors restarted with new config.
+2026-04-23 09:19:29 [INFO] Received and updated option chain for NIFTY via ZMQ.
+2026-04-23 09:19:30 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-04-23 09:19:31 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-04-23 09:19:32 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-04-23 09:19:32 [INFO] Received and updated option chain for SENSEX via ZMQ.
+2026-04-23 09:19:33 [INFO] Received and updated option chain for BANKEX via ZMQ.
+2026-04-23 09:19:45 [INFO] Received and updated option chain for NIFTY via ZMQ.
+2026-04-23 09:19:45 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-04-23 09:19:47 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-04-23 09:19:47 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-04-23 09:19:48 [INFO] Received and updated option chain for SENSEX via ZMQ.
+2026-04-23 09:19:49 [INFO] Received and updated option chain for BANKEX via ZMQ.
+2026-04-23 09:19:56 [INFO] 📨 Command received: SQUARE_OFF for ny230426092000a
+2026-04-23 09:19:56 [WARNING] Process for trade ny230426092000a not found. Executing square-off in main process.
+2026-04-23 09:19:56 [INFO] ℹ️  Trade ny230426092000a marked as 'closing' to prevent concurrent actions.
+2026-04-23 09:19:56 [WARNING] ⚠️ Could not find TradeManager for ny230426092000a to stop monitors, but proceeding with square-off.
+2026-04-23 09:19:56 [INFO] ✅ Status updated: ny230426092000a -> SQUARING-OFF
+2026-04-23 09:19:56 [INFO] 🔄 Status updated: ny230426092000a -> SQUARING-OFF (monitors will now pause)
+2026-04-23 09:19:56 [INFO] 🛡️  Checking for delta neutralization before squaring off ny230426092000a...
+2026-04-23 09:19:56 [INFO] 🔌 ZMQ PUSH socket connected to snapshot service (force) on port 5567
+2026-04-23 09:19:56 [INFO] ⚡ Force snapshot triggered for ny230426092000a via ZMQ.
+2026-04-23 09:19:56 [INFO] ✅ Delta (1.77) is within tolerance (65.0). No pre-square-off hedge needed.
+2026-04-23 09:19:56 [INFO] 🔄 Auto-initializing OrderExecutor for worker (User: 213)
+2026-04-23 09:19:56 [INFO]    Using clientID: '*****' for order placement in worker.
+2026-04-23 09:19:56 [INFO] ✅ OrderExecutor initialized (max_concurrent=20)
+2026-04-23 09:19:56 [INFO] ✅ Global OrderExecutor set (max_concurrent=20)
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] ⏹️  SQUARE OFF | Trade UID: ny230426092000a
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] 🔍 Calculating net open positions for ny230426092000a from order history...
+2026-04-23 09:19:56 [INFO] Found 2 orders in temp cache for ny230426092000a. Merging for square-off.
+2026-04-23 09:19:56 [INFO] Found 2 filled orders for ny230426092000a.
+2026-04-23 09:19:56 [INFO] ✅ Net positions calculated: 2 legs.
+2026-04-23 09:19:56 [INFO] ✅ Verified lot_size: 65
+2026-04-23 09:19:56 [INFO] 📊 Position summary: 2 legs
+2026-04-23 09:19:56 [INFO]    24200 PE SELL: 65 (1 lots x 65)
+2026-04-23 09:19:56 [INFO]    24200 CE SELL: 65 (1 lots x 65)
+2026-04-23 09:19:56 [INFO]    Chunk  1: BUY 1 lots PE 72272, BUY 1 lots CE 72271
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] 🔄 CHUNKED EXECUTION PLAN (min_lots_per_order based on max leg lots)
+2026-04-23 09:19:56 [INFO]    Total chunks: 1
+2026-04-23 09:19:56 [INFO]    Legs: 24200 PE SELL, 24200 CE SELL
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] ⚡ Executing SQUARE OFF chunk 1/1 (Re-Exec Attempt 1) with 2 orders.
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] ⚡ SQF_ny230426092000a_CHUNK1_ATTEMPT1 | Total: 2 orders | Max Retries: 2
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] 🔄 Calculating limit prices for 2 orders in 'SQF_ny230426092000a_CHUNK1_ATTEMPT1 (Attempt 1/3)'...
+2026-04-23 09:19:56 [INFO] ✅ Price [SQF_ny230426092000a_1776916196904493] BUY | Bid=220.05 Ask=220.45 Buffer=2.0 → 222.45
+2026-04-23 09:19:56 [INFO]    → Final price [SQF_ny230426092000a_1776916196904493]: 222.45
+2026-04-23 09:19:56 [INFO] ✅ Price [SQF_ny230426092000a_1776916196904494] BUY | Bid=199.05 Ask=199.50 Buffer=2.0 → 201.50
+2026-04-23 09:19:56 [INFO]    → Final price [SQF_ny230426092000a_1776916196904494]: 201.50
+2026-04-23 09:19:56 [INFO] ✅ [NSE] BUY CE: OrderID=1110025823
+2026-04-23 09:19:56 [INFO] ✅ [NSE] BUY PE: OrderID=1110025824
+2026-04-23 09:19:56 [INFO] ⚡ [SQF_ny230426092000a_CHUNK1_ATTEMPT1 (Attempt 1/3)] 2/2 | ✅ 2 | ❌ 0
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] ✅ SQF_ny230426092000a_CHUNK1_ATTEMPT1 FINAL | Time: 0.05s
+2026-04-23 09:19:56 [INFO] ✅ Success: 2/2 | ❌ Failed: 0
+2026-04-23 09:19:56 [INFO]    NSE_BUY_CE: 65 @ ₹199.10
+2026-04-23 09:19:56 [INFO]    NSE_BUY_PE: 65 @ ₹220.00
+2026-04-23 09:19:56 [INFO] ====================================================================================================
+2026-04-23 09:19:56 [INFO] 📊 Verifying chunk 1 (Attempt 1), verification 1/3 for 2 orders...
+2026-04-23 09:19:56 [INFO] 📊 Polling verification for 2 orders (Timeout: 5.0s)...
+2026-04-23 09:19:57 [INFO] ✅ [SQF_ny230426092000a_CHUNK1_ATTEMPT1_VERIFY1] FILLED: 1110025824 @ ₹219.60
+2026-04-23 09:19:57 [INFO] ✅ [SQF_ny230426092000a_CHUNK1_ATTEMPT1_VERIFY1] FILLED: 1110025823 @ ₹199.90
+2026-04-23 09:19:57 [INFO] Inserting 4 total verified square-off orders into DB for ny230426092000a...
+2026-04-23 09:19:57 [INFO] ====================================================================================================
+2026-04-23 09:19:57 [INFO] ⚡ EXECUTION COMPLETE: 2/2 | Time: 0.59s
+2026-04-23 09:19:57 [INFO] ====================================================================================================
+2026-04-23 09:19:57 [INFO] ====================================================================================================
+2026-04-23 09:19:57 [INFO] ✅ SQUARE-OFF_ny230426092000a COMPLETE | Time: 0.63s
+2026-04-23 09:19:57 [INFO] ✅ Placed: 2/2 | ❌ Failed to Place: 0 | ❌ Verification Failures: 0
+2026-04-23 09:19:57 [INFO] ====================================================================================================
+2026-04-23 09:19:57 [INFO]    24200 PE SELL: 65 @ ₹219.60
+2026-04-23 09:19:57 [INFO]    24200 CE SELL: 65 @ ₹199.90
+2026-04-23 09:19:57 [INFO] 🔍 Found 4 orders in DB for trade ny230426092000a via get_orders_by_trade_id.
+2026-04-23 09:19:57 [INFO] Found 2 recent fills to merge for PnL calculation.
+2026-04-23 09:19:57 [INFO] Added 2 new orders from recent_fills for PnL calculation.
+2026-04-23 09:19:57 [INFO] ====================================================================================================
+2026-04-23 09:19:57 [INFO] 💰 REALIZED P&L CALCULATION for ny230426092000a
+2026-04-23 09:19:57 [INFO]    Total Sell Value: ₹27,326.00
+2026-04-23 09:19:57 [INFO]    Total Buy Value:  ₹27,267.50
+2026-04-23 09:19:57 [INFO]    Realized P&L:     ₹58.50
+2026-04-23 09:19:57 [INFO] ====================================================================================================
+2026-04-23 09:19:57 [INFO] 💾 Straddle saved: ny230426092000a
+2026-04-23 09:19:57 [INFO] ✅ Saved realized PnL (₹58.50) and set status to CLOSED_SQF for ny230426092000a (Verified).
+2026-04-23 09:19:57 [INFO] ✅ Final snapshot for ny230426092000a broadcasted to UI after full square-off.
+2026-04-23 09:19:57 [INFO] ℹ️  Trade ny230426092000a unmarked as 'closing'.
+2026-04-23 09:19:57 [INFO] Finalizing: Inserting 4 verified orders into DB for ny230426092000a...
+2026-04-23 09:19:57 [INFO] 🛑 Shutting down trade process for ny230426092000a.
+2026-04-23 09:19:57 [INFO] 🛑 Stopping all monitors for trade: ny230426092000a
+2026-04-23 09:19:57 [INFO] 🛑 SLMonitor disabled: ny230426092000a
+2026-04-23 09:19:57 [INFO] 🛑 HedgeMonitor disabled for ny230426092000a.
+2026-04-23 09:19:57 [INFO] 🛑 RollMonitor disabled: ny230426092000a
+2026-04-23 09:19:57 [INFO] 🛑 SquareOffMonitor disabled for ny230426092000a.
+2026-04-23 09:19:57 [INFO] 🛑 StraddlePriceMonitor disabled: ny230426092000a

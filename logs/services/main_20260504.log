@@ -1,0 +1,982 @@
+
+============================================================
+  MAIN — started at 2026-05-04 09:14:21
+============================================================
+
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260504.log
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Static files mounted: /static
+[2026-05-04 09:14:22] [ERR] INFO:     Started server process [12652]
+[2026-05-04 09:14:22] [ERR] INFO:     Waiting for application startup.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ====================================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🚀 STARTING LIVE STRADDLE TRADING DASHBOARD
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ====================================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📊 Step 1/8: Initializing database...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Database initialized
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Database ready
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🧠 Step 2/8: Initializing Shared Data and Process Manager...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] Creating new shared memory for 50000 instruments.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Shared data structures ready
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🔐 Step 3/8: Logging into XTS Interactive API...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 💾 Interactive login token persisted to shared DB
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    Forcing isInvestorClient=False for Pro account order placement.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Interactive API logged in
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ⚙️ Step 4/8: Microservice Management
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    Services are now managed by start_all.py.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    This process assumes they are already running.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Microservice check complete.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🚌 Step 5/8: Initializing Event Bus...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ EventBus initialized
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📋 Priority: HEDGE(1) > SL(2) > SQF(3) > ROLL(4) > MON(5)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Global EventBus set
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Handler registered: hedge_needed
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Handler registered: sl_triggered
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Handler registered: square_off_needed
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Handler registered: time_to_square_off
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Handler registered: partial_square_off_needed
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Handler registered: roll_needed
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Event Bus started (Priority: HEDGE > SL > SQUARE_OFF > ROLL)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🔧 Step 6/8: Setting global instances...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Order Manager initialized
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Order manager instance set
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Trading data client initialized → http://127.0.0.1:8001
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Trading Data Client initialized
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ OrderExecutor initialized (max_concurrent=20)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Global OrderExecutor set (max_concurrent=20)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Order executor initialized for clientID: '*****' (max_concurrent=20)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ WebSocket clients set
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ All global instances configured
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🔄 Step 7/8: Starting background tasks...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Market Data Service listener started (WebSocket)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Snapshot loop delegated to snapshot_service (port 8003)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Snapshot bridge started (port 8003 → 5000)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Marketdata bridge started (ZMQ PUB port → 5000, topics: price_update + chain_header_update)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ XTS socket status monitor started
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ WebSocket keep-alive started
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ DB cleanup task started (6h interval)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Reconciliation listener started (ZMQ/SHM)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ Background tasks running
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📡 Step 8/8: Subscribing to active trades and restoring monitors...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ✅ Trade restoration and subscription tasks scheduled to run in background.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ====================================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ✅ INITIALIZATION COMPLETE — SYSTEM READY
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ====================================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🌐 Dashboard URL:       http://localhost:5000
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📊 Main WS:            ws://localhost:5000/ws
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📈 Market Data Svc:    ZMQ PUB Port 5561
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📋 Order Reconciler:   ZMQ PUB Port 5564
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] � Database:           straddle_trades.db
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ⚡ Max Orders:          20 concurrent
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🚌 Event Bus:          Active (Priority-based)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📈 Active Straddles:   0
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 💰 Cached Prices:      50000 instruments
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] ====================================================================================================
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🚌 EventBus processing started
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🚀 Listening to Market Data Service stream on tcp://localhost:5561...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📸 Snapshot loop fully delegated to snapshot_service.py (port 8003).
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🔌 Snapshot bridge connecting to ws://localhost:8003/ws/snapshots...
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🚦 XTS Socket Status Monitor started
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 💓 WebSocket keep-alive loop started
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 🧹 Cleanup task started (runs every 6h)
+[2026-05-04 09:14:22] [ERR] INFO:     Application startup complete.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [WARNING] Waiting for 'order_shm' to be created by reconciler service... retrying in 2s.
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO]    ⏳ Waiting 2s for services to stabilize before restoring trades...
+[2026-05-04 09:14:22] [ERR] INFO:     Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] 📡 Marketdata bridge connected to ZMQ PUB on port 5561 (topics: price_update, chain_header_update, option_chain_update)
+[2026-05-04 09:14:22] [OUT] 2026-05-04 09:14:22 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:14:23] [OUT] 2026-05-04 09:14:23 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:14:23] [OUT] INFO:     127.0.0.1:58658 - "GET /health HTTP/1.1" 200 OK
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ Fills listener attached to OrderSHM.
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ FillsSubscriber connected to tcp://localhost:5564
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ Fills listener started, connected to SHM and ZMQ.
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ℹ️ No active straddles to subscribe.
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ====================================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 🔄 RESTORING ACTIVE TRADES...
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ====================================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ No active trades to restore.
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Snapshot bridge connected — forwarding to UI clients.
+[2026-05-04 09:14:26] [OUT] 2026-05-04 09:14:26 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:14:36] [OUT] 2026-05-04 09:14:36 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:14:36] [OUT] 2026-05-04 09:14:36 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:14:36] [OUT] 2026-05-04 09:14:36 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:14:36] [OUT] 2026-05-04 09:14:36 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:14:36] [OUT] 2026-05-04 09:14:36 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:14:37] [OUT] 2026-05-04 09:14:37 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:14:47] [OUT] 2026-05-04 09:14:47 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:14:47] [OUT] 2026-05-04 09:14:47 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:14:47] [OUT] 2026-05-04 09:14:47 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:14:47] [OUT] 2026-05-04 09:14:47 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:14:47] [OUT] 2026-05-04 09:14:47 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:14:47] [OUT] 2026-05-04 09:14:47 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:14:49] [OUT] INFO:     172.16.9.88:58073 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:56353 - "GET /static/straddles.js?v=4 HTTP/1.1" 304 Not Modified
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:63342 - "GET /static/option_chain.js?v=4 HTTP/1.1" 304 Not Modified
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:58073 - "GET /static/ui.js?v=4 HTTP/1.1" 304 Not Modified
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:52654 - "GET /static/websocket.js?v=4 HTTP/1.1" 304 Not Modified
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:57062 - "GET /static/init.js?v=4 HTTP/1.1" 304 Not Modified
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:57062 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:52654 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:14:50] [ERR] INFO:     ('172.16.9.88', 57644) - "WebSocket /ws" [accepted]
+[2026-05-04 09:14:50] [OUT] 2026-05-04 09:14:50 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:14:50] [ERR] INFO:     connection open
+[2026-05-04 09:14:50] [OUT] INFO:     172.16.9.88:57062 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:14:57] [OUT] 2026-05-04 09:14:57 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:14:58] [OUT] 2026-05-04 09:14:58 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:14:58] [OUT] 2026-05-04 09:14:58 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:14:58] [OUT] 2026-05-04 09:14:58 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:14:58] [OUT] 2026-05-04 09:14:58 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:14:58] [OUT] 2026-05-04 09:14:58 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:15:08] [OUT] 2026-05-04 09:15:08 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:15:09] [OUT] 2026-05-04 09:15:09 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:15:09] [OUT] 2026-05-04 09:15:09 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:15:10] [OUT] 2026-05-04 09:15:10 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:15:11] [OUT] 2026-05-04 09:15:11 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:15:12] [OUT] 2026-05-04 09:15:12 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:15:17] [OUT] INFO:     172.16.9.88:57504 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:17] [OUT] 2026-05-04 09:15:17 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:17] [ERR] INFO:     connection closed
+[2026-05-04 09:15:17] [OUT] 2026-05-04 09:15:17 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:17] [OUT] INFO:     172.16.9.88:57504 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:17] [OUT] INFO:     172.16.9.88:55105 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:17] [ERR] INFO:     ('172.16.9.88', 61096) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:17] [OUT] 2026-05-04 09:15:17 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:17] [ERR] INFO:     connection open
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:57504 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] 2026-05-04 09:15:20 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:20] [OUT] 2026-05-04 09:15:20 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:20] [ERR] INFO:     connection closed
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:57504 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:55105 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:49675 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:54917 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:61851 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:50060 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:57504 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:55105 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:55105 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [ERR] INFO:     ('172.16.9.88', 56980) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:20] [OUT] 2026-05-04 09:15:20 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:57504 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:20] [ERR] INFO:     connection open
+[2026-05-04 09:15:20] [OUT] INFO:     172.16.9.88:57504 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:23] [OUT] 2026-05-04 09:15:23 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:15:24] [OUT] 2026-05-04 09:15:24 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:15:24] [OUT] 2026-05-04 09:15:24 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:15:24] [OUT] 2026-05-04 09:15:24 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:15:25] [OUT] 2026-05-04 09:15:25 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:15:26] [OUT] 2026-05-04 09:15:26 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:57498 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] 2026-05-04 09:15:28 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:28] [ERR] INFO:     connection closed
+[2026-05-04 09:15:28] [OUT] 2026-05-04 09:15:28 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:57498 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:56239 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:57619 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:62525 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:64250 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:50705 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:56239 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:57498 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [ERR] INFO:     ('172.16.9.88', 65448) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:28] [OUT] 2026-05-04 09:15:28 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:57498 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:28] [ERR] INFO:     connection open
+[2026-05-04 09:15:28] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:56239 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] 2026-05-04 09:15:29 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:29] [OUT] 2026-05-04 09:15:29 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:29] [ERR] INFO:     connection closed
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:56239 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:62525 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:56239 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:50705 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:64250 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:57498 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:57619 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:62525 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [ERR] INFO:     ('172.16.9.88', 59709) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:29] [OUT] 2026-05-04 09:15:29 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:62525 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [ERR] INFO:     connection open
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:57619 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:29] [OUT] INFO:     172.16.9.88:57619 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:57619 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] 2026-05-04 09:15:30 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:30] [ERR] INFO:     connection closed
+[2026-05-04 09:15:30] [OUT] 2026-05-04 09:15:30 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:57619 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:62525 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:57498 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:50705 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:64250 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:56239 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:57619 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:62525 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [ERR] INFO:     ('172.16.9.88', 50966) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:30] [OUT] 2026-05-04 09:15:30 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:30] [ERR] INFO:     connection open
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:57619 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:62525 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:30] [OUT] INFO:     172.16.9.88:62525 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:62525 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:31] [ERR] INFO:     connection closed
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57619 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:64250 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:62525 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:50705 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57619 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [ERR] INFO:     ('172.16.9.88', 63841) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:31] [ERR] INFO:     connection open
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57619 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:31] [ERR] INFO:     connection closed
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:50705 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:62525 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57619 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:64250 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [ERR] INFO:     ('172.16.9.88', 55487) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:31] [ERR] INFO:     connection open
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:31] [ERR] INFO:     connection closed
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57619 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:62525 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:50705 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:64250 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [ERR] INFO:     ('172.16.9.88', 50624) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:31] [OUT] 2026-05-04 09:15:31 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:57498 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:31] [ERR] INFO:     connection open
+[2026-05-04 09:15:31] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:32] [ERR] INFO:     connection closed
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:50705 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57498 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:62525 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:64250 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:50705 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [ERR] INFO:     ('172.16.9.88', 55234) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:32] [ERR] INFO:     connection open
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:50705 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:32] [ERR] INFO:     connection closed
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:50705 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57498 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:64250 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:62525 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [ERR] INFO:     ('172.16.9.88', 62494) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:32] [ERR] INFO:     connection open
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:15:32] [ERR] INFO:     connection closed
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57498 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:64250 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:50705 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:62525 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [ERR] INFO:     ('172.16.9.88', 49294) - "WebSocket /ws" [accepted]
+[2026-05-04 09:15:32] [OUT] 2026-05-04 09:15:32 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:15:32] [ERR] INFO:     connection open
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:57619 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:15:32] [OUT] INFO:     172.16.9.88:56239 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:15:33] [OUT] INFO:     172.16.9.88:56239 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:15:36] [OUT] 2026-05-04 09:15:36 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:15:37] [OUT] 2026-05-04 09:15:37 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:15:37] [OUT] 2026-05-04 09:15:37 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:15:38] [OUT] 2026-05-04 09:15:38 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:15:39] [OUT] 2026-05-04 09:15:39 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:15:39] [OUT] 2026-05-04 09:15:39 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:15:49] [OUT] 2026-05-04 09:15:49 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:15:50] [OUT] 2026-05-04 09:15:50 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:15:51] [OUT] 2026-05-04 09:15:51 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:15:52] [OUT] 2026-05-04 09:15:52 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:15:53] [OUT] 2026-05-04 09:15:53 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:15:54] [OUT] 2026-05-04 09:15:54 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:51511 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] 2026-05-04 09:16:01 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:16:01] [OUT] 2026-05-04 09:16:01 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:16:01] [ERR] INFO:     connection closed
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:51511 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:51341 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:61826 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:50339 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:62935 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:57945 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:51511 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:51341 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [ERR] INFO:     ('172.16.9.88', 64001) - "WebSocket /ws" [accepted]
+[2026-05-04 09:16:01] [OUT] 2026-05-04 09:16:01 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:16:01] [ERR] INFO:     connection open
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:51341 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:62935 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:16:01] [OUT] INFO:     172.16.9.88:62935 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+
+[2026-05-04 09:16:05] [SYSTEM] Process terminated.
+
+============================================================
+  MAIN — started at 2026-05-04 09:16:10
+============================================================
+
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260504.log
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Static files mounted: /static
+[2026-05-04 09:16:10] [ERR] INFO:     Started server process [10788]
+[2026-05-04 09:16:10] [ERR] INFO:     Waiting for application startup.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ====================================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🚀 STARTING LIVE STRADDLE TRADING DASHBOARD
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ====================================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📊 Step 1/8: Initializing database...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Database initialized
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Database ready
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🧠 Step 2/8: Initializing Shared Data and Process Manager...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] Creating new shared memory for 50000 instruments.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Shared data structures ready
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔐 Step 3/8: Logging into XTS Interactive API...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 💾 Interactive login token persisted to shared DB
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    Forcing isInvestorClient=False for Pro account order placement.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Interactive API logged in
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ⚙️ Step 4/8: Microservice Management
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    Services are now managed by start_all.py.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    This process assumes they are already running.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Microservice check complete.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🚌 Step 5/8: Initializing Event Bus...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ EventBus initialized
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📋 Priority: HEDGE(1) > SL(2) > SQF(3) > ROLL(4) > MON(5)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Global EventBus set
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Handler registered: hedge_needed
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Handler registered: sl_triggered
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Handler registered: square_off_needed
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Handler registered: time_to_square_off
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Handler registered: partial_square_off_needed
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Handler registered: roll_needed
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Event Bus started (Priority: HEDGE > SL > SQUARE_OFF > ROLL)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔧 Step 6/8: Setting global instances...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Order Manager initialized
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Order manager instance set
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Trading data client initialized → http://127.0.0.1:8001
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Trading Data Client initialized
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ OrderExecutor initialized (max_concurrent=20)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Global OrderExecutor set (max_concurrent=20)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Order executor initialized for clientID: '*****' (max_concurrent=20)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ WebSocket clients set
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ All global instances configured
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔄 Step 7/8: Starting background tasks...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Market Data Service listener started (WebSocket)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Snapshot loop delegated to snapshot_service (port 8003)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Snapshot bridge started (port 8003 → 5000)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Marketdata bridge started (ZMQ PUB port → 5000, topics: price_update + chain_header_update)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ XTS socket status monitor started
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ WebSocket keep-alive started
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ DB cleanup task started (6h interval)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Reconciliation listener started (ZMQ/SHM)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ Background tasks running
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📡 Step 8/8: Subscribing to active trades and restoring monitors...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ✅ Trade restoration and subscription tasks scheduled to run in background.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ====================================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ✅ INITIALIZATION COMPLETE — SYSTEM READY
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ====================================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🌐 Dashboard URL:       http://localhost:5000
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📊 Main WS:            ws://localhost:5000/ws
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📈 Market Data Svc:    ZMQ PUB Port 5561
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📋 Order Reconciler:   ZMQ PUB Port 5564
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] � Database:           straddle_trades.db
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ⚡ Max Orders:          20 concurrent
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🚌 Event Bus:          Active (Priority-based)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📈 Active Straddles:   0
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 💰 Cached Prices:      50000 instruments
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] ====================================================================================================
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🚌 EventBus processing started
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🚀 Listening to Market Data Service stream on tcp://localhost:5561...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📸 Snapshot loop fully delegated to snapshot_service.py (port 8003).
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔌 Snapshot bridge connecting to ws://localhost:8003/ws/snapshots...
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🚦 XTS Socket Status Monitor started
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 💓 WebSocket keep-alive loop started
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🧹 Cleanup task started (runs every 6h)
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [WARNING] Waiting for 'order_shm' to be created by reconciler service... retrying in 2s.
+[2026-05-04 09:16:10] [ERR] INFO:     Application startup complete.
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO]    ⏳ Waiting 2s for services to stabilize before restoring trades...
+[2026-05-04 09:16:10] [ERR] INFO:     Uvicorn running on http://0.0.0.0:5000 (Press CTRL+C to quit)
+[2026-05-04 09:16:10] [ERR] INFO:     ('172.16.9.88', 61469) - "WebSocket /ws" [accepted]
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:16:10] [ERR] INFO:     connection open
+[2026-05-04 09:16:10] [OUT] INFO:     172.16.9.88:59502 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:16:10] [ERR] INFO:     connection closed
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:16:10] [OUT] INFO:     172.16.9.88:59502 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [WARNING] ⚠️ Option chain for NIFTY not in cache for API request.
+[2026-05-04 09:16:10] [OUT] INFO:     172.16.9.88:63671 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 📡 Marketdata bridge connected to ZMQ PUB on port 5561 (topics: price_update, chain_header_update, option_chain_update)
+[2026-05-04 09:16:10] [ERR] INFO:     ('172.16.9.88', 54368) - "WebSocket /ws" [accepted]
+[2026-05-04 09:16:10] [OUT] 2026-05-04 09:16:10 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:16:10] [ERR] INFO:     connection open
+[2026-05-04 09:16:11] [OUT] 2026-05-04 09:16:11 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:16:12] [OUT] INFO:     127.0.0.1:59118 - "GET /health HTTP/1.1" 200 OK
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [WARNING] Waiting for 'order_shm' to be created by reconciler service... retrying in 2s.
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ℹ️ No active straddles to subscribe.
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ====================================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 🔄 RESTORING ACTIVE TRADES...
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ====================================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ✅ No active trades to restore.
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Snapshot bridge connected — forwarding to UI clients.
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:63671 - "GET / HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [ERR] INFO:     connection closed
+[2026-05-04 09:16:14] [OUT] 2026-05-04 09:16:14 [INFO] 🔌 Frontend WebSocket disconnected
+[2026-05-04 09:16:14] [OUT] 2026-05-04 09:16:14 [INFO] 🔌 WebSocket cleaned up (Remaining: 0)
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:63671 - "GET /static/style.css HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:59502 - "GET /static/ui.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:52843 - "GET /static/straddles.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:58008 - "GET /static/option_chain.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:59514 - "GET /static/orders.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:62413 - "GET /static/config_build.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:59502 - "GET /static/websocket.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:63671 - "GET /static/init.js?v=4 HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:63671 - "GET /api/straddles HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:59502 - "GET /api/option-chain/NIFTY HTTP/1.1" 200 OK
+[2026-05-04 09:16:14] [ERR] INFO:     ('172.16.9.88', 55845) - "WebSocket /ws" [accepted]
+[2026-05-04 09:16:14] [OUT] 2026-05-04 09:16:14 [INFO] 🔌 Frontend WebSocket connected (Total: 1)
+[2026-05-04 09:16:14] [ERR] INFO:     connection open
+[2026-05-04 09:16:14] [OUT] INFO:     172.16.9.88:59502 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[2026-05-04 09:16:14] [OUT] 2026-05-04 09:16:14 [INFO] ✅ Fills listener attached to OrderSHM.
+[2026-05-04 09:16:14] [OUT] 2026-05-04 09:16:14 [INFO] ✅ FillsSubscriber connected to tcp://localhost:5564
+[2026-05-04 09:16:14] [OUT] 2026-05-04 09:16:14 [INFO] ✅ Fills listener started, connected to SHM and ZMQ.
+[2026-05-04 09:16:15] [OUT] 2026-05-04 09:16:15 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:16:18] [OUT] 2026-05-04 09:16:18 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:16:19] [OUT] 2026-05-04 09:16:19 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:16:30] [OUT] 2026-05-04 09:16:30 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:16:31] [OUT] 2026-05-04 09:16:31 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:16:31] [OUT] 2026-05-04 09:16:31 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:16:32] [OUT] 2026-05-04 09:16:32 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:16:32] [OUT] 2026-05-04 09:16:32 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:16:32] [OUT] 2026-05-04 09:16:32 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:16:43] [OUT] 2026-05-04 09:16:43 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:16:43] [OUT] 2026-05-04 09:16:43 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:16:44] [OUT] 2026-05-04 09:16:44 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:16:45] [OUT] 2026-05-04 09:16:45 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:16:45] [OUT] 2026-05-04 09:16:45 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:16:46] [OUT] 2026-05-04 09:16:46 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:16:57] [OUT] 2026-05-04 09:16:57 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:16:58] [OUT] 2026-05-04 09:16:58 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:16:59] [OUT] 2026-05-04 09:16:59 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:17:00] [OUT] 2026-05-04 09:17:00 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:17:01] [OUT] 2026-05-04 09:17:01 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:17:01] [OUT] 2026-05-04 09:17:01 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:17:12] [OUT] 2026-05-04 09:17:12 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:17:12] [OUT] 2026-05-04 09:17:12 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:17:13] [OUT] 2026-05-04 09:17:13 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:17:14] [OUT] 2026-05-04 09:17:14 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:17:15] [OUT] 2026-05-04 09:17:15 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:17:16] [OUT] 2026-05-04 09:17:16 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:17:26] [OUT] 2026-05-04 09:17:26 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:17:27] [OUT] 2026-05-04 09:17:27 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:17:28] [OUT] 2026-05-04 09:17:28 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:17:28] [OUT] 2026-05-04 09:17:28 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:17:30] [OUT] 2026-05-04 09:17:30 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:17:30] [OUT] 2026-05-04 09:17:30 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:17:41] [OUT] 2026-05-04 09:17:41 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:17:42] [OUT] 2026-05-04 09:17:42 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:17:43] [OUT] 2026-05-04 09:17:43 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:17:44] [OUT] 2026-05-04 09:17:44 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:17:45] [OUT] 2026-05-04 09:17:45 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:17:45] [OUT] 2026-05-04 09:17:45 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:17:56] [OUT] 2026-05-04 09:17:56 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:17:56] [OUT] 2026-05-04 09:17:56 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:17:57] [OUT] 2026-05-04 09:17:57 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:17:58] [OUT] 2026-05-04 09:17:58 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:17:58] [OUT] 2026-05-04 09:17:58 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:17:58] [OUT] 2026-05-04 09:17:58 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:18:09] [OUT] 2026-05-04 09:18:09 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:18:09] [OUT] 2026-05-04 09:18:09 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:18:10] [OUT] 2026-05-04 09:18:10 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:18:10] [OUT] 2026-05-04 09:18:10 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:18:11] [OUT] 2026-05-04 09:18:11 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:18:11] [OUT] 2026-05-04 09:18:11 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:18:22] [OUT] 2026-05-04 09:18:22 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:18:23] [OUT] 2026-05-04 09:18:23 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:18:24] [OUT] 2026-05-04 09:18:24 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:18:25] [OUT] 2026-05-04 09:18:25 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:18:26] [OUT] 2026-05-04 09:18:26 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:18:26] [OUT] 2026-05-04 09:18:26 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:18:37] [OUT] 2026-05-04 09:18:37 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:18:39] [OUT] 2026-05-04 09:18:39 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:18:40] [OUT] 2026-05-04 09:18:40 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:18:40] [OUT] 2026-05-04 09:18:40 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:18:41] [OUT] 2026-05-04 09:18:41 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:18:42] [OUT] 2026-05-04 09:18:42 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:18:53] [OUT] 2026-05-04 09:18:53 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:18:54] [OUT] 2026-05-04 09:18:54 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:18:55] [OUT] 2026-05-04 09:18:55 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:18:56] [OUT] 2026-05-04 09:18:56 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:18:57] [OUT] 2026-05-04 09:18:57 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:18:58] [OUT] 2026-05-04 09:18:58 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:19:08] [OUT] 2026-05-04 09:19:08 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:19:09] [OUT] 2026-05-04 09:19:09 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:19:10] [OUT] 2026-05-04 09:19:10 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:19:11] [OUT] 2026-05-04 09:19:11 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:19:12] [OUT] 2026-05-04 09:19:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:19:13] [OUT] 2026-05-04 09:19:13 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:19:24] [OUT] 2026-05-04 09:19:24 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:19:25] [OUT] 2026-05-04 09:19:25 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:19:26] [OUT] 2026-05-04 09:19:26 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:19:27] [OUT] 2026-05-04 09:19:27 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:19:28] [OUT] 2026-05-04 09:19:28 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:19:28] [OUT] 2026-05-04 09:19:28 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:19:39] [OUT] 2026-05-04 09:19:39 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:19:40] [OUT] 2026-05-04 09:19:40 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:19:41] [OUT] 2026-05-04 09:19:41 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:19:42] [OUT] 2026-05-04 09:19:42 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:19:43] [OUT] 2026-05-04 09:19:43 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:19:44] [OUT] 2026-05-04 09:19:44 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:19:54] [OUT] 2026-05-04 09:19:54 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:19:55] [OUT] 2026-05-04 09:19:55 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:19:56] [OUT] 2026-05-04 09:19:56 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:19:57] [OUT] 2026-05-04 09:19:57 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:19:58] [OUT] 2026-05-04 09:19:58 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:19:59] [OUT] 2026-05-04 09:19:59 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:20:10] [OUT] 2026-05-04 09:20:10 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:20:11] [OUT] 2026-05-04 09:20:11 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:20:12] [OUT] 2026-05-04 09:20:12 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:20:12] [OUT] 2026-05-04 09:20:12 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:20:13] [OUT] 2026-05-04 09:20:13 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:20:14] [OUT] 2026-05-04 09:20:14 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:20:25] [OUT] 2026-05-04 09:20:25 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:20:26] [OUT] 2026-05-04 09:20:26 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:20:27] [OUT] 2026-05-04 09:20:27 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:20:28] [OUT] 2026-05-04 09:20:28 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:20:28] [OUT] 2026-05-04 09:20:28 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:20:29] [OUT] 2026-05-04 09:20:29 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:20:40] [OUT] 2026-05-04 09:20:40 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:20:40] [OUT] 2026-05-04 09:20:40 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:20:40] [OUT] 2026-05-04 09:20:40 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:20:42] [OUT] 2026-05-04 09:20:42 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:20:43] [OUT] 2026-05-04 09:20:43 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:20:44] [OUT] 2026-05-04 09:20:44 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:20:55] [OUT] 2026-05-04 09:20:55 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:20:56] [OUT] 2026-05-04 09:20:56 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:20:58] [OUT] 2026-05-04 09:20:58 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:20:58] [OUT] 2026-05-04 09:20:58 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:20:59] [OUT] 2026-05-04 09:20:59 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:21:00] [OUT] 2026-05-04 09:21:00 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:21:11] [OUT] 2026-05-04 09:21:11 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:21:11] [OUT] 2026-05-04 09:21:11 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:21:13] [OUT] 2026-05-04 09:21:13 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:21:13] [OUT] 2026-05-04 09:21:13 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:21:14] [OUT] 2026-05-04 09:21:14 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:21:15] [OUT] 2026-05-04 09:21:15 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:21:26] [OUT] 2026-05-04 09:21:26 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:21:27] [OUT] 2026-05-04 09:21:27 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:21:28] [OUT] 2026-05-04 09:21:28 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:21:29] [OUT] 2026-05-04 09:21:29 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:21:30] [OUT] 2026-05-04 09:21:30 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:21:30] [OUT] 2026-05-04 09:21:30 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:21:41] [OUT] 2026-05-04 09:21:41 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:21:42] [OUT] 2026-05-04 09:21:42 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:21:42] [OUT] 2026-05-04 09:21:42 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:21:43] [OUT] 2026-05-04 09:21:43 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:21:44] [OUT] 2026-05-04 09:21:44 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:21:44] [OUT] 2026-05-04 09:21:44 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:21:55] [OUT] 2026-05-04 09:21:55 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:21:56] [OUT] 2026-05-04 09:21:56 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:21:57] [OUT] 2026-05-04 09:21:57 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:21:58] [OUT] 2026-05-04 09:21:58 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:21:58] [OUT] 2026-05-04 09:21:58 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:21:59] [OUT] 2026-05-04 09:21:59 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:22:09] [OUT] 2026-05-04 09:22:09 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:22:09] [OUT] 2026-05-04 09:22:09 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:22:10] [OUT] 2026-05-04 09:22:10 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:22:11] [OUT] 2026-05-04 09:22:11 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:22:12] [OUT] 2026-05-04 09:22:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:22:12] [OUT] 2026-05-04 09:22:12 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:22:23] [OUT] 2026-05-04 09:22:23 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:22:23] [OUT] 2026-05-04 09:22:23 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:22:24] [OUT] 2026-05-04 09:22:24 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:22:25] [OUT] 2026-05-04 09:22:25 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:22:25] [OUT] 2026-05-04 09:22:25 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:22:27] [OUT] 2026-05-04 09:22:27 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:22:38] [OUT] 2026-05-04 09:22:38 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:22:38] [OUT] 2026-05-04 09:22:38 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:22:39] [OUT] 2026-05-04 09:22:39 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:22:39] [OUT] 2026-05-04 09:22:39 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:22:40] [OUT] 2026-05-04 09:22:40 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:22:41] [OUT] 2026-05-04 09:22:41 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:22:52] [OUT] 2026-05-04 09:22:52 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:22:53] [OUT] 2026-05-04 09:22:53 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:22:54] [OUT] 2026-05-04 09:22:54 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:22:55] [OUT] 2026-05-04 09:22:55 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:22:56] [OUT] 2026-05-04 09:22:56 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:22:56] [OUT] 2026-05-04 09:22:56 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:23:07] [OUT] 2026-05-04 09:23:07 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:23:07] [OUT] 2026-05-04 09:23:07 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:23:08] [OUT] 2026-05-04 09:23:08 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:23:08] [OUT] 2026-05-04 09:23:08 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:23:09] [OUT] 2026-05-04 09:23:09 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:23:09] [OUT] 2026-05-04 09:23:09 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:23:20] [OUT] 2026-05-04 09:23:20 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:23:20] [OUT] 2026-05-04 09:23:20 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:23:21] [OUT] 2026-05-04 09:23:21 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:23:22] [OUT] 2026-05-04 09:23:22 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:23:22] [OUT] 2026-05-04 09:23:22 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:23:23] [OUT] 2026-05-04 09:23:23 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:23:33] [OUT] 2026-05-04 09:23:33 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:23:34] [OUT] 2026-05-04 09:23:34 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:23:34] [OUT] 2026-05-04 09:23:34 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:23:34] [OUT] 2026-05-04 09:23:34 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:23:34] [OUT] 2026-05-04 09:23:34 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:23:34] [OUT] 2026-05-04 09:23:34 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:23:45] [OUT] 2026-05-04 09:23:45 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:23:46] [OUT] 2026-05-04 09:23:46 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:23:47] [OUT] 2026-05-04 09:23:47 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:23:47] [OUT] 2026-05-04 09:23:47 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:23:48] [OUT] 2026-05-04 09:23:48 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:23:49] [OUT] 2026-05-04 09:23:49 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:24:00] [OUT] 2026-05-04 09:24:00 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:24:00] [OUT] 2026-05-04 09:24:00 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:24:01] [OUT] 2026-05-04 09:24:01 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:24:01] [OUT] 2026-05-04 09:24:01 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:24:01] [OUT] 2026-05-04 09:24:01 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:24:01] [OUT] 2026-05-04 09:24:01 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:24:12] [OUT] 2026-05-04 09:24:12 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:24:12] [OUT] 2026-05-04 09:24:12 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:24:12] [OUT] 2026-05-04 09:24:12 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:24:13] [OUT] 2026-05-04 09:24:13 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:24:13] [OUT] 2026-05-04 09:24:13 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:24:13] [OUT] 2026-05-04 09:24:13 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:24:24] [OUT] 2026-05-04 09:24:24 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:24:24] [OUT] 2026-05-04 09:24:24 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:24:25] [OUT] 2026-05-04 09:24:25 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:24:25] [OUT] 2026-05-04 09:24:25 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:24:26] [OUT] 2026-05-04 09:24:26 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:24:27] [OUT] 2026-05-04 09:24:27 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:24:38] [OUT] 2026-05-04 09:24:38 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:24:39] [OUT] 2026-05-04 09:24:39 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:24:39] [OUT] 2026-05-04 09:24:39 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:24:40] [OUT] 2026-05-04 09:24:40 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:24:41] [OUT] 2026-05-04 09:24:41 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:24:42] [OUT] 2026-05-04 09:24:42 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:24:52] [OUT] 2026-05-04 09:24:52 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:24:53] [OUT] 2026-05-04 09:24:53 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:24:54] [OUT] 2026-05-04 09:24:54 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:24:54] [OUT] 2026-05-04 09:24:54 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:24:54] [OUT] 2026-05-04 09:24:54 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:24:54] [OUT] 2026-05-04 09:24:54 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:25:05] [OUT] 2026-05-04 09:25:05 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:25:05] [OUT] 2026-05-04 09:25:05 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:25:05] [OUT] 2026-05-04 09:25:05 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:25:05] [OUT] 2026-05-04 09:25:05 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:25:05] [OUT] 2026-05-04 09:25:05 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:25:05] [OUT] 2026-05-04 09:25:05 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:25:16] [OUT] 2026-05-04 09:25:16 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:25:17] [OUT] 2026-05-04 09:25:17 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:25:17] [OUT] 2026-05-04 09:25:17 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:25:18] [OUT] 2026-05-04 09:25:18 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:25:20] [OUT] 2026-05-04 09:25:20 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:25:21] [OUT] 2026-05-04 09:25:21 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:25:31] [OUT] 2026-05-04 09:25:31 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:25:32] [OUT] 2026-05-04 09:25:32 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:25:32] [OUT] 2026-05-04 09:25:32 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:25:32] [OUT] 2026-05-04 09:25:32 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:25:32] [OUT] 2026-05-04 09:25:32 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:25:32] [OUT] 2026-05-04 09:25:32 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:25:43] [OUT] 2026-05-04 09:25:43 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:25:44] [OUT] 2026-05-04 09:25:44 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:25:45] [OUT] 2026-05-04 09:25:45 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:25:46] [OUT] 2026-05-04 09:25:46 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:25:47] [OUT] 2026-05-04 09:25:47 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:25:48] [OUT] 2026-05-04 09:25:48 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:25:58] [OUT] 2026-05-04 09:25:58 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:25:58] [OUT] 2026-05-04 09:25:58 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:25:58] [OUT] 2026-05-04 09:25:58 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:25:58] [OUT] 2026-05-04 09:25:58 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:25:59] [OUT] 2026-05-04 09:25:59 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:25:59] [OUT] 2026-05-04 09:25:59 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:26:10] [OUT] 2026-05-04 09:26:10 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:26:10] [OUT] 2026-05-04 09:26:10 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:26:11] [OUT] 2026-05-04 09:26:11 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:26:12] [OUT] 2026-05-04 09:26:12 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:26:12] [OUT] 2026-05-04 09:26:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:26:14] [OUT] 2026-05-04 09:26:14 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:26:24] [OUT] 2026-05-04 09:26:24 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:26:24] [OUT] 2026-05-04 09:26:24 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:26:25] [OUT] 2026-05-04 09:26:25 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:26:26] [OUT] 2026-05-04 09:26:26 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:26:27] [OUT] 2026-05-04 09:26:27 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:26:27] [OUT] 2026-05-04 09:26:27 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:26:38] [OUT] 2026-05-04 09:26:38 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:26:38] [OUT] 2026-05-04 09:26:38 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:26:39] [OUT] 2026-05-04 09:26:39 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:26:40] [OUT] 2026-05-04 09:26:40 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:26:41] [OUT] 2026-05-04 09:26:41 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:26:41] [OUT] 2026-05-04 09:26:41 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:26:52] [OUT] 2026-05-04 09:26:52 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:26:53] [OUT] 2026-05-04 09:26:53 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:26:54] [OUT] 2026-05-04 09:26:54 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:26:54] [OUT] 2026-05-04 09:26:54 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:26:55] [OUT] 2026-05-04 09:26:55 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:26:56] [OUT] 2026-05-04 09:26:56 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:27:07] [OUT] 2026-05-04 09:27:07 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:27:07] [OUT] 2026-05-04 09:27:07 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:27:08] [OUT] 2026-05-04 09:27:08 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:27:10] [OUT] 2026-05-04 09:27:10 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:27:10] [OUT] 2026-05-04 09:27:10 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:27:11] [OUT] 2026-05-04 09:27:11 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:27:21] [OUT] 2026-05-04 09:27:21 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:27:22] [OUT] 2026-05-04 09:27:22 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:27:23] [OUT] 2026-05-04 09:27:23 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:27:24] [OUT] 2026-05-04 09:27:24 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:27:24] [OUT] 2026-05-04 09:27:24 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:27:25] [OUT] 2026-05-04 09:27:25 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:27:35] [OUT] 2026-05-04 09:27:35 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:27:36] [OUT] 2026-05-04 09:27:36 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:27:36] [OUT] 2026-05-04 09:27:36 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:27:36] [OUT] 2026-05-04 09:27:36 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:27:36] [OUT] 2026-05-04 09:27:36 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:27:36] [OUT] 2026-05-04 09:27:36 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:27:47] [OUT] 2026-05-04 09:27:47 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:27:48] [OUT] 2026-05-04 09:27:48 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:27:49] [OUT] 2026-05-04 09:27:49 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:27:50] [OUT] 2026-05-04 09:27:50 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:27:51] [OUT] 2026-05-04 09:27:51 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:27:51] [OUT] 2026-05-04 09:27:51 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:28:02] [OUT] 2026-05-04 09:28:02 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:28:02] [OUT] 2026-05-04 09:28:02 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:28:02] [OUT] 2026-05-04 09:28:02 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:28:02] [OUT] 2026-05-04 09:28:02 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:28:02] [OUT] 2026-05-04 09:28:02 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:28:02] [OUT] 2026-05-04 09:28:02 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:28:12] [OUT] 2026-05-04 09:28:12 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:28:12] [OUT] 2026-05-04 09:28:12 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:28:12] [OUT] 2026-05-04 09:28:12 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:28:13] [OUT] 2026-05-04 09:28:13 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:28:13] [OUT] 2026-05-04 09:28:13 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:28:13] [OUT] 2026-05-04 09:28:13 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:28:23] [OUT] 2026-05-04 09:28:23 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:28:24] [OUT] 2026-05-04 09:28:24 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:28:25] [OUT] 2026-05-04 09:28:25 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:28:26] [OUT] 2026-05-04 09:28:26 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:28:26] [OUT] 2026-05-04 09:28:26 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:28:27] [OUT] 2026-05-04 09:28:27 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:28:38] [OUT] 2026-05-04 09:28:38 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:28:39] [OUT] 2026-05-04 09:28:39 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:28:40] [OUT] 2026-05-04 09:28:40 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:28:41] [OUT] 2026-05-04 09:28:41 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:28:42] [OUT] 2026-05-04 09:28:42 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:28:43] [OUT] 2026-05-04 09:28:43 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:28:53] [OUT] 2026-05-04 09:28:53 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:28:54] [OUT] 2026-05-04 09:28:54 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:28:55] [OUT] 2026-05-04 09:28:55 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:28:56] [OUT] 2026-05-04 09:28:56 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:28:57] [OUT] 2026-05-04 09:28:57 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:28:58] [OUT] 2026-05-04 09:28:58 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:29:08] [OUT] 2026-05-04 09:29:08 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:29:09] [OUT] 2026-05-04 09:29:09 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:29:10] [OUT] 2026-05-04 09:29:10 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:29:11] [OUT] 2026-05-04 09:29:11 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:29:12] [OUT] 2026-05-04 09:29:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:29:13] [OUT] 2026-05-04 09:29:13 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:29:24] [OUT] 2026-05-04 09:29:24 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:29:25] [OUT] 2026-05-04 09:29:25 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:29:27] [OUT] 2026-05-04 09:29:27 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:29:28] [OUT] 2026-05-04 09:29:28 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:29:29] [OUT] 2026-05-04 09:29:29 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:29:30] [OUT] 2026-05-04 09:29:30 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:29:41] [OUT] 2026-05-04 09:29:41 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:29:42] [OUT] 2026-05-04 09:29:42 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:29:43] [OUT] 2026-05-04 09:29:43 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:29:44] [OUT] 2026-05-04 09:29:44 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:29:45] [OUT] 2026-05-04 09:29:45 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:29:45] [OUT] 2026-05-04 09:29:45 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:29:56] [OUT] 2026-05-04 09:29:56 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:29:57] [OUT] 2026-05-04 09:29:57 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:29:58] [OUT] 2026-05-04 09:29:58 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:29:58] [OUT] 2026-05-04 09:29:58 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:29:59] [OUT] 2026-05-04 09:29:59 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:30:00] [OUT] 2026-05-04 09:30:00 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:30:11] [OUT] 2026-05-04 09:30:11 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:30:12] [OUT] 2026-05-04 09:30:12 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:30:13] [OUT] 2026-05-04 09:30:13 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:30:14] [OUT] 2026-05-04 09:30:14 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:30:14] [OUT] 2026-05-04 09:30:14 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:30:15] [OUT] 2026-05-04 09:30:15 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:30:26] [OUT] 2026-05-04 09:30:26 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:30:27] [OUT] 2026-05-04 09:30:27 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:30:28] [OUT] 2026-05-04 09:30:28 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:30:29] [OUT] 2026-05-04 09:30:29 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:30:29] [OUT] 2026-05-04 09:30:29 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:30:29] [OUT] 2026-05-04 09:30:29 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:30:40] [OUT] 2026-05-04 09:30:40 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:30:40] [OUT] 2026-05-04 09:30:40 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:30:40] [OUT] 2026-05-04 09:30:40 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:30:41] [OUT] 2026-05-04 09:30:41 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:30:42] [OUT] 2026-05-04 09:30:42 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:30:43] [OUT] 2026-05-04 09:30:43 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:30:54] [OUT] 2026-05-04 09:30:54 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:30:55] [OUT] 2026-05-04 09:30:55 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:30:56] [OUT] 2026-05-04 09:30:56 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:30:57] [OUT] 2026-05-04 09:30:57 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:30:57] [OUT] 2026-05-04 09:30:57 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:30:59] [OUT] 2026-05-04 09:30:59 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:31:09] [OUT] 2026-05-04 09:31:09 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:31:09] [OUT] 2026-05-04 09:31:09 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:31:10] [OUT] 2026-05-04 09:31:10 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:31:11] [OUT] 2026-05-04 09:31:11 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:31:12] [OUT] 2026-05-04 09:31:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:31:13] [OUT] 2026-05-04 09:31:13 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:31:24] [OUT] 2026-05-04 09:31:24 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:31:25] [OUT] 2026-05-04 09:31:25 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:31:25] [OUT] 2026-05-04 09:31:25 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:31:27] [OUT] 2026-05-04 09:31:27 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:31:27] [OUT] 2026-05-04 09:31:27 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:31:27] [OUT] 2026-05-04 09:31:27 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:31:38] [OUT] 2026-05-04 09:31:38 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:31:39] [OUT] 2026-05-04 09:31:39 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:31:40] [OUT] 2026-05-04 09:31:40 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:31:41] [OUT] 2026-05-04 09:31:41 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:31:42] [OUT] 2026-05-04 09:31:42 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:31:42] [OUT] 2026-05-04 09:31:42 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:31:53] [OUT] 2026-05-04 09:31:53 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:31:54] [OUT] 2026-05-04 09:31:54 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:31:55] [OUT] 2026-05-04 09:31:55 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:31:56] [OUT] 2026-05-04 09:31:56 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:31:57] [OUT] 2026-05-04 09:31:57 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:31:58] [OUT] 2026-05-04 09:31:58 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:32:09] [OUT] 2026-05-04 09:32:09 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:32:10] [OUT] 2026-05-04 09:32:10 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:32:10] [OUT] 2026-05-04 09:32:10 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:32:12] [OUT] 2026-05-04 09:32:12 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:32:12] [OUT] 2026-05-04 09:32:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:32:13] [OUT] 2026-05-04 09:32:13 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:32:24] [OUT] 2026-05-04 09:32:24 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:32:25] [OUT] 2026-05-04 09:32:25 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:32:25] [OUT] 2026-05-04 09:32:25 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:32:26] [OUT] 2026-05-04 09:32:26 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:32:26] [OUT] 2026-05-04 09:32:26 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:32:27] [OUT] 2026-05-04 09:32:27 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:32:38] [OUT] 2026-05-04 09:32:38 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:32:39] [OUT] 2026-05-04 09:32:39 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:32:39] [OUT] 2026-05-04 09:32:39 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:32:40] [OUT] 2026-05-04 09:32:40 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:32:41] [OUT] 2026-05-04 09:32:41 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:32:41] [OUT] 2026-05-04 09:32:41 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:32:52] [OUT] 2026-05-04 09:32:52 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:32:52] [OUT] 2026-05-04 09:32:52 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:32:53] [OUT] 2026-05-04 09:32:53 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:32:53] [OUT] 2026-05-04 09:32:53 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:32:54] [OUT] 2026-05-04 09:32:54 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:32:55] [OUT] 2026-05-04 09:32:55 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:33:05] [OUT] 2026-05-04 09:33:05 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:33:05] [OUT] 2026-05-04 09:33:05 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:33:06] [OUT] 2026-05-04 09:33:06 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:33:06] [OUT] 2026-05-04 09:33:06 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:33:06] [OUT] 2026-05-04 09:33:06 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:33:06] [OUT] 2026-05-04 09:33:06 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:33:17] [OUT] 2026-05-04 09:33:17 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:33:18] [OUT] 2026-05-04 09:33:18 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:33:19] [OUT] 2026-05-04 09:33:19 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:33:20] [OUT] 2026-05-04 09:33:20 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:33:21] [OUT] 2026-05-04 09:33:21 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:33:21] [OUT] 2026-05-04 09:33:21 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:33:31] [OUT] 2026-05-04 09:33:31 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:33:31] [OUT] 2026-05-04 09:33:31 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:33:31] [OUT] 2026-05-04 09:33:31 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:33:32] [OUT] 2026-05-04 09:33:32 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:33:32] [OUT] 2026-05-04 09:33:32 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:33:32] [OUT] 2026-05-04 09:33:32 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:33:43] [OUT] 2026-05-04 09:33:43 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:33:44] [OUT] 2026-05-04 09:33:44 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:33:44] [OUT] 2026-05-04 09:33:44 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:33:45] [OUT] 2026-05-04 09:33:45 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:33:46] [OUT] 2026-05-04 09:33:46 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:33:46] [OUT] 2026-05-04 09:33:46 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:33:57] [OUT] 2026-05-04 09:33:57 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:33:58] [OUT] 2026-05-04 09:33:58 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:33:59] [OUT] 2026-05-04 09:33:59 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:34:00] [OUT] 2026-05-04 09:34:00 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:34:00] [OUT] 2026-05-04 09:34:00 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:34:01] [OUT] 2026-05-04 09:34:01 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:34:12] [OUT] 2026-05-04 09:34:12 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:34:13] [OUT] 2026-05-04 09:34:13 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:34:13] [OUT] 2026-05-04 09:34:13 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:34:14] [OUT] 2026-05-04 09:34:14 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:34:15] [OUT] 2026-05-04 09:34:15 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:34:15] [OUT] 2026-05-04 09:34:15 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:34:26] [OUT] 2026-05-04 09:34:26 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:34:27] [OUT] 2026-05-04 09:34:27 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:34:28] [OUT] 2026-05-04 09:34:28 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:34:29] [OUT] 2026-05-04 09:34:29 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:34:29] [OUT] 2026-05-04 09:34:29 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:34:29] [OUT] 2026-05-04 09:34:29 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:34:40] [OUT] 2026-05-04 09:34:40 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:34:40] [OUT] 2026-05-04 09:34:40 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:34:41] [OUT] 2026-05-04 09:34:41 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:34:42] [OUT] 2026-05-04 09:34:42 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:34:43] [OUT] 2026-05-04 09:34:43 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:34:44] [OUT] 2026-05-04 09:34:44 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:34:55] [OUT] 2026-05-04 09:34:55 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:34:56] [OUT] 2026-05-04 09:34:56 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:34:57] [OUT] 2026-05-04 09:34:57 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:34:57] [OUT] 2026-05-04 09:34:57 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:34:58] [OUT] 2026-05-04 09:34:58 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:34:59] [OUT] 2026-05-04 09:34:59 [INFO] Received and updated option chain for BANKEX via ZMQ.
+[2026-05-04 09:35:10] [OUT] 2026-05-04 09:35:10 [INFO] Received and updated option chain for NIFTY via ZMQ.
+[2026-05-04 09:35:11] [OUT] 2026-05-04 09:35:11 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+[2026-05-04 09:35:12] [OUT] 2026-05-04 09:35:12 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+[2026-05-04 09:35:13] [OUT] 2026-05-04 09:35:13 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+[2026-05-04 09:35:14] [OUT] 2026-05-04 09:35:14 [INFO] Received and updated option chain for SENSEX via ZMQ.
+[2026-05-04 09:35:15] [OUT] 2026-05-04 09:35:15 [INFO] Received and updated option chain for BANKEX via ZMQ.
+
+[2026-05-04 09:35:20] [SYSTEM] Process terminated.

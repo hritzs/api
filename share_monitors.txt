@@ -1,0 +1,698 @@
+﻿
+
+================================================================================
+### FILE: trading\trade_manager.py
+================================================================================
+"""
+Trade Manager - Manages the lifecycle and monitoring of a single trade.
+"""
+import asyncio
+import httpx
+from typing import Dict, Optional
+
+from utils.logger import logger
+from models.state import state
+import config
+from trading.monitors.sl_monitor import SLMonitor
+from trading.monitors.hedge_monitor import HedgeMonitor
+from trading.monitors.roll_monitor import RollMonitor
+from trading.monitors.square_off_monitor import SquareOffMonitor
+from trading.monitors.straddle_price_monitor import StraddlePriceMonitor
+
+
+# Global registry for trade managers (per-process)
+_trade_managers: Dict[str, 'TradeManager'] = {}
+
+
+class TradeManager:
+    """Manages all monitoring aspects for a single trade."""
+
+    def __init__(self, trade_uid: str, trade_data: Dict):
+        self.trade_uid = trade_uid
+        self.trade_data = trade_data
+        self.config    = trade_data.get('config', {})
+        self.db        = state.db
+        self._initialize_monitors()
+        logger.info(f"âœ… TradeManager created: {self.trade_uid}")
+
+    def _initialize_monitors(self):
+        self.sl_monitor             = SLMonitor(self.trade_uid, self.trade_data)
+        self.hedge_monitor          = HedgeMonitor(self.trade_uid, self.config)
+        self.roll_monitor           = RollMonitor(self.trade_uid, self.trade_data)
+        self.square_off_monitor     = SquareOffMonitor(self.trade_uid, self.trade_data)
+        self.straddle_price_monitor = StraddlePriceMonitor(self.trade_uid, self.config)
+        logger.info(f"âœ… All monitors initialized for {self.trade_uid}")
+
+    async def start_monitoring(self):
+        logger.info(f"ðŸ“Š Starting all monitors for trade: {self.trade_uid}")
+        await self.sl_monitor.start()
+        await self.hedge_monitor.start()
+        await self.roll_monitor.start()
+        await self.square_off_monitor.start()
+        await self.straddle_price_monitor.start()
+
+    async def stop_monitoring(self):
+        logger.info(f"ðŸ›‘ Stopping all monitors for trade: {self.trade_uid}")
+        await self.sl_monitor.stop()
+        await self.hedge_monitor.stop()
+        await self.roll_monitor.stop()
+        await self.square_off_monitor.stop()
+        await self.straddle_price_monitor.stop()
+
+    async def restore_and_start_monitoring(self):
+        logger.info(f"ðŸ”„ Restoring and starting monitoring for {self.trade_uid}...")
+        await self.start_monitoring()
+
+    async def run_all_checks(self):
+        """
+        Fetches latest snapshot from snapshot_service, updates local state,
+        then runs all active monitor checks. Called every 1s by trade_process_worker.
+        Each monitor is self-gated by start_time + interval so actual logic
+        only executes at the configured frequency.
+        """
+        snapshot = await _get_snapshot_from_service(self.trade_uid)
+        if not snapshot:
+            logger.warning(f"[{self.trade_uid}] No snapshot from service. Skipping checks.")
+            return
+
+        if not hasattr(state, "trade_snapshots") or state.trade_snapshots is None:
+            state.trade_snapshots = {}
+        state.trade_snapshots[self.trade_uid] = snapshot
+
+        if self.sl_monitor and self.sl_monitor.running:
+            await self.sl_monitor.check()
+        if self.hedge_monitor and self.hedge_monitor.running:
+            await self.hedge_monitor.check()
+        if self.roll_monitor and self.roll_monitor.running:
+            await self.roll_monitor.check()
+        if self.square_off_monitor and self.square_off_monitor.running:
+            await self.square_off_monitor.check()
+        if self.straddle_price_monitor and self.straddle_price_monitor.running:
+            await self.straddle_price_monitor.check()
+
+    async def update_configuration(self, new_config: dict):
+        """Updates the trade's config and restarts all monitors."""
+        logger.info(f"[{self.trade_uid}] Updating configuration: {new_config}")
+        try:
+            await self.stop_monitoring()
+
+            loop = asyncio.get_event_loop()
+            trade_data = await loop.run_in_executor(None, self.db.get_straddle_by_id, self.trade_uid)
+            if not trade_data:
+                logger.error(f"[{self.trade_uid}] Trade not found. Aborting config update.")
+                return
+
+            if 'config' not in trade_data or not isinstance(trade_data.get('config'), dict):
+                trade_data['config'] = {}
+            trade_data['config'].update(new_config)
+
+            await loop.run_in_executor(None, self.db.insert_straddle, trade_data)
+            logger.info(f"[{self.trade_uid}] Updated config saved to DB.")
+
+            self.config = trade_data['config']
+            self._initialize_monitors()
+            await self.start_monitoring()
+            logger.info(f"âœ… [{self.trade_uid}] Monitors restarted with new config.")
+
+        except Exception as e:
+            logger.error(f"[{self.trade_uid}] Config update failed: {e}", exc_info=True)
+
+
+# â”€â”€ Private helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+async def _get_snapshot_from_service(trade_uid: str) -> Optional[dict]:
+    """Fetch latest snapshot for a trade from snapshot_service REST API."""
+    url = f"http://localhost:{getattr(config, 'SNAPSHOT_SERVICE_PORT', 8003)}/api/snapshots/{trade_uid}"
+    try:
+        async with httpx.AsyncClient(timeout=1.0) as client:
+            resp = await client.get(url)
+            if resp.status_code == 200:
+                return resp.json()
+    except Exception as e:
+        logger.debug(f"[{trade_uid}] Snapshot fetch failed: {e}")
+    return None
+
+
+# â”€â”€ Event handlers (run inside worker process) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+async def _handle_hedge(event):
+    """Handle hedge_needed â€” delegates to hedger.py"""
+    try:
+        from trading.hedger import execute_synthetic_hedge
+        data = event.data or {}
+        net_delta              = data.get('net_delta', 0.0)
+        target_delta_reduction = data.get('target_delta_reduction')
+        atm_strike             = data.get('atm_strike')
+        logger.warning(f"ðŸ›¡ï¸ Hedge executing for {event.trade_uid} | Î”={net_delta:.2f}")
+        await execute_synthetic_hedge(
+            trade_uid              = event.trade_uid,
+            net_delta              = net_delta,
+            target_delta_reduction = target_delta_reduction,
+            hedge_type             = "DELTA",
+            atm_strike_override    = atm_strike,
+        )
+    except Exception as e:
+        logger.error(f"âŒ Hedge handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_sl(event):
+    """Handle sl_triggered â€” delegates to square_off.py"""
+    try:
+        from trading.square_off import square_off_by_trade_uid
+        logger.warning(f"ðŸš¨ SL executing square-off for {event.trade_uid}")
+        await square_off_by_trade_uid(event.trade_uid)   # â† no reason= kwarg
+    except Exception as e:
+        logger.error(f"âŒ SL handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_square_off(event):
+    """Handle square_off_needed (manual) or time_to_square_off (auto)"""
+    try:
+        from trading.square_off import square_off_by_trade_uid
+        # Check if it's a manual trigger for better logging
+        reason = "Manual" if event.data.get('manual_trigger') else "Time-based"
+        logger.warning(f"â¹ï¸ {reason} square-off executing for {event.trade_uid}")
+        await square_off_by_trade_uid(event.trade_uid)   # â† no reason= kwarg
+    except Exception as e:
+        logger.error(f"âŒ Square-off handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_roll(event):
+    """Handle roll_needed â€” delegates to roller.py"""
+    try:
+        from trading.roller import roll_position
+        logger.warning(f"ðŸ”„ Roll executing for {event.trade_uid}")
+        await roll_position(event.trade_uid, event.data)
+    except Exception as e:
+        logger.error(f"âŒ Roll handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_partial_square_off(event):
+    """Handle partial_square_off_needed â€” delegates to square_off.py"""
+    try:
+        from trading.square_off import partial_square_off
+        logger.warning(f"âš¡ Partial square-off executing for {event.trade_uid}")
+        percentage = event.data.get('percentage')
+        if percentage is None:
+            logger.error(f"âŒ Partial square-off handler error [{event.trade_uid}]: 'percentage' missing from event data.")
+            return
+        await partial_square_off(event.trade_uid, percentage)
+    except Exception as e:
+        logger.error(f"âŒ Partial square-off handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+# â”€â”€ Registry helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def register_event_handlers():
+    """
+    Register all event handlers on the current process's global event bus.
+    Called once per worker process after set_event_bus() has been called.
+    """
+    from trading.event_bus import get_event_bus
+    eb = get_event_bus()
+    if eb is None:
+        logger.warning("âš ï¸ register_event_handlers: event_bus is None. Skipping.")
+        return
+
+    eb.register_handler("hedge_needed",              _handle_hedge)
+    eb.register_handler("sl_triggered",              _handle_sl)
+    eb.register_handler("square_off_needed",         _handle_square_off) # Manual square-off
+    eb.register_handler("time_to_square_off",        _handle_square_off)
+    eb.register_handler("partial_square_off_needed", _handle_partial_square_off)
+    eb.register_handler("roll_needed",               _handle_roll)
+
+    logger.info("âœ… Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll")
+
+
+def create_trade_manager(trade_uid: str, config: Dict) -> 'TradeManager':
+    if trade_uid in _trade_managers:
+        logger.warning(f"TradeManager for {trade_uid} already exists. Returning existing.")
+        return _trade_managers[trade_uid]
+    manager = TradeManager(trade_uid, config)
+    _trade_managers[trade_uid] = manager
+    return manager
+
+
+def get_trade_manager(trade_uid: str) -> Optional['TradeManager']:
+    return _trade_managers.get(trade_uid)
+
+
+def remove_trade_manager(trade_uid: str):
+    logger.info(f"Removing trade manager and process for {trade_uid}...")
+    if trade_uid in state.trade_processes:
+        process_info = state.trade_processes.pop(trade_uid, None)
+        if not process_info:
+            return
+        process = process_info.get('process')
+        if process and process.is_alive():
+            logger.warning(f"Force-terminating process for {trade_uid} (PID: {process.pid}).")
+            process.terminate()
+            process.join(timeout=5)
+        logger.info(f"âœ… Process for {trade_uid} removed.")
+    else:
+        logger.warning(f"âš ï¸ No process found for {trade_uid}.")
+
+
+================================================================================
+### FILE: trading\monitors\sl_monitor.py
+================================================================================
+"""
+Stop-Loss Monitor - Start Time + Interval gates, lazy event_bus
+"""
+import time
+from datetime import datetime
+import asyncio
+from utils.logger import logger
+from models.state import state
+from trading.event_bus import get_event_bus, EventPriority
+from utils.helpers import get_ist_now
+
+
+class SLMonitor:
+    def __init__(self, trade_uid: str, config: dict):
+        self.trade_uid         = trade_uid
+        self.config            = config
+        self.running           = False
+        self.sl_bps            = float(config.get('sl_bps', 14))
+        self.interval          = float(config.get('sl_monitor_interval', 60))
+        self.sl_start_time_str = config.get('sl_start_time')  # "HH:MM:SS"
+        self.sl_points         = 0.0
+        self._last_check_time  = 0.0
+
+        logger.info(f"âœ… SLMonitor initialized: {self.trade_uid}")
+        logger.info(f"   SL BPS: {self.sl_bps} | Interval: {self.interval}s | Start: {self.sl_start_time_str}")
+
+    @property
+    def event_bus(self):
+        return get_event_bus()
+
+    async def start(self):
+        if self.running:
+            return
+        self.running = True
+
+        try:
+            now = get_ist_now()
+            parts = list(map(int, self.sl_start_time_str.split(':')))
+            configured_start = now.replace(
+                hour=parts[0],
+                minute=parts[1],
+                second=parts[2] if len(parts) > 2 else 0,
+                microsecond=0
+            )
+            elapsed = max(0.0, (now - configured_start).total_seconds())
+        except Exception:
+            elapsed = 0.0
+
+        self._last_check_time = time.monotonic() - elapsed
+        logger.info(
+            f"ðŸ›¡ï¸ SLMonitor enabled: {self.trade_uid} | "
+            f"First check in {max(0, self.interval - elapsed):.0f}s"
+        )
+
+    async def stop(self):
+        if not self.running:
+            return
+        self.running = False
+        logger.info(f"ðŸ›‘ SLMonitor disabled: {self.trade_uid}")
+
+    async def check(self):
+        if not self.running:
+            return
+
+        # â”€â”€ Gate 1: Start time â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if self.sl_start_time_str:
+            now_time = get_ist_now().time()
+            try:
+                parts = list(map(int, self.sl_start_time_str.split(':')))
+                start = datetime.now().replace(
+                    hour=parts[0], minute=parts[1],
+                    second=parts[2] if len(parts) > 2 else 0,
+                    microsecond=0
+                ).time()
+                if now_time < start:
+                    return
+            except Exception:
+                pass
+
+        # â”€â”€ Gate 2: Interval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        now_mono = time.monotonic()
+        if now_mono - self._last_check_time < self.interval:
+            return
+        self._last_check_time = now_mono
+
+        try:
+            logger.info(f"ðŸ›¡ï¸ SL Check at {get_ist_now().strftime('%H:%M:%S')} for {self.trade_uid}")
+
+            snapshot = state.trade_snapshots.get(self.trade_uid)
+            if not snapshot:
+                logger.warning(f"SLMonitor: No snapshot available for {self.trade_uid}. Skipping check.")
+                return
+
+            if snapshot.get('live_positions'):
+                logger.info(f"--- Positions used for SL Check ({self.trade_uid}) ---")
+                for pos in sorted(snapshot['live_positions'], key=lambda p: (p.get('strike', 0), p.get('option_type', ''))):
+                    logger.info(
+                        f"  - {pos.get('action', 'N/A')} {pos.get('quantity', 0)} {pos.get('option_type', '')} {pos.get('strike', 0)} "
+                        f"| Entry: {pos.get('entry_price', 0):.2f} | LTP: {pos.get('ltp', 0):.2f} "
+                        f"| PnL: â‚¹{pos.get('pnl', 0):.2f}"
+                    )
+                logger.info("-----------------------------------------------------")
+            else:
+                logger.info("--- No live positions found in snapshot for SL Check ---")
+
+            loop = asyncio.get_event_loop()
+            db_trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, self.trade_uid)
+            if not db_trade or db_trade.get('status') != 'ACTIVE':
+                logger.warning(f"SLMonitor: Trade {self.trade_uid} not active. Stopping.")
+                await self.stop()
+                return
+
+            pnl_per_straddle = snapshot.get('pnl_per_straddle', 0.0)
+            live_spot_price  = snapshot.get('spot_price', 0.0)
+
+            if live_spot_price <= 0:
+                logger.warning(f"SLMonitor: Invalid spot price for {self.trade_uid} ({live_spot_price}). Skipping.")
+                return
+
+            sl_pts         = (live_spot_price * self.sl_bps) / 10000
+            sl_threshold   = -1 * sl_pts
+            self.sl_points = sl_pts
+
+            logger.info(f"ðŸ›¡ï¸  SL Params for {self.trade_uid}:")
+            logger.info(f"   - PnL/Straddle: â‚¹{pnl_per_straddle:.2f}")
+            logger.info(f"   - SL Threshold/Straddle: â‚¹{sl_threshold:.2f}")
+
+            if pnl_per_straddle <= sl_threshold:
+                logger.warning(
+                    f"ðŸš¨ STOP-LOSS HIT: {self.trade_uid} | "
+                    f"PnL/Straddle: â‚¹{pnl_per_straddle:.2f} <= Threshold/Straddle: â‚¹{sl_threshold:.2f}"
+                )
+                eb = self.event_bus
+                if eb is None:
+                    logger.error(f"âŒ SLMonitor: event_bus is None for {self.trade_uid}")
+                    return
+                await eb.emit(
+                    event_type="sl_triggered",
+                    trade_uid=self.trade_uid,
+                    priority=EventPriority.STOP_LOSS,
+                )
+                await self.stop()
+            else:
+                logger.info(f"ðŸ›¡ï¸ SL Check OK: PnL is above threshold.")
+
+        except Exception as e:
+            logger.error(f"âŒ SLMonitor check error for {self.trade_uid}: {e}", exc_info=True)
+
+
+================================================================================
+### FILE: trading\monitors\hedge_monitor.py
+================================================================================
+"""
+Hedge Monitor - Start Time + Interval gates, lazy event_bus
+"""
+import time
+from datetime import datetime
+from typing import Dict
+from utils.logger import logger
+from models.state import state
+from trading.event_bus import get_event_bus, EventPriority
+from utils.helpers import get_ist_now
+
+
+class HedgeMonitor:
+    def __init__(self, trade_uid: str, config: Dict):
+        self.trade_uid            = trade_uid
+        self.config               = config
+        self.running              = False
+        self.interval             = float(config.get('hedge_monitor_interval', 60.0))
+        self.hedge_div            = float(config.get('hedge_div', 19.0))
+        self.straddle_div         = float(config.get('straddle_div', 3.0))
+        self.hedge_frac           = float(config.get('hedge_frac', 1.0))
+        self.hedge_start_time_str = config.get('hedge_start_time')  # "HH:MM:SS"
+        self._last_check_time     = 0.0
+
+        logger.info(f"âœ… HedgeMonitor initialized: {self.trade_uid}")
+        logger.info(f"   Interval: {self.interval}s | Start: {self.hedge_start_time_str}")
+
+    @property
+    def event_bus(self):
+        return get_event_bus()
+
+    async def start(self):
+        if self.running:
+            return
+        self.running = True
+
+        try:
+            now = get_ist_now()
+            parts = list(map(int, self.hedge_start_time_str.split(':')))
+            configured_start = now.replace(
+                hour=parts[0],
+                minute=parts[1],
+                second=parts[2] if len(parts) > 2 else 0,
+                microsecond=0
+            )
+            elapsed = max(0.0, (now - configured_start).total_seconds())
+        except Exception:
+            elapsed = 0.0
+
+        self._last_check_time = time.monotonic() - elapsed
+        logger.info(
+            f"âœ… HedgeMonitor enabled for {self.trade_uid} | "
+            f"First check in {max(0, self.interval - elapsed):.0f}s"
+        )
+
+    async def stop(self):
+        if not self.running:
+            return
+        self.running = False
+        logger.info(f"ðŸ›‘ HedgeMonitor disabled for {self.trade_uid}.")
+
+    async def check(self):
+        if not self.running:
+            return
+
+        # â”€â”€ Gate 1: Start time â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if self.hedge_start_time_str:
+            now_time = get_ist_now().time()
+            try:
+                parts = list(map(int, self.hedge_start_time_str.split(':')))
+                start = datetime.now().replace(
+                    hour=parts[0], minute=parts[1],
+                    second=parts[2] if len(parts) > 2 else 0,
+                    microsecond=0
+                ).time()
+                if now_time < start:
+                    return
+            except Exception:
+                pass
+
+        # â”€â”€ Gate 2: Interval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        now_mono = time.monotonic()
+        if now_mono - self._last_check_time < self.interval:
+            return
+        self._last_check_time = now_mono
+
+        snapshot = state.trade_snapshots.get(self.trade_uid)
+        if not snapshot:
+            logger.warning(f"Hedge check for {self.trade_uid}: Snapshot not available.")
+            return
+
+        pts_out        = snapshot.get('pts_out', 0.0)
+        points_allowed = snapshot.get('points_allowed', float('inf'))
+        net_delta      = snapshot.get('net_delta', 0.0)
+        atm_strike     = snapshot.get('atm_strike', 0)
+
+        logger.info(f"ðŸ›¡ï¸  Hedge Check for {self.trade_uid}: Pts Out: {pts_out:.2f}, Allowed: {points_allowed:.2f}")
+
+        if pts_out > points_allowed:
+            logger.warning(
+                f"HEDGE TRIGGERED for {self.trade_uid}: "
+                f"Pts Out ({pts_out:.2f}) > Allowed ({points_allowed:.2f})"
+            )
+            hedge_params = {
+                "net_delta":              net_delta,
+                "target_delta_reduction": -net_delta * self.hedge_frac,
+                "trigger_time":           get_ist_now(),
+                "atm_strike":             atm_strike,
+            }
+            if not hasattr(state, 'hedge_params'):
+                state.hedge_params = {}
+            state.hedge_params[self.trade_uid] = hedge_params
+
+            eb = self.event_bus
+            if eb is None:
+                logger.error(f"âŒ HedgeMonitor: event_bus is None for {self.trade_uid}")
+                return
+            await eb.emit("hedge_needed", self.trade_uid, EventPriority.HEDGE, hedge_params)
+
+
+================================================================================
+### FILE: trading\monitors\roll_monitor.py
+================================================================================
+"""
+Roll Monitor - Start Time + Interval gates, lazy event_bus
+"""
+import time
+from datetime import datetime
+import asyncio
+from typing import Dict
+from utils.logger import logger
+from trading.event_bus import get_event_bus, EventPriority
+from models.state import state
+from utils.helpers import get_ist_now
+
+
+class RollMonitor:
+    def __init__(self, trade_uid: str, config: Dict):
+        self.trade_uid                = trade_uid
+        self.config                   = config
+        self.interval                 = float(config.get('roll_monitor_interval', 60))
+        self.roll_flag_check_interval = config.get('roll_flag_check_interval', 60)
+        self.roll_straddle_div        = float(config.get('roll_straddle_div', 2.0))
+        self.roll_start_time_str      = config.get('roll_start_time')  # "HH:MM:SS"
+        self.running                  = False
+        self._last_check_time         = 0.0
+
+        logger.info(f"âœ… RollMonitor initialized: {self.trade_uid}")
+        logger.info(f"   Interval: {self.interval}s | Start: {self.roll_start_time_str} | Div: {self.roll_straddle_div}")
+
+    @property
+    def event_bus(self):
+        return get_event_bus()
+
+    async def start(self):
+        if self.running:
+            return
+        self.running = True
+
+        try:
+            now = get_ist_now()
+            parts = list(map(int, self.roll_start_time_str.split(':')))
+            configured_start = now.replace(
+                hour=parts[0],
+                minute=parts[1],
+                second=parts[2] if len(parts) > 2 else 0,
+                microsecond=0
+            )
+            elapsed = max(0.0, (now - configured_start).total_seconds())
+        except Exception:
+            elapsed = 0.0
+
+        self._last_check_time = time.monotonic() - elapsed
+        logger.info(
+            f"ðŸ”„ RollMonitor enabled: {self.trade_uid} | "
+            f"First check in {max(0, self.interval - elapsed):.0f}s"
+        )
+
+    async def stop(self):
+        if not self.running:
+            return
+        self.running = False
+        logger.info(f"ðŸ›‘ RollMonitor disabled: {self.trade_uid}")
+
+    async def check(self):
+        if not self.running:
+            return
+
+        # â”€â”€ Gate 1: Start time â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if self.roll_start_time_str:
+            now_time = get_ist_now().time()
+            try:
+                parts = list(map(int, self.roll_start_time_str.split(':')))
+                start = datetime.now().replace(
+                    hour=parts[0], minute=parts[1],
+                    second=parts[2] if len(parts) > 2 else 0,
+                    microsecond=0
+                ).time()
+                if now_time < start:
+                    return
+            except Exception:
+                pass
+
+        # â”€â”€ Gate 2: Interval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        now_mono = time.monotonic()
+        if now_mono - self._last_check_time < self.interval:
+            return
+        self._last_check_time = now_mono
+
+        try:
+            logger.info(f"ðŸ”„ Roll Check at {get_ist_now().strftime('%H:%M:%S')} for {self.trade_uid}")
+
+            loop = asyncio.get_event_loop()
+            trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, self.trade_uid)
+            if not trade or trade.get('status') != 'ACTIVE':
+                logger.info(f"âœ… Trade not active, stopping roll monitor")
+                await self.stop()
+                return
+
+            snapshot = state.trade_snapshots.get(self.trade_uid)
+            if not snapshot:
+                logger.warning(f"RollMonitor: No snapshot available for {self.trade_uid}. Skipping check.")
+                return
+
+            if snapshot.get('live_positions'):
+                logger.info(f"--- Positions used for Roll Check ({self.trade_uid}) ---")
+                for pos in sorted(snapshot['live_positions'], key=lambda p: (p.get('strike', 0), p.get('option_type', ''))):
+                    logger.info(
+                        f"  - {pos.get('action', 'N/A')} {pos.get('quantity', 0)} {pos.get('option_type', '')} {pos.get('strike', 0)} "
+                        f"| LTP: {pos.get('ltp', 0):.2f}"
+                    )
+                logger.info("-----------------------------------------------------")
+            else:
+                logger.info("--- No live positions found in snapshot for Roll Check ---")
+
+            entry_strike  = float(trade.get("strike", 0.0))
+            spot_price    = float(snapshot.get("spot_price", 0.0))
+            roll_distance = abs(spot_price - entry_strike) if entry_strike > 0 and spot_price > 0 else 0
+
+            symbol       = trade.get('symbol', 'NIFTY').upper()
+            option_chain = state.option_chains.get(symbol)
+            atm_straddle = 0.0
+            if option_chain:
+                atm_row = next((r for r in option_chain['chain'] if r['is_atm']), None)
+                if atm_row:
+                    atm_straddle = atm_row.get('ce_ltp', 0) + atm_row.get('pe_ltp', 0)
+
+            roll_threshold = (
+                atm_straddle / self.roll_straddle_div
+                if atm_straddle > 0 and self.roll_straddle_div > 0
+                else float('inf')
+            )
+
+            from market_data import SYMBOL_CONFIG
+            base_symbol = next(
+                (k for k in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True) if k in symbol),
+                'NIFTY'
+            )
+            min_roll_threshold   = SYMBOL_CONFIG.get(base_symbol, {}).get('min_roll_threshold', 30)
+            final_roll_threshold = max(roll_threshold, min_roll_threshold)
+
+            logger.info(f"ðŸ”„ Roll Params for {self.trade_uid}:")
+            logger.info(f"   - Spot Price: {spot_price:.2f}")
+            logger.info(f"   - Entry Strike: {entry_strike:.2f}")
+            logger.info(f"   - Strike Distance: {roll_distance:.2f}")
+            logger.info(f"   - Roll Threshold: {final_roll_threshold:.2f} (Condition: Distance > Threshold)")
+
+            if roll_distance > final_roll_threshold:
+                logger.warning(
+                    f"ðŸ”„ ROLL NEEDED (Strike Distance): {self.trade_uid} | "
+                    f"Distance {roll_distance:.2f} > {final_roll_threshold:.2f}"
+                )
+                eb = self.event_bus
+                if eb is None:
+                    logger.error(f"âŒ RollMonitor: event_bus is None for {self.trade_uid}")
+                    return
+                await eb.emit(
+                    event_type="roll_needed",
+                    trade_uid=self.trade_uid,
+                    priority=EventPriority.ROLL,
+                    data={'reason': 'Strike Distance'}
+                )
+            else:
+                logger.info(f"ðŸ”„ Roll Check OK: Conditions not met.")
+
+        except Exception as e:
+            logger.error(f"âŒ RollMonitor check error for {self.trade_uid}: {e}", exc_info=True)
+

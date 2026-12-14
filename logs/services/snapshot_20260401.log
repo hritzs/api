@@ -1,0 +1,1573 @@
+
+============================================================
+  SNAPSHOT — started at 2026-04-01 09:08:46
+============================================================
+
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ================================================================================
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260401.log
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ================================================================================
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-04-01 09:08:46] [ERR] INFO:     Started server process [11536]
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ================================================================================
+[2026-04-01 09:08:46] [ERR] INFO:     Waiting for application startup.
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ================================================================================
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Database initialized
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Database initialized
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Attached to shared memory for prices.
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Attached to ChainSHM for BANKNIFTY
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Attached to ChainSHM for FINNIFTY
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Attached to ChainSHM for MIDCPNIFTY
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Initialized local cache for option chains.
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ================================================================================
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ================================================================================
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ NIFTY chain ready — fut_ltp=22899.0
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-04-01 09:08:46] [ERR] INFO:     Application startup complete.
+[2026-04-01 09:08:46] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-04-01 09:08:46] [ERR] INFO:     ('127.0.0.1', 56053) - "WebSocket /ws/snapshots" [accepted]
+[2026-04-01 09:08:46] [OUT] 2026-04-01 09:08:46 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-04-01 09:08:46] [ERR] INFO:     connection open
+[2026-04-01 09:08:48] [OUT] INFO:     127.0.0.1:56103 - "GET /health HTTP/1.1" 200 OK
+
+[2026-04-01 09:09:11] [SYSTEM] Process terminated.
+
+============================================================
+  SNAPSHOT — started at 2026-04-01 09:15:07
+============================================================
+
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ================================================================================
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260401.log
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ================================================================================
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-04-01 09:15:07] [ERR] INFO:     Started server process [5844]
+[2026-04-01 09:15:07] [ERR] INFO:     Waiting for application startup.
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ================================================================================
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ================================================================================
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Database initialized
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Database initialized
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Attached to shared memory for prices.
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Attached to ChainSHM for BANKNIFTY
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Attached to ChainSHM for FINNIFTY
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ Initialized local cache for option chains.
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ================================================================================
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ================================================================================
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] ✅ NIFTY chain ready — fut_ltp=22846.25
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-04-01 09:15:07] [OUT] 2026-04-01 09:15:07 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-04-01 09:15:08] [OUT] 2026-04-01 09:15:08 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-04-01 09:15:08] [ERR] INFO:     Application startup complete.
+[2026-04-01 09:15:08] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-04-01 09:15:08] [ERR] INFO:     ('127.0.0.1', 57719) - "WebSocket /ws/snapshots" [accepted]
+[2026-04-01 09:15:08] [OUT] 2026-04-01 09:15:08 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-04-01 09:15:08] [ERR] INFO:     connection open
+[2026-04-01 09:15:09] [OUT] INFO:     127.0.0.1:57817 - "GET /health HTTP/1.1" 200 OK
+[2026-04-01 09:15:38] [OUT] 2026-04-01 09:15:38 [INFO] 📸 Snapshotter: cycle #31, 0 trades, 1 WS clients
+[2026-04-01 09:16:08] [OUT] 2026-04-01 09:16:08 [INFO] 📸 Snapshotter: cycle #61, 0 trades, 1 WS clients
+[2026-04-01 09:16:38] [OUT] 2026-04-01 09:16:38 [INFO] 📸 Snapshotter: cycle #91, 0 trades, 1 WS clients
+[2026-04-01 09:17:08] [OUT] 2026-04-01 09:17:08 [INFO] 📸 Snapshotter: cycle #121, 0 trades, 1 WS clients
+[2026-04-01 09:17:38] [OUT] 2026-04-01 09:17:38 [INFO] 📸 Snapshotter: cycle #151, 0 trades, 1 WS clients
+[2026-04-01 09:18:08] [OUT] 2026-04-01 09:18:08 [INFO] 📸 Snapshotter: cycle #181, 0 trades, 1 WS clients
+[2026-04-01 09:18:39] [OUT] 2026-04-01 09:18:39 [INFO] 📸 Snapshotter: cycle #211, 0 trades, 1 WS clients
+[2026-04-01 09:19:09] [OUT] 2026-04-01 09:19:09 [INFO] 📸 Snapshotter: cycle #241, 0 trades, 1 WS clients
+[2026-04-01 09:19:39] [OUT] 2026-04-01 09:19:39 [INFO] 📸 Snapshotter: cycle #271, 0 trades, 1 WS clients
+[2026-04-01 09:20:09] [OUT] 2026-04-01 09:20:09 [INFO] 📸 Snapshotter: cycle #301, 0 trades, 1 WS clients
+[2026-04-01 09:20:39] [OUT] 2026-04-01 09:20:39 [INFO] 📸 Snapshotter: cycle #331, 0 trades, 1 WS clients
+[2026-04-01 09:21:09] [OUT] 2026-04-01 09:21:09 [INFO] 📸 Snapshotter: cycle #361, 0 trades, 1 WS clients
+[2026-04-01 09:21:39] [OUT] 2026-04-01 09:21:39 [INFO] 📸 Snapshotter: cycle #391, 0 trades, 1 WS clients
+[2026-04-01 09:22:10] [OUT] 2026-04-01 09:22:10 [INFO] 📸 Snapshotter: cycle #421, 0 trades, 1 WS clients
+[2026-04-01 09:22:40] [OUT] 2026-04-01 09:22:40 [INFO] 📸 Snapshotter: cycle #451, 0 trades, 1 WS clients
+[2026-04-01 09:23:10] [OUT] 2026-04-01 09:23:10 [INFO] 📸 Snapshotter: cycle #481, 0 trades, 1 WS clients
+[2026-04-01 09:23:40] [OUT] 2026-04-01 09:23:40 [INFO] 📸 Snapshotter: cycle #511, 0 trades, 1 WS clients
+[2026-04-01 09:24:10] [OUT] 2026-04-01 09:24:10 [INFO] 📸 Snapshotter: cycle #541, 0 trades, 1 WS clients
+[2026-04-01 09:24:40] [OUT] 2026-04-01 09:24:40 [INFO] 📸 Snapshotter: cycle #571, 0 trades, 1 WS clients
+[2026-04-01 09:25:10] [OUT] 2026-04-01 09:25:10 [INFO] 📸 Snapshotter: cycle #601, 0 trades, 1 WS clients
+[2026-04-01 09:25:41] [OUT] 2026-04-01 09:25:41 [INFO] 📸 Snapshotter: cycle #632, 0 trades, 1 WS clients
+[2026-04-01 09:26:12] [OUT] 2026-04-01 09:26:12 [INFO] 📸 Snapshotter: cycle #662, 0 trades, 1 WS clients
+[2026-04-01 09:26:42] [OUT] 2026-04-01 09:26:42 [INFO] 📸 Snapshotter: cycle #692, 0 trades, 1 WS clients
+[2026-04-01 09:27:12] [OUT] 2026-04-01 09:27:12 [INFO] 📸 Snapshotter: cycle #722, 0 trades, 1 WS clients
+[2026-04-01 09:27:42] [OUT] 2026-04-01 09:27:42 [INFO] 📸 Snapshotter: cycle #752, 0 trades, 1 WS clients
+[2026-04-01 09:28:12] [OUT] 2026-04-01 09:28:12 [INFO] 📸 Snapshotter: cycle #782, 0 trades, 1 WS clients
+[2026-04-01 09:28:42] [OUT] 2026-04-01 09:28:42 [INFO] 📸 Snapshotter: cycle #812, 0 trades, 1 WS clients
+[2026-04-01 09:29:12] [OUT] 2026-04-01 09:29:12 [INFO] 📸 Snapshotter: cycle #842, 0 trades, 1 WS clients
+[2026-04-01 09:29:42] [OUT] 2026-04-01 09:29:42 [INFO] 📸 Snapshotter: cycle #872, 0 trades, 1 WS clients
+[2026-04-01 09:30:13] [OUT] 2026-04-01 09:30:13 [INFO] 📸 Snapshotter: cycle #902, 0 trades, 1 WS clients
+[2026-04-01 09:30:43] [OUT] 2026-04-01 09:30:43 [INFO] 📸 Snapshotter: cycle #932, 0 trades, 1 WS clients
+[2026-04-01 09:31:13] [OUT] 2026-04-01 09:31:13 [INFO] 📸 Snapshotter: cycle #962, 0 trades, 1 WS clients
+[2026-04-01 09:31:43] [OUT] 2026-04-01 09:31:43 [INFO] 📸 Snapshotter: cycle #992, 0 trades, 1 WS clients
+[2026-04-01 09:32:13] [OUT] 2026-04-01 09:32:13 [INFO] 📸 Snapshotter: cycle #1022, 0 trades, 1 WS clients
+[2026-04-01 09:32:43] [OUT] 2026-04-01 09:32:43 [INFO] 📸 Snapshotter: cycle #1052, 0 trades, 1 WS clients
+[2026-04-01 09:33:13] [OUT] 2026-04-01 09:33:13 [INFO] 📸 Snapshotter: cycle #1082, 0 trades, 1 WS clients
+[2026-04-01 09:33:44] [OUT] 2026-04-01 09:33:44 [INFO] 📸 Snapshotter: cycle #1113, 0 trades, 1 WS clients
+[2026-04-01 09:34:14] [OUT] 2026-04-01 09:34:14 [INFO] 📸 Snapshotter: cycle #1143, 0 trades, 1 WS clients
+[2026-04-01 09:34:45] [OUT] 2026-04-01 09:34:45 [INFO] 📸 Snapshotter: cycle #1173, 0 trades, 1 WS clients
+[2026-04-01 09:35:15] [OUT] 2026-04-01 09:35:15 [INFO] 📸 Snapshotter: cycle #1203, 0 trades, 1 WS clients
+[2026-04-01 09:35:45] [OUT] 2026-04-01 09:35:45 [INFO] 📸 Snapshotter: cycle #1233, 0 trades, 1 WS clients
+[2026-04-01 09:36:15] [OUT] 2026-04-01 09:36:15 [INFO] 📸 Snapshotter: cycle #1263, 0 trades, 1 WS clients
+[2026-04-01 09:36:45] [OUT] 2026-04-01 09:36:45 [INFO] 📸 Snapshotter: cycle #1293, 0 trades, 1 WS clients
+[2026-04-01 09:37:15] [OUT] 2026-04-01 09:37:15 [INFO] 📸 Snapshotter: cycle #1323, 0 trades, 1 WS clients
+[2026-04-01 09:37:45] [OUT] 2026-04-01 09:37:45 [INFO] 📸 Snapshotter: cycle #1353, 0 trades, 1 WS clients
+[2026-04-01 09:38:15] [OUT] 2026-04-01 09:38:15 [INFO] 📸 Snapshotter: cycle #1383, 0 trades, 1 WS clients
+[2026-04-01 09:38:45] [OUT] 2026-04-01 09:38:45 [INFO] 📸 Snapshotter: cycle #1413, 0 trades, 1 WS clients
+[2026-04-01 09:39:16] [OUT] 2026-04-01 09:39:16 [INFO] 📸 Snapshotter: cycle #1443, 0 trades, 1 WS clients
+[2026-04-01 09:39:46] [OUT] 2026-04-01 09:39:46 [INFO] 📸 Snapshotter: cycle #1473, 0 trades, 1 WS clients
+[2026-04-01 09:40:16] [OUT] 2026-04-01 09:40:16 [INFO] 📸 Snapshotter: cycle #1503, 0 trades, 1 WS clients
+[2026-04-01 09:40:46] [OUT] 2026-04-01 09:40:46 [INFO] 📸 Snapshotter: cycle #1533, 0 trades, 1 WS clients
+[2026-04-01 09:41:16] [OUT] 2026-04-01 09:41:16 [INFO] 📸 Snapshotter: cycle #1563, 0 trades, 1 WS clients
+[2026-04-01 09:41:46] [OUT] 2026-04-01 09:41:46 [INFO] 📸 Snapshotter: cycle #1593, 0 trades, 1 WS clients
+[2026-04-01 09:42:16] [OUT] 2026-04-01 09:42:16 [INFO] 📸 Snapshotter: cycle #1623, 0 trades, 1 WS clients
+[2026-04-01 09:42:47] [OUT] 2026-04-01 09:42:47 [INFO] 📸 Snapshotter: cycle #1653, 0 trades, 1 WS clients
+[2026-04-01 09:43:17] [OUT] 2026-04-01 09:43:17 [INFO] 📸 Snapshotter: cycle #1683, 0 trades, 1 WS clients
+[2026-04-01 09:43:47] [OUT] 2026-04-01 09:43:47 [INFO] 📸 Snapshotter: cycle #1713, 0 trades, 1 WS clients
+[2026-04-01 09:44:17] [OUT] 2026-04-01 09:44:17 [INFO] 📸 Snapshotter: cycle #1743, 0 trades, 1 WS clients
+[2026-04-01 09:44:47] [OUT] 2026-04-01 09:44:47 [INFO] 📸 Snapshotter: cycle #1773, 0 trades, 1 WS clients
+[2026-04-01 09:45:17] [OUT] 2026-04-01 09:45:17 [INFO] 📸 Snapshotter: cycle #1803, 0 trades, 1 WS clients
+[2026-04-01 09:45:48] [OUT] 2026-04-01 09:45:48 [INFO] 📸 Snapshotter: cycle #1833, 0 trades, 1 WS clients
+[2026-04-01 09:46:18] [OUT] 2026-04-01 09:46:18 [INFO] 📸 Snapshotter: cycle #1863, 0 trades, 1 WS clients
+[2026-04-01 09:46:48] [OUT] 2026-04-01 09:46:48 [INFO] 📸 Snapshotter: cycle #1893, 0 trades, 1 WS clients
+[2026-04-01 09:47:18] [OUT] 2026-04-01 09:47:18 [INFO] 📸 Snapshotter: cycle #1923, 0 trades, 1 WS clients
+[2026-04-01 09:47:48] [OUT] 2026-04-01 09:47:48 [INFO] 📸 Snapshotter: cycle #1953, 0 trades, 1 WS clients
+[2026-04-01 09:48:18] [OUT] 2026-04-01 09:48:18 [INFO] 📸 Snapshotter: cycle #1983, 0 trades, 1 WS clients
+[2026-04-01 09:48:49] [OUT] 2026-04-01 09:48:49 [INFO] 📸 Snapshotter: cycle #2013, 0 trades, 1 WS clients
+[2026-04-01 09:49:19] [OUT] 2026-04-01 09:49:19 [INFO] 📸 Snapshotter: cycle #2043, 0 trades, 1 WS clients
+[2026-04-01 09:49:49] [OUT] 2026-04-01 09:49:49 [INFO] 📸 Snapshotter: cycle #2073, 0 trades, 1 WS clients
+[2026-04-01 09:50:19] [OUT] 2026-04-01 09:50:19 [INFO] 📸 Snapshotter: cycle #2103, 0 trades, 1 WS clients
+[2026-04-01 09:50:49] [OUT] 2026-04-01 09:50:49 [INFO] 📸 Snapshotter: cycle #2133, 0 trades, 1 WS clients
+[2026-04-01 09:51:20] [OUT] 2026-04-01 09:51:20 [INFO] 📸 Snapshotter: cycle #2163, 0 trades, 1 WS clients
+
+[2026-04-01 09:51:52] [SYSTEM] Process terminated.
+
+============================================================
+  SNAPSHOT — started at 2026-04-01 10:18:54
+============================================================
+
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ================================================================================
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260401.log
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ================================================================================
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-04-01 10:18:54] [ERR] INFO:     Started server process [13752]
+[2026-04-01 10:18:54] [ERR] INFO:     Waiting for application startup.
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ================================================================================
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ================================================================================
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ Database initialized
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ Database initialized
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ Attached to shared memory for prices.
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ Initialized local cache for option chains.
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ================================================================================
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ================================================================================
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] ✅ NIFTY chain ready — fut_ltp=22859.0
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-04-01 10:18:54] [OUT] 2026-04-01 10:18:54 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-04-01 10:18:54] [ERR] INFO:     Application startup complete.
+[2026-04-01 10:18:54] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-04-01 10:18:55] [ERR] INFO:     ('127.0.0.1', 64235) - "WebSocket /ws/snapshots" [accepted]
+[2026-04-01 10:18:55] [OUT] 2026-04-01 10:18:55 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-04-01 10:18:55] [ERR] INFO:     connection open
+[2026-04-01 10:18:56] [OUT] INFO:     127.0.0.1:64281 - "GET /health HTTP/1.1" 200 OK
+[2026-04-01 10:19:24] [OUT] 2026-04-01 10:19:24 [INFO] 📸 Snapshotter: cycle #31, 0 trades, 1 WS clients
+[2026-04-01 10:19:55] [OUT] 2026-04-01 10:19:55 [INFO] 📸 Snapshotter: cycle #61, 0 trades, 1 WS clients
+[2026-04-01 10:20:25] [OUT] 2026-04-01 10:20:25 [INFO] 📸 Snapshotter: cycle #91, 0 trades, 1 WS clients
+[2026-04-01 10:20:55] [OUT] 2026-04-01 10:20:55 [INFO] 📸 Snapshotter: cycle #121, 0 trades, 1 WS clients
+[2026-04-01 10:21:25] [OUT] 2026-04-01 10:21:25 [INFO] 📸 Snapshotter: cycle #151, 0 trades, 1 WS clients
+[2026-04-01 10:21:55] [OUT] 2026-04-01 10:21:55 [INFO] 📸 Snapshotter: cycle #181, 0 trades, 1 WS clients
+[2026-04-01 10:22:25] [OUT] 2026-04-01 10:22:25 [INFO] 📸 Snapshotter: cycle #211, 0 trades, 1 WS clients
+[2026-04-01 10:22:55] [OUT] 2026-04-01 10:22:55 [INFO] 📸 Snapshotter: cycle #241, 0 trades, 1 WS clients
+[2026-04-01 10:23:25] [OUT] 2026-04-01 10:23:25 [INFO] 📸 Snapshotter: cycle #271, 0 trades, 1 WS clients
+[2026-04-01 10:23:55] [OUT] 2026-04-01 10:23:55 [INFO] 📸 Snapshotter: cycle #301, 0 trades, 1 WS clients
+[2026-04-01 10:24:26] [OUT] 2026-04-01 10:24:26 [INFO] 📸 Snapshotter: cycle #331, 0 trades, 1 WS clients
+[2026-04-01 10:24:56] [OUT] 2026-04-01 10:24:56 [INFO] 📸 Snapshotter: cycle #361, 0 trades, 1 WS clients
+[2026-04-01 10:25:26] [OUT] 2026-04-01 10:25:26 [INFO] 📸 Snapshotter: cycle #391, 0 trades, 1 WS clients
+[2026-04-01 10:25:56] [OUT] 2026-04-01 10:25:56 [INFO] 📸 Snapshotter: cycle #421, 0 trades, 1 WS clients
+[2026-04-01 10:26:26] [OUT] 2026-04-01 10:26:26 [INFO] 📸 Snapshotter: cycle #451, 0 trades, 1 WS clients
+[2026-04-01 10:26:56] [OUT] 2026-04-01 10:26:56 [INFO] 📸 Snapshotter: cycle #481, 0 trades, 1 WS clients
+[2026-04-01 10:27:26] [OUT] 2026-04-01 10:27:26 [INFO] 📸 Snapshotter: cycle #511, 0 trades, 1 WS clients
+[2026-04-01 10:27:56] [OUT] 2026-04-01 10:27:56 [INFO] 📸 Snapshotter: cycle #541, 0 trades, 1 WS clients
+[2026-04-01 10:28:27] [OUT] 2026-04-01 10:28:27 [INFO] 📸 Snapshotter: cycle #571, 0 trades, 1 WS clients
+[2026-04-01 10:28:57] [OUT] 2026-04-01 10:28:57 [INFO] 📸 Snapshotter: cycle #601, 0 trades, 1 WS clients
+[2026-04-01 10:29:27] [OUT] 2026-04-01 10:29:27 [INFO] 📸 Snapshotter: cycle #631, 0 trades, 1 WS clients
+[2026-04-01 10:29:57] [OUT] 2026-04-01 10:29:57 [INFO] 📸 Snapshotter: cycle #661, 0 trades, 1 WS clients
+[2026-04-01 10:30:27] [OUT] 2026-04-01 10:30:27 [INFO] 📸 Snapshotter: cycle #691, 0 trades, 1 WS clients
+[2026-04-01 10:30:57] [OUT] 2026-04-01 10:30:57 [INFO] 📸 Snapshotter: cycle #721, 0 trades, 1 WS clients
+[2026-04-01 10:31:27] [OUT] 2026-04-01 10:31:27 [INFO] 📸 Snapshotter: cycle #751, 0 trades, 1 WS clients
+[2026-04-01 10:31:57] [OUT] 2026-04-01 10:31:57 [INFO] 📸 Snapshotter: cycle #781, 0 trades, 1 WS clients
+[2026-04-01 10:32:28] [OUT] 2026-04-01 10:32:28 [INFO] 📸 Snapshotter: cycle #811, 0 trades, 1 WS clients
+[2026-04-01 10:32:58] [OUT] 2026-04-01 10:32:58 [INFO] 📸 Snapshotter: cycle #841, 0 trades, 1 WS clients
+[2026-04-01 10:33:28] [OUT] 2026-04-01 10:33:28 [INFO] 📸 Snapshotter: cycle #871, 0 trades, 1 WS clients
+[2026-04-01 10:33:58] [OUT] 2026-04-01 10:33:58 [INFO] 📸 Snapshotter: cycle #901, 0 trades, 1 WS clients
+[2026-04-01 10:34:28] [OUT] 2026-04-01 10:34:28 [INFO] 📸 Snapshotter: cycle #931, 0 trades, 1 WS clients
+[2026-04-01 10:34:58] [OUT] 2026-04-01 10:34:58 [INFO] 📸 Snapshotter: cycle #961, 0 trades, 1 WS clients
+[2026-04-01 10:35:29] [OUT] 2026-04-01 10:35:29 [INFO] 📸 Snapshotter: cycle #991, 0 trades, 1 WS clients
+[2026-04-01 10:35:59] [OUT] 2026-04-01 10:35:59 [INFO] 📸 Snapshotter: cycle #1021, 0 trades, 1 WS clients
+[2026-04-01 10:36:29] [OUT] 2026-04-01 10:36:29 [INFO] 📸 Snapshotter: cycle #1051, 0 trades, 1 WS clients
+[2026-04-01 10:36:59] [OUT] 2026-04-01 10:36:59 [INFO] 📸 Snapshotter: cycle #1081, 0 trades, 1 WS clients
+[2026-04-01 10:37:29] [OUT] 2026-04-01 10:37:29 [INFO] 📸 Snapshotter: cycle #1111, 0 trades, 1 WS clients
+[2026-04-01 10:37:59] [OUT] 2026-04-01 10:37:59 [INFO] 📸 Snapshotter: cycle #1141, 0 trades, 1 WS clients
+[2026-04-01 10:38:29] [OUT] 2026-04-01 10:38:29 [INFO] 📸 Snapshotter: cycle #1171, 0 trades, 1 WS clients
+[2026-04-01 10:39:00] [OUT] 2026-04-01 10:39:00 [INFO] 📸 Snapshotter: cycle #1202, 0 trades, 1 WS clients
+[2026-04-01 10:39:30] [OUT] 2026-04-01 10:39:30 [INFO] 📸 Snapshotter: cycle #1232, 0 trades, 1 WS clients
+[2026-04-01 10:40:00] [OUT] 2026-04-01 10:40:00 [INFO] 📸 Snapshotter: cycle #1262, 0 trades, 1 WS clients
+[2026-04-01 10:40:30] [OUT] 2026-04-01 10:40:30 [INFO] 📸 Snapshotter: cycle #1292, 0 trades, 1 WS clients
+[2026-04-01 10:41:00] [OUT] 2026-04-01 10:41:00 [INFO] 📸 Snapshotter: cycle #1322, 0 trades, 1 WS clients
+[2026-04-01 10:41:31] [OUT] 2026-04-01 10:41:31 [INFO] 📸 Snapshotter: cycle #1352, 0 trades, 1 WS clients
+[2026-04-01 10:42:01] [OUT] 2026-04-01 10:42:01 [INFO] 📸 Snapshotter: cycle #1382, 0 trades, 1 WS clients
+[2026-04-01 10:42:32] [OUT] 2026-04-01 10:42:32 [INFO] 📸 Snapshotter: cycle #1413, 0 trades, 1 WS clients
+[2026-04-01 10:43:02] [OUT] 2026-04-01 10:43:02 [INFO] 📸 Snapshotter: cycle #1443, 0 trades, 1 WS clients
+[2026-04-01 10:43:32] [OUT] 2026-04-01 10:43:32 [INFO] 📸 Snapshotter: cycle #1473, 0 trades, 1 WS clients
+[2026-04-01 10:44:02] [OUT] 2026-04-01 10:44:02 [INFO] 📸 Snapshotter: cycle #1503, 0 trades, 1 WS clients
+[2026-04-01 10:44:32] [OUT] 2026-04-01 10:44:32 [INFO] 📸 Snapshotter: cycle #1533, 0 trades, 1 WS clients
+[2026-04-01 10:45:03] [OUT] 2026-04-01 10:45:03 [INFO] 📸 Snapshotter: cycle #1563, 0 trades, 1 WS clients
+[2026-04-01 10:45:33] [OUT] 2026-04-01 10:45:33 [INFO] 📸 Snapshotter: cycle #1593, 0 trades, 1 WS clients
+[2026-04-01 10:46:03] [OUT] 2026-04-01 10:46:03 [INFO] 📸 Snapshotter: cycle #1623, 0 trades, 1 WS clients
+[2026-04-01 10:46:33] [OUT] 2026-04-01 10:46:33 [INFO] 📸 Snapshotter: cycle #1653, 0 trades, 1 WS clients
+[2026-04-01 10:47:03] [OUT] 2026-04-01 10:47:03 [INFO] 📸 Snapshotter: cycle #1683, 0 trades, 1 WS clients
+[2026-04-01 10:47:33] [OUT] 2026-04-01 10:47:33 [INFO] 📸 Snapshotter: cycle #1713, 0 trades, 1 WS clients
+[2026-04-01 10:48:04] [OUT] 2026-04-01 10:48:04 [INFO] 📸 Snapshotter: cycle #1743, 0 trades, 1 WS clients
+[2026-04-01 10:48:34] [OUT] 2026-04-01 10:48:34 [INFO] 📸 Snapshotter: cycle #1773, 0 trades, 1 WS clients
+[2026-04-01 10:49:04] [OUT] 2026-04-01 10:49:04 [INFO] 📸 Snapshotter: cycle #1803, 0 trades, 1 WS clients
+[2026-04-01 10:49:34] [OUT] 2026-04-01 10:49:34 [INFO] 📸 Snapshotter: cycle #1833, 0 trades, 1 WS clients
+[2026-04-01 10:50:04] [OUT] 2026-04-01 10:50:04 [INFO] 📸 Snapshotter: cycle #1863, 0 trades, 1 WS clients
+[2026-04-01 10:50:34] [OUT] 2026-04-01 10:50:34 [INFO] 📸 Snapshotter: cycle #1893, 0 trades, 1 WS clients
+[2026-04-01 10:51:04] [OUT] 2026-04-01 10:51:04 [INFO] 📸 Snapshotter: cycle #1923, 0 trades, 1 WS clients
+[2026-04-01 10:51:34] [OUT] 2026-04-01 10:51:34 [INFO] 📸 Snapshotter: cycle #1953, 0 trades, 1 WS clients
+[2026-04-01 10:52:04] [OUT] 2026-04-01 10:52:04 [INFO] 📸 Snapshotter: cycle #1983, 0 trades, 1 WS clients
+[2026-04-01 10:52:35] [OUT] 2026-04-01 10:52:35 [INFO] 📸 Snapshotter: cycle #2013, 0 trades, 1 WS clients
+[2026-04-01 10:53:05] [OUT] 2026-04-01 10:53:05 [INFO] 📸 Snapshotter: cycle #2043, 0 trades, 1 WS clients
+[2026-04-01 10:53:35] [OUT] 2026-04-01 10:53:35 [INFO] 📸 Snapshotter: cycle #2073, 0 trades, 1 WS clients
+[2026-04-01 10:54:05] [OUT] 2026-04-01 10:54:05 [INFO] 📸 Snapshotter: cycle #2103, 0 trades, 1 WS clients
+[2026-04-01 10:54:35] [OUT] 2026-04-01 10:54:35 [INFO] 📸 Snapshotter: cycle #2133, 0 trades, 1 WS clients
+[2026-04-01 10:55:05] [OUT] 2026-04-01 10:55:05 [INFO] 📸 Snapshotter: cycle #2163, 0 trades, 1 WS clients
+[2026-04-01 10:55:35] [OUT] 2026-04-01 10:55:35 [INFO] 📸 Snapshotter: cycle #2193, 0 trades, 1 WS clients
+[2026-04-01 10:56:06] [OUT] 2026-04-01 10:56:06 [INFO] 📸 Snapshotter: cycle #2223, 0 trades, 1 WS clients
+[2026-04-01 10:56:36] [OUT] 2026-04-01 10:56:36 [INFO] 📸 Snapshotter: cycle #2253, 0 trades, 1 WS clients
+[2026-04-01 10:57:06] [OUT] 2026-04-01 10:57:06 [INFO] 📸 Snapshotter: cycle #2283, 0 trades, 1 WS clients
+[2026-04-01 10:57:36] [OUT] 2026-04-01 10:57:36 [INFO] 📸 Snapshotter: cycle #2313, 0 trades, 1 WS clients
+[2026-04-01 10:58:06] [OUT] 2026-04-01 10:58:06 [INFO] 📸 Snapshotter: cycle #2343, 0 trades, 1 WS clients
+[2026-04-01 10:58:36] [OUT] 2026-04-01 10:58:36 [INFO] 📸 Snapshotter: cycle #2373, 0 trades, 1 WS clients
+[2026-04-01 10:59:06] [OUT] 2026-04-01 10:59:06 [INFO] 📸 Snapshotter: cycle #2403, 0 trades, 1 WS clients
+[2026-04-01 10:59:37] [OUT] 2026-04-01 10:59:37 [INFO] 📸 Snapshotter: cycle #2433, 0 trades, 1 WS clients
+[2026-04-01 11:00:07] [OUT] 2026-04-01 11:00:07 [INFO] 📸 Snapshotter: cycle #2463, 0 trades, 1 WS clients
+[2026-04-01 11:00:37] [OUT] 2026-04-01 11:00:37 [INFO] 📸 Snapshotter: cycle #2493, 0 trades, 1 WS clients
+[2026-04-01 11:01:07] [OUT] 2026-04-01 11:01:07 [INFO] 📸 Snapshotter: cycle #2523, 0 trades, 1 WS clients
+[2026-04-01 11:01:37] [OUT] 2026-04-01 11:01:37 [INFO] 📸 Snapshotter: cycle #2553, 0 trades, 1 WS clients
+[2026-04-01 11:02:07] [OUT] 2026-04-01 11:02:07 [INFO] 📸 Snapshotter: cycle #2583, 0 trades, 1 WS clients
+[2026-04-01 11:02:37] [OUT] 2026-04-01 11:02:37 [INFO] 📸 Snapshotter: cycle #2613, 0 trades, 1 WS clients
+[2026-04-01 11:03:08] [OUT] 2026-04-01 11:03:08 [INFO] 📸 Snapshotter: cycle #2643, 0 trades, 1 WS clients
+[2026-04-01 11:03:38] [OUT] 2026-04-01 11:03:38 [INFO] 📸 Snapshotter: cycle #2673, 0 trades, 1 WS clients
+[2026-04-01 11:04:08] [OUT] 2026-04-01 11:04:08 [INFO] 📸 Snapshotter: cycle #2703, 0 trades, 1 WS clients
+[2026-04-01 11:04:38] [OUT] 2026-04-01 11:04:38 [INFO] 📸 Snapshotter: cycle #2733, 0 trades, 1 WS clients
+[2026-04-01 11:05:08] [OUT] 2026-04-01 11:05:08 [INFO] 📸 Snapshotter: cycle #2763, 0 trades, 1 WS clients
+[2026-04-01 11:05:38] [OUT] 2026-04-01 11:05:38 [INFO] 📸 Snapshotter: cycle #2793, 0 trades, 1 WS clients
+[2026-04-01 11:06:08] [OUT] 2026-04-01 11:06:08 [INFO] 📸 Snapshotter: cycle #2823, 0 trades, 1 WS clients
+[2026-04-01 11:06:38] [OUT] 2026-04-01 11:06:38 [INFO] 📸 Snapshotter: cycle #2853, 0 trades, 1 WS clients
+[2026-04-01 11:07:09] [OUT] 2026-04-01 11:07:09 [INFO] 📸 Snapshotter: cycle #2883, 0 trades, 1 WS clients
+[2026-04-01 11:07:39] [OUT] 2026-04-01 11:07:39 [INFO] 📸 Snapshotter: cycle #2913, 0 trades, 1 WS clients
+[2026-04-01 11:08:09] [OUT] 2026-04-01 11:08:09 [INFO] 📸 Snapshotter: cycle #2943, 0 trades, 1 WS clients
+[2026-04-01 11:08:39] [OUT] 2026-04-01 11:08:39 [INFO] 📸 Snapshotter: cycle #2973, 0 trades, 1 WS clients
+[2026-04-01 11:09:09] [OUT] 2026-04-01 11:09:09 [INFO] 📸 Snapshotter: cycle #3003, 0 trades, 1 WS clients
+[2026-04-01 11:09:39] [OUT] 2026-04-01 11:09:39 [INFO] 📸 Snapshotter: cycle #3033, 0 trades, 1 WS clients
+[2026-04-01 11:10:09] [OUT] 2026-04-01 11:10:09 [INFO] 📸 Snapshotter: cycle #3063, 0 trades, 1 WS clients
+[2026-04-01 11:10:39] [OUT] 2026-04-01 11:10:39 [INFO] 📸 Snapshotter: cycle #3093, 0 trades, 1 WS clients
+[2026-04-01 11:11:09] [OUT] 2026-04-01 11:11:09 [INFO] 📸 Snapshotter: cycle #3123, 0 trades, 1 WS clients
+[2026-04-01 11:11:39] [OUT] 2026-04-01 11:11:39 [INFO] 📸 Snapshotter: cycle #3153, 0 trades, 1 WS clients
+[2026-04-01 11:12:09] [OUT] 2026-04-01 11:12:09 [INFO] 📸 Snapshotter: cycle #3183, 0 trades, 1 WS clients
+[2026-04-01 11:12:40] [OUT] 2026-04-01 11:12:40 [INFO] 📸 Snapshotter: cycle #3214, 0 trades, 1 WS clients
+[2026-04-01 11:13:11] [OUT] 2026-04-01 11:13:11 [INFO] 📸 Snapshotter: cycle #3244, 0 trades, 1 WS clients
+[2026-04-01 11:13:41] [OUT] 2026-04-01 11:13:41 [INFO] 📸 Snapshotter: cycle #3274, 0 trades, 1 WS clients
+[2026-04-01 11:14:11] [OUT] 2026-04-01 11:14:11 [INFO] 📸 Snapshotter: cycle #3304, 0 trades, 1 WS clients
+[2026-04-01 11:14:41] [OUT] 2026-04-01 11:14:41 [INFO] 📸 Snapshotter: cycle #3334, 0 trades, 1 WS clients
+[2026-04-01 11:15:11] [OUT] 2026-04-01 11:15:11 [INFO] 📸 Snapshotter: cycle #3364, 0 trades, 1 WS clients
+[2026-04-01 11:15:41] [OUT] 2026-04-01 11:15:41 [INFO] 📸 Snapshotter: cycle #3394, 0 trades, 1 WS clients
+[2026-04-01 11:16:11] [OUT] 2026-04-01 11:16:11 [INFO] 📸 Snapshotter: cycle #3424, 0 trades, 1 WS clients
+[2026-04-01 11:16:41] [OUT] 2026-04-01 11:16:41 [INFO] 📸 Snapshotter: cycle #3454, 0 trades, 1 WS clients
+[2026-04-01 11:17:11] [OUT] 2026-04-01 11:17:11 [INFO] 📸 Snapshotter: cycle #3484, 0 trades, 1 WS clients
+[2026-04-01 11:17:42] [OUT] 2026-04-01 11:17:42 [INFO] 📸 Snapshotter: cycle #3514, 0 trades, 1 WS clients
+[2026-04-01 11:18:12] [OUT] 2026-04-01 11:18:12 [INFO] 📸 Snapshotter: cycle #3544, 0 trades, 1 WS clients
+[2026-04-01 11:18:42] [OUT] 2026-04-01 11:18:42 [INFO] 📸 Snapshotter: cycle #3574, 0 trades, 1 WS clients
+[2026-04-01 11:19:12] [OUT] 2026-04-01 11:19:12 [INFO] 📸 Snapshotter: cycle #3604, 0 trades, 1 WS clients
+[2026-04-01 11:19:42] [OUT] 2026-04-01 11:19:42 [INFO] 📸 Snapshotter: cycle #3634, 0 trades, 1 WS clients
+[2026-04-01 11:20:12] [OUT] 2026-04-01 11:20:12 [INFO] 📸 Snapshotter: cycle #3664, 0 trades, 1 WS clients
+[2026-04-01 11:20:42] [OUT] 2026-04-01 11:20:42 [INFO] 📸 Snapshotter: cycle #3694, 0 trades, 1 WS clients
+[2026-04-01 11:21:12] [OUT] 2026-04-01 11:21:12 [INFO] 📸 Snapshotter: cycle #3724, 0 trades, 1 WS clients
+[2026-04-01 11:21:42] [OUT] 2026-04-01 11:21:42 [INFO] 📸 Snapshotter: cycle #3754, 0 trades, 1 WS clients
+[2026-04-01 11:22:12] [OUT] 2026-04-01 11:22:12 [INFO] 📸 Snapshotter: cycle #3784, 0 trades, 1 WS clients
+[2026-04-01 11:22:43] [OUT] 2026-04-01 11:22:43 [INFO] 📸 Snapshotter: cycle #3814, 0 trades, 1 WS clients
+[2026-04-01 11:23:13] [OUT] 2026-04-01 11:23:13 [INFO] 📸 Snapshotter: cycle #3844, 0 trades, 1 WS clients
+[2026-04-01 11:23:43] [OUT] 2026-04-01 11:23:43 [INFO] 📸 Snapshotter: cycle #3874, 0 trades, 1 WS clients
+[2026-04-01 11:24:13] [OUT] 2026-04-01 11:24:13 [INFO] 📸 Snapshotter: cycle #3904, 0 trades, 1 WS clients
+[2026-04-01 11:24:43] [OUT] 2026-04-01 11:24:43 [INFO] 📸 Snapshotter: cycle #3934, 0 trades, 1 WS clients
+[2026-04-01 11:25:13] [OUT] 2026-04-01 11:25:13 [INFO] 📸 Snapshotter: cycle #3964, 0 trades, 1 WS clients
+[2026-04-01 11:25:43] [OUT] 2026-04-01 11:25:43 [INFO] 📸 Snapshotter: cycle #3994, 0 trades, 1 WS clients
+[2026-04-01 11:26:13] [OUT] 2026-04-01 11:26:13 [INFO] 📸 Snapshotter: cycle #4024, 0 trades, 1 WS clients
+[2026-04-01 11:26:44] [OUT] 2026-04-01 11:26:44 [INFO] 📸 Snapshotter: cycle #4054, 0 trades, 1 WS clients
+[2026-04-01 11:27:14] [OUT] 2026-04-01 11:27:14 [INFO] 📸 Snapshotter: cycle #4084, 0 trades, 1 WS clients
+[2026-04-01 11:27:44] [OUT] 2026-04-01 11:27:44 [INFO] 📸 Snapshotter: cycle #4114, 0 trades, 1 WS clients
+[2026-04-01 11:28:14] [OUT] 2026-04-01 11:28:14 [INFO] 📸 Snapshotter: cycle #4144, 0 trades, 1 WS clients
+[2026-04-01 11:28:44] [OUT] 2026-04-01 11:28:44 [INFO] 📸 Snapshotter: cycle #4174, 0 trades, 1 WS clients
+[2026-04-01 11:29:14] [OUT] 2026-04-01 11:29:14 [INFO] 📸 Snapshotter: cycle #4204, 0 trades, 1 WS clients
+[2026-04-01 11:29:44] [OUT] 2026-04-01 11:29:44 [INFO] 📸 Snapshotter: cycle #4234, 0 trades, 1 WS clients
+[2026-04-01 11:30:14] [OUT] 2026-04-01 11:30:14 [INFO] 📸 Snapshotter: cycle #4264, 0 trades, 1 WS clients
+[2026-04-01 11:30:44] [OUT] 2026-04-01 11:30:44 [INFO] 📸 Snapshotter: cycle #4294, 0 trades, 1 WS clients
+[2026-04-01 11:31:14] [OUT] 2026-04-01 11:31:14 [INFO] 📸 Snapshotter: cycle #4324, 0 trades, 1 WS clients
+[2026-04-01 11:31:44] [OUT] 2026-04-01 11:31:44 [INFO] 📸 Snapshotter: cycle #4354, 0 trades, 1 WS clients
+[2026-04-01 11:32:15] [OUT] 2026-04-01 11:32:15 [INFO] 📸 Snapshotter: cycle #4384, 0 trades, 1 WS clients
+[2026-04-01 11:32:45] [OUT] 2026-04-01 11:32:45 [INFO] 📸 Snapshotter: cycle #4414, 0 trades, 1 WS clients
+[2026-04-01 11:33:15] [OUT] 2026-04-01 11:33:15 [INFO] 📸 Snapshotter: cycle #4444, 0 trades, 1 WS clients
+[2026-04-01 11:33:45] [OUT] 2026-04-01 11:33:45 [INFO] 📸 Snapshotter: cycle #4474, 0 trades, 1 WS clients
+[2026-04-01 11:34:15] [OUT] 2026-04-01 11:34:15 [INFO] 📸 Snapshotter: cycle #4504, 0 trades, 1 WS clients
+[2026-04-01 11:34:45] [OUT] 2026-04-01 11:34:45 [INFO] 📸 Snapshotter: cycle #4534, 0 trades, 1 WS clients
+[2026-04-01 11:35:15] [OUT] 2026-04-01 11:35:15 [INFO] 📸 Snapshotter: cycle #4564, 0 trades, 1 WS clients
+[2026-04-01 11:35:46] [OUT] 2026-04-01 11:35:46 [INFO] 📸 Snapshotter: cycle #4594, 0 trades, 1 WS clients
+[2026-04-01 11:36:16] [OUT] 2026-04-01 11:36:16 [INFO] 📸 Snapshotter: cycle #4624, 0 trades, 1 WS clients
+[2026-04-01 11:36:46] [OUT] 2026-04-01 11:36:46 [INFO] 📸 Snapshotter: cycle #4654, 0 trades, 1 WS clients
+[2026-04-01 11:37:16] [OUT] 2026-04-01 11:37:16 [INFO] 📸 Snapshotter: cycle #4684, 0 trades, 1 WS clients
+[2026-04-01 11:37:46] [OUT] 2026-04-01 11:37:46 [INFO] 📸 Snapshotter: cycle #4714, 0 trades, 1 WS clients
+[2026-04-01 11:38:17] [OUT] 2026-04-01 11:38:17 [INFO] 📸 Snapshotter: cycle #4745, 0 trades, 1 WS clients
+[2026-04-01 11:38:47] [OUT] 2026-04-01 11:38:47 [INFO] 📸 Snapshotter: cycle #4775, 0 trades, 1 WS clients
+[2026-04-01 11:39:17] [OUT] 2026-04-01 11:39:17 [INFO] 📸 Snapshotter: cycle #4805, 0 trades, 1 WS clients
+[2026-04-01 11:39:48] [OUT] 2026-04-01 11:39:48 [INFO] 📸 Snapshotter: cycle #4835, 0 trades, 1 WS clients
+[2026-04-01 11:40:18] [OUT] 2026-04-01 11:40:18 [INFO] 📸 Snapshotter: cycle #4865, 0 trades, 1 WS clients
+[2026-04-01 11:40:48] [OUT] 2026-04-01 11:40:48 [INFO] 📸 Snapshotter: cycle #4895, 0 trades, 1 WS clients
+[2026-04-01 11:41:18] [OUT] 2026-04-01 11:41:18 [INFO] 📸 Snapshotter: cycle #4925, 0 trades, 1 WS clients
+[2026-04-01 11:41:48] [OUT] 2026-04-01 11:41:48 [INFO] 📸 Snapshotter: cycle #4955, 0 trades, 1 WS clients
+[2026-04-01 11:42:18] [OUT] 2026-04-01 11:42:18 [INFO] 📸 Snapshotter: cycle #4985, 0 trades, 1 WS clients
+[2026-04-01 11:42:48] [OUT] 2026-04-01 11:42:48 [INFO] 📸 Snapshotter: cycle #5015, 0 trades, 1 WS clients
+[2026-04-01 11:43:18] [OUT] 2026-04-01 11:43:18 [INFO] 📸 Snapshotter: cycle #5045, 0 trades, 1 WS clients
+[2026-04-01 11:43:48] [OUT] 2026-04-01 11:43:48 [INFO] 📸 Snapshotter: cycle #5075, 0 trades, 1 WS clients
+[2026-04-01 11:44:19] [OUT] 2026-04-01 11:44:19 [INFO] 📸 Snapshotter: cycle #5105, 0 trades, 1 WS clients
+[2026-04-01 11:44:49] [OUT] 2026-04-01 11:44:49 [INFO] 📸 Snapshotter: cycle #5135, 0 trades, 1 WS clients
+[2026-04-01 11:45:19] [OUT] 2026-04-01 11:45:19 [INFO] 📸 Snapshotter: cycle #5165, 0 trades, 1 WS clients
+[2026-04-01 11:45:49] [OUT] 2026-04-01 11:45:49 [INFO] 📸 Snapshotter: cycle #5195, 0 trades, 1 WS clients
+[2026-04-01 11:46:19] [OUT] 2026-04-01 11:46:19 [INFO] 📸 Snapshotter: cycle #5225, 0 trades, 1 WS clients
+[2026-04-01 11:46:49] [OUT] 2026-04-01 11:46:49 [INFO] 📸 Snapshotter: cycle #5255, 0 trades, 1 WS clients
+[2026-04-01 11:47:19] [OUT] 2026-04-01 11:47:19 [INFO] 📸 Snapshotter: cycle #5285, 0 trades, 1 WS clients
+[2026-04-01 11:47:49] [OUT] 2026-04-01 11:47:49 [INFO] 📸 Snapshotter: cycle #5315, 0 trades, 1 WS clients
+[2026-04-01 11:48:19] [OUT] 2026-04-01 11:48:19 [INFO] 📸 Snapshotter: cycle #5345, 0 trades, 1 WS clients
+[2026-04-01 11:48:50] [OUT] 2026-04-01 11:48:50 [INFO] 📸 Snapshotter: cycle #5375, 0 trades, 1 WS clients
+[2026-04-01 11:49:20] [OUT] 2026-04-01 11:49:20 [INFO] 📸 Snapshotter: cycle #5405, 0 trades, 1 WS clients
+[2026-04-01 11:49:50] [OUT] 2026-04-01 11:49:50 [INFO] 📸 Snapshotter: cycle #5435, 0 trades, 1 WS clients
+[2026-04-01 11:50:20] [OUT] 2026-04-01 11:50:20 [INFO] 📸 Snapshotter: cycle #5465, 0 trades, 1 WS clients
+[2026-04-01 11:50:50] [OUT] 2026-04-01 11:50:50 [INFO] 📸 Snapshotter: cycle #5495, 0 trades, 1 WS clients
+[2026-04-01 11:51:20] [OUT] 2026-04-01 11:51:20 [INFO] 📸 Snapshotter: cycle #5525, 0 trades, 1 WS clients
+[2026-04-01 11:51:50] [OUT] 2026-04-01 11:51:50 [INFO] 📸 Snapshotter: cycle #5555, 0 trades, 1 WS clients
+[2026-04-01 11:52:20] [OUT] 2026-04-01 11:52:20 [INFO] 📸 Snapshotter: cycle #5585, 0 trades, 1 WS clients
+[2026-04-01 11:52:50] [OUT] 2026-04-01 11:52:50 [INFO] 📸 Snapshotter: cycle #5615, 0 trades, 1 WS clients
+[2026-04-01 11:53:20] [OUT] 2026-04-01 11:53:20 [INFO] 📸 Snapshotter: cycle #5645, 0 trades, 1 WS clients
+[2026-04-01 11:53:50] [OUT] 2026-04-01 11:53:50 [INFO] 📸 Snapshotter: cycle #5675, 0 trades, 1 WS clients
+[2026-04-01 11:54:21] [OUT] 2026-04-01 11:54:21 [INFO] 📸 Snapshotter: cycle #5705, 0 trades, 1 WS clients
+[2026-04-01 11:54:51] [OUT] 2026-04-01 11:54:51 [INFO] 📸 Snapshotter: cycle #5735, 0 trades, 1 WS clients
+[2026-04-01 11:55:21] [OUT] 2026-04-01 11:55:21 [INFO] 📸 Snapshotter: cycle #5765, 0 trades, 1 WS clients
+[2026-04-01 11:55:51] [OUT] 2026-04-01 11:55:51 [INFO] 📸 Snapshotter: cycle #5795, 0 trades, 1 WS clients
+[2026-04-01 11:56:21] [OUT] 2026-04-01 11:56:21 [INFO] 📸 Snapshotter: cycle #5825, 0 trades, 1 WS clients
+[2026-04-01 11:56:51] [OUT] 2026-04-01 11:56:51 [INFO] 📸 Snapshotter: cycle #5855, 0 trades, 1 WS clients
+[2026-04-01 11:57:21] [OUT] 2026-04-01 11:57:21 [INFO] 📸 Snapshotter: cycle #5885, 0 trades, 1 WS clients
+[2026-04-01 11:57:51] [OUT] 2026-04-01 11:57:51 [INFO] 📸 Snapshotter: cycle #5915, 0 trades, 1 WS clients
+[2026-04-01 11:58:22] [OUT] 2026-04-01 11:58:22 [INFO] 📸 Snapshotter: cycle #5945, 0 trades, 1 WS clients
+[2026-04-01 11:58:52] [OUT] 2026-04-01 11:58:52 [INFO] 📸 Snapshotter: cycle #5975, 0 trades, 1 WS clients
+[2026-04-01 11:59:22] [OUT] 2026-04-01 11:59:22 [INFO] 📸 Snapshotter: cycle #6005, 0 trades, 1 WS clients
+[2026-04-01 11:59:52] [OUT] 2026-04-01 11:59:52 [INFO] 📸 Snapshotter: cycle #6035, 0 trades, 1 WS clients
+[2026-04-01 12:00:22] [OUT] 2026-04-01 12:00:22 [INFO] 📸 Snapshotter: cycle #6065, 0 trades, 1 WS clients
+[2026-04-01 12:00:52] [OUT] 2026-04-01 12:00:52 [INFO] 📸 Snapshotter: cycle #6095, 0 trades, 1 WS clients
+[2026-04-01 12:01:22] [OUT] 2026-04-01 12:01:22 [INFO] 📸 Snapshotter: cycle #6125, 0 trades, 1 WS clients
+[2026-04-01 12:01:52] [OUT] 2026-04-01 12:01:52 [INFO] 📸 Snapshotter: cycle #6155, 0 trades, 1 WS clients
+[2026-04-01 12:02:23] [OUT] 2026-04-01 12:02:23 [INFO] 📸 Snapshotter: cycle #6186, 0 trades, 1 WS clients
+[2026-04-01 12:02:53] [OUT] 2026-04-01 12:02:53 [INFO] 📸 Snapshotter: cycle #6216, 0 trades, 1 WS clients
+[2026-04-01 12:03:23] [OUT] 2026-04-01 12:03:23 [INFO] 📸 Snapshotter: cycle #6246, 0 trades, 1 WS clients
+[2026-04-01 12:03:54] [OUT] 2026-04-01 12:03:54 [INFO] 📸 Snapshotter: cycle #6276, 0 trades, 1 WS clients
+[2026-04-01 12:04:24] [OUT] 2026-04-01 12:04:24 [INFO] 📸 Snapshotter: cycle #6306, 0 trades, 1 WS clients
+[2026-04-01 12:04:54] [OUT] 2026-04-01 12:04:54 [INFO] 📸 Snapshotter: cycle #6336, 0 trades, 1 WS clients
+[2026-04-01 12:05:24] [OUT] 2026-04-01 12:05:24 [INFO] 📸 Snapshotter: cycle #6366, 0 trades, 1 WS clients
+[2026-04-01 12:05:54] [OUT] 2026-04-01 12:05:54 [INFO] 📸 Snapshotter: cycle #6396, 0 trades, 1 WS clients
+[2026-04-01 12:06:24] [OUT] 2026-04-01 12:06:24 [INFO] 📸 Snapshotter: cycle #6426, 0 trades, 1 WS clients
+[2026-04-01 12:06:54] [OUT] 2026-04-01 12:06:54 [INFO] 📸 Snapshotter: cycle #6456, 0 trades, 1 WS clients
+[2026-04-01 12:07:25] [OUT] 2026-04-01 12:07:25 [INFO] 📸 Snapshotter: cycle #6487, 0 trades, 1 WS clients
+[2026-04-01 12:07:55] [OUT] 2026-04-01 12:07:55 [INFO] 📸 Snapshotter: cycle #6517, 0 trades, 1 WS clients
+[2026-04-01 12:08:26] [OUT] 2026-04-01 12:08:26 [INFO] 📸 Snapshotter: cycle #6547, 0 trades, 1 WS clients
+[2026-04-01 12:08:56] [OUT] 2026-04-01 12:08:56 [INFO] 📸 Snapshotter: cycle #6577, 0 trades, 1 WS clients
+[2026-04-01 12:09:26] [OUT] 2026-04-01 12:09:26 [INFO] 📸 Snapshotter: cycle #6607, 0 trades, 1 WS clients
+[2026-04-01 12:09:56] [OUT] 2026-04-01 12:09:56 [INFO] 📸 Snapshotter: cycle #6637, 0 trades, 1 WS clients
+[2026-04-01 12:10:26] [OUT] 2026-04-01 12:10:26 [INFO] 📸 Snapshotter: cycle #6667, 0 trades, 1 WS clients
+[2026-04-01 12:10:56] [OUT] 2026-04-01 12:10:56 [INFO] 📸 Snapshotter: cycle #6697, 0 trades, 1 WS clients
+[2026-04-01 12:11:26] [OUT] 2026-04-01 12:11:26 [INFO] 📸 Snapshotter: cycle #6727, 0 trades, 1 WS clients
+[2026-04-01 12:11:56] [OUT] 2026-04-01 12:11:56 [INFO] 📸 Snapshotter: cycle #6757, 0 trades, 1 WS clients
+[2026-04-01 12:12:26] [OUT] 2026-04-01 12:12:26 [INFO] 📸 Snapshotter: cycle #6787, 0 trades, 1 WS clients
+[2026-04-01 12:12:56] [OUT] 2026-04-01 12:12:56 [INFO] 📸 Snapshotter: cycle #6817, 0 trades, 1 WS clients
+[2026-04-01 12:13:27] [OUT] 2026-04-01 12:13:27 [INFO] 📸 Snapshotter: cycle #6848, 0 trades, 1 WS clients
+[2026-04-01 12:13:58] [OUT] 2026-04-01 12:13:58 [INFO] 📸 Snapshotter: cycle #6878, 0 trades, 1 WS clients
+[2026-04-01 12:14:28] [OUT] 2026-04-01 12:14:28 [INFO] 📸 Snapshotter: cycle #6908, 0 trades, 1 WS clients
+[2026-04-01 12:14:58] [OUT] 2026-04-01 12:14:58 [INFO] 📸 Snapshotter: cycle #6938, 0 trades, 1 WS clients
+[2026-04-01 12:15:28] [OUT] 2026-04-01 12:15:28 [INFO] 📸 Snapshotter: cycle #6968, 0 trades, 1 WS clients
+[2026-04-01 12:15:58] [OUT] 2026-04-01 12:15:58 [INFO] 📸 Snapshotter: cycle #6998, 0 trades, 1 WS clients
+[2026-04-01 12:16:28] [OUT] 2026-04-01 12:16:28 [INFO] 📸 Snapshotter: cycle #7028, 0 trades, 1 WS clients
+[2026-04-01 12:16:58] [OUT] 2026-04-01 12:16:58 [INFO] 📸 Snapshotter: cycle #7058, 0 trades, 1 WS clients
+[2026-04-01 12:17:28] [OUT] 2026-04-01 12:17:28 [INFO] 📸 Snapshotter: cycle #7088, 0 trades, 1 WS clients
+[2026-04-01 12:17:58] [OUT] 2026-04-01 12:17:58 [INFO] 📸 Snapshotter: cycle #7118, 0 trades, 1 WS clients
+[2026-04-01 12:18:28] [OUT] 2026-04-01 12:18:28 [INFO] 📸 Snapshotter: cycle #7148, 0 trades, 1 WS clients
+[2026-04-01 12:18:59] [OUT] 2026-04-01 12:18:59 [INFO] 📸 Snapshotter: cycle #7178, 0 trades, 1 WS clients
+[2026-04-01 12:19:29] [OUT] 2026-04-01 12:19:29 [INFO] 📸 Snapshotter: cycle #7208, 0 trades, 1 WS clients
+[2026-04-01 12:19:59] [OUT] 2026-04-01 12:19:59 [INFO] 📸 Snapshotter: cycle #7238, 0 trades, 1 WS clients
+[2026-04-01 12:20:29] [OUT] 2026-04-01 12:20:29 [INFO] 📸 Snapshotter: cycle #7268, 0 trades, 1 WS clients
+[2026-04-01 12:20:59] [OUT] 2026-04-01 12:20:59 [INFO] 📸 Snapshotter: cycle #7298, 0 trades, 1 WS clients
+[2026-04-01 12:21:29] [OUT] 2026-04-01 12:21:29 [INFO] 📸 Snapshotter: cycle #7328, 0 trades, 1 WS clients
+[2026-04-01 12:21:59] [OUT] 2026-04-01 12:21:59 [INFO] 📸 Snapshotter: cycle #7358, 0 trades, 1 WS clients
+[2026-04-01 12:22:29] [OUT] 2026-04-01 12:22:29 [INFO] 📸 Snapshotter: cycle #7388, 0 trades, 1 WS clients
+[2026-04-01 12:23:00] [OUT] 2026-04-01 12:23:00 [INFO] 📸 Snapshotter: cycle #7419, 0 trades, 1 WS clients
+[2026-04-01 12:23:30] [OUT] 2026-04-01 12:23:30 [INFO] 📸 Snapshotter: cycle #7449, 0 trades, 1 WS clients
+[2026-04-01 12:24:00] [OUT] 2026-04-01 12:24:00 [INFO] 📸 Snapshotter: cycle #7479, 0 trades, 1 WS clients
+[2026-04-01 12:24:31] [OUT] 2026-04-01 12:24:31 [INFO] 📸 Snapshotter: cycle #7509, 0 trades, 1 WS clients
+[2026-04-01 12:25:01] [OUT] 2026-04-01 12:25:01 [INFO] 📸 Snapshotter: cycle #7539, 0 trades, 1 WS clients
+[2026-04-01 12:25:31] [OUT] 2026-04-01 12:25:31 [INFO] 📸 Snapshotter: cycle #7569, 0 trades, 1 WS clients
+[2026-04-01 12:26:01] [OUT] 2026-04-01 12:26:01 [INFO] 📸 Snapshotter: cycle #7599, 0 trades, 1 WS clients
+[2026-04-01 12:26:31] [OUT] 2026-04-01 12:26:31 [INFO] 📸 Snapshotter: cycle #7629, 0 trades, 1 WS clients
+[2026-04-01 12:27:02] [OUT] 2026-04-01 12:27:02 [INFO] 📸 Snapshotter: cycle #7659, 0 trades, 1 WS clients
+[2026-04-01 12:27:32] [OUT] 2026-04-01 12:27:32 [INFO] 📸 Snapshotter: cycle #7689, 0 trades, 1 WS clients
+[2026-04-01 12:28:02] [OUT] 2026-04-01 12:28:02 [INFO] 📸 Snapshotter: cycle #7719, 0 trades, 1 WS clients
+[2026-04-01 12:28:32] [OUT] 2026-04-01 12:28:32 [INFO] 📸 Snapshotter: cycle #7749, 0 trades, 1 WS clients
+[2026-04-01 12:29:02] [OUT] 2026-04-01 12:29:02 [INFO] 📸 Snapshotter: cycle #7779, 0 trades, 1 WS clients
+[2026-04-01 12:29:32] [OUT] 2026-04-01 12:29:32 [INFO] 📸 Snapshotter: cycle #7809, 0 trades, 1 WS clients
+[2026-04-01 12:30:02] [OUT] 2026-04-01 12:30:02 [INFO] 📸 Snapshotter: cycle #7839, 0 trades, 1 WS clients
+[2026-04-01 12:30:33] [OUT] 2026-04-01 12:30:33 [INFO] 📸 Snapshotter: cycle #7869, 0 trades, 1 WS clients
+[2026-04-01 12:31:03] [OUT] 2026-04-01 12:31:03 [INFO] 📸 Snapshotter: cycle #7899, 0 trades, 1 WS clients
+[2026-04-01 12:31:33] [OUT] 2026-04-01 12:31:33 [INFO] 📸 Snapshotter: cycle #7929, 0 trades, 1 WS clients
+[2026-04-01 12:32:03] [OUT] 2026-04-01 12:32:03 [INFO] 📸 Snapshotter: cycle #7959, 0 trades, 1 WS clients
+[2026-04-01 12:32:33] [OUT] 2026-04-01 12:32:33 [INFO] 📸 Snapshotter: cycle #7989, 0 trades, 1 WS clients
+[2026-04-01 12:33:03] [OUT] 2026-04-01 12:33:03 [INFO] 📸 Snapshotter: cycle #8019, 0 trades, 1 WS clients
+[2026-04-01 12:33:33] [OUT] 2026-04-01 12:33:33 [INFO] 📸 Snapshotter: cycle #8049, 0 trades, 1 WS clients
+[2026-04-01 12:34:04] [OUT] 2026-04-01 12:34:04 [INFO] 📸 Snapshotter: cycle #8079, 0 trades, 1 WS clients
+[2026-04-01 12:34:34] [OUT] 2026-04-01 12:34:34 [INFO] 📸 Snapshotter: cycle #8109, 0 trades, 1 WS clients
+[2026-04-01 12:35:04] [OUT] 2026-04-01 12:35:04 [INFO] 📸 Snapshotter: cycle #8139, 0 trades, 1 WS clients
+[2026-04-01 12:35:34] [OUT] 2026-04-01 12:35:34 [INFO] 📸 Snapshotter: cycle #8169, 0 trades, 1 WS clients
+[2026-04-01 12:36:04] [OUT] 2026-04-01 12:36:04 [INFO] 📸 Snapshotter: cycle #8199, 0 trades, 1 WS clients
+[2026-04-01 12:36:34] [OUT] 2026-04-01 12:36:34 [INFO] 📸 Snapshotter: cycle #8229, 0 trades, 1 WS clients
+[2026-04-01 12:37:04] [OUT] 2026-04-01 12:37:04 [INFO] 📸 Snapshotter: cycle #8259, 0 trades, 1 WS clients
+[2026-04-01 12:37:34] [OUT] 2026-04-01 12:37:34 [INFO] 📸 Snapshotter: cycle #8289, 0 trades, 1 WS clients
+[2026-04-01 12:38:05] [OUT] 2026-04-01 12:38:05 [INFO] 📸 Snapshotter: cycle #8319, 0 trades, 1 WS clients
+[2026-04-01 12:38:35] [OUT] 2026-04-01 12:38:35 [INFO] 📸 Snapshotter: cycle #8349, 0 trades, 1 WS clients
+[2026-04-01 12:39:05] [OUT] 2026-04-01 12:39:05 [INFO] 📸 Snapshotter: cycle #8379, 0 trades, 1 WS clients
+[2026-04-01 12:39:35] [OUT] 2026-04-01 12:39:35 [INFO] 📸 Snapshotter: cycle #8409, 0 trades, 1 WS clients
+[2026-04-01 12:40:05] [OUT] 2026-04-01 12:40:05 [INFO] 📸 Snapshotter: cycle #8439, 0 trades, 1 WS clients
+[2026-04-01 12:40:35] [OUT] 2026-04-01 12:40:35 [INFO] 📸 Snapshotter: cycle #8469, 0 trades, 1 WS clients
+[2026-04-01 12:41:05] [OUT] 2026-04-01 12:41:05 [INFO] 📸 Snapshotter: cycle #8499, 0 trades, 1 WS clients
+[2026-04-01 12:41:36] [OUT] 2026-04-01 12:41:36 [INFO] 📸 Snapshotter: cycle #8529, 0 trades, 1 WS clients
+[2026-04-01 12:42:06] [OUT] 2026-04-01 12:42:06 [INFO] 📸 Snapshotter: cycle #8559, 0 trades, 1 WS clients
+[2026-04-01 12:42:36] [OUT] 2026-04-01 12:42:36 [INFO] 📸 Snapshotter: cycle #8589, 0 trades, 1 WS clients
+[2026-04-01 12:43:06] [OUT] 2026-04-01 12:43:06 [INFO] 📸 Snapshotter: cycle #8619, 0 trades, 1 WS clients
+[2026-04-01 12:43:36] [OUT] 2026-04-01 12:43:36 [INFO] 📸 Snapshotter: cycle #8649, 0 trades, 1 WS clients
+[2026-04-01 12:44:07] [OUT] 2026-04-01 12:44:07 [INFO] 📸 Snapshotter: cycle #8679, 0 trades, 1 WS clients
+[2026-04-01 12:44:37] [OUT] 2026-04-01 12:44:37 [INFO] 📸 Snapshotter: cycle #8709, 0 trades, 1 WS clients
+[2026-04-01 12:45:07] [OUT] 2026-04-01 12:45:07 [INFO] 📸 Snapshotter: cycle #8739, 0 trades, 1 WS clients
+[2026-04-01 12:45:37] [OUT] 2026-04-01 12:45:37 [INFO] 📸 Snapshotter: cycle #8769, 0 trades, 1 WS clients
+[2026-04-01 12:46:07] [OUT] 2026-04-01 12:46:07 [INFO] 📸 Snapshotter: cycle #8799, 0 trades, 1 WS clients
+[2026-04-01 12:46:37] [OUT] 2026-04-01 12:46:37 [INFO] 📸 Snapshotter: cycle #8829, 0 trades, 1 WS clients
+[2026-04-01 12:47:07] [OUT] 2026-04-01 12:47:07 [INFO] 📸 Snapshotter: cycle #8859, 0 trades, 1 WS clients
+[2026-04-01 12:47:37] [OUT] 2026-04-01 12:47:37 [INFO] 📸 Snapshotter: cycle #8889, 0 trades, 1 WS clients
+[2026-04-01 12:48:08] [OUT] 2026-04-01 12:48:08 [INFO] 📸 Snapshotter: cycle #8919, 0 trades, 1 WS clients
+[2026-04-01 12:48:38] [OUT] 2026-04-01 12:48:38 [INFO] 📸 Snapshotter: cycle #8949, 0 trades, 1 WS clients
+[2026-04-01 12:49:08] [OUT] 2026-04-01 12:49:08 [INFO] 📸 Snapshotter: cycle #8979, 0 trades, 1 WS clients
+[2026-04-01 12:49:38] [OUT] 2026-04-01 12:49:38 [INFO] 📸 Snapshotter: cycle #9009, 0 trades, 1 WS clients
+[2026-04-01 12:50:08] [OUT] 2026-04-01 12:50:08 [INFO] 📸 Snapshotter: cycle #9039, 0 trades, 1 WS clients
+[2026-04-01 12:50:38] [OUT] 2026-04-01 12:50:38 [INFO] 📸 Snapshotter: cycle #9069, 0 trades, 1 WS clients
+[2026-04-01 12:51:09] [OUT] 2026-04-01 12:51:09 [INFO] 📸 Snapshotter: cycle #9099, 0 trades, 1 WS clients
+[2026-04-01 12:51:39] [OUT] 2026-04-01 12:51:39 [INFO] 📸 Snapshotter: cycle #9129, 0 trades, 1 WS clients
+[2026-04-01 12:52:09] [OUT] 2026-04-01 12:52:09 [INFO] 📸 Snapshotter: cycle #9159, 0 trades, 1 WS clients
+[2026-04-01 12:52:39] [OUT] 2026-04-01 12:52:39 [INFO] 📸 Snapshotter: cycle #9189, 0 trades, 1 WS clients
+[2026-04-01 12:53:09] [OUT] 2026-04-01 12:53:09 [INFO] 📸 Snapshotter: cycle #9219, 0 trades, 1 WS clients
+[2026-04-01 12:53:39] [OUT] 2026-04-01 12:53:39 [INFO] 📸 Snapshotter: cycle #9249, 0 trades, 1 WS clients
+[2026-04-01 12:54:09] [OUT] 2026-04-01 12:54:09 [INFO] 📸 Snapshotter: cycle #9279, 0 trades, 1 WS clients
+[2026-04-01 12:54:39] [OUT] 2026-04-01 12:54:39 [INFO] 📸 Snapshotter: cycle #9309, 0 trades, 1 WS clients
+[2026-04-01 12:55:10] [OUT] 2026-04-01 12:55:10 [INFO] 📸 Snapshotter: cycle #9339, 0 trades, 1 WS clients
+[2026-04-01 12:55:40] [OUT] 2026-04-01 12:55:40 [INFO] 📸 Snapshotter: cycle #9369, 0 trades, 1 WS clients
+[2026-04-01 12:56:10] [OUT] 2026-04-01 12:56:10 [INFO] 📸 Snapshotter: cycle #9399, 0 trades, 1 WS clients
+[2026-04-01 12:56:40] [OUT] 2026-04-01 12:56:40 [INFO] 📸 Snapshotter: cycle #9429, 0 trades, 1 WS clients
+[2026-04-01 12:57:10] [OUT] 2026-04-01 12:57:10 [INFO] 📸 Snapshotter: cycle #9459, 0 trades, 1 WS clients
+[2026-04-01 12:57:40] [OUT] 2026-04-01 12:57:40 [INFO] 📸 Snapshotter: cycle #9489, 0 trades, 1 WS clients
+[2026-04-01 12:58:11] [OUT] 2026-04-01 12:58:11 [INFO] 📸 Snapshotter: cycle #9519, 0 trades, 1 WS clients
+[2026-04-01 12:58:41] [OUT] 2026-04-01 12:58:41 [INFO] 📸 Snapshotter: cycle #9549, 0 trades, 1 WS clients
+[2026-04-01 12:59:11] [OUT] 2026-04-01 12:59:11 [INFO] 📸 Snapshotter: cycle #9579, 0 trades, 1 WS clients
+[2026-04-01 12:59:41] [OUT] 2026-04-01 12:59:41 [INFO] 📸 Snapshotter: cycle #9609, 0 trades, 1 WS clients
+[2026-04-01 13:00:11] [OUT] 2026-04-01 13:00:11 [INFO] 📸 Snapshotter: cycle #9639, 0 trades, 1 WS clients
+[2026-04-01 13:00:41] [OUT] 2026-04-01 13:00:41 [INFO] 📸 Snapshotter: cycle #9669, 0 trades, 1 WS clients
+[2026-04-01 13:01:12] [OUT] 2026-04-01 13:01:12 [INFO] 📸 Snapshotter: cycle #9699, 0 trades, 1 WS clients
+[2026-04-01 13:01:42] [OUT] 2026-04-01 13:01:42 [INFO] 📸 Snapshotter: cycle #9729, 0 trades, 1 WS clients
+[2026-04-01 13:02:12] [OUT] 2026-04-01 13:02:12 [INFO] 📸 Snapshotter: cycle #9759, 0 trades, 1 WS clients
+[2026-04-01 13:02:42] [OUT] 2026-04-01 13:02:42 [INFO] 📸 Snapshotter: cycle #9789, 0 trades, 1 WS clients
+[2026-04-01 13:03:12] [OUT] 2026-04-01 13:03:12 [INFO] 📸 Snapshotter: cycle #9819, 0 trades, 1 WS clients
+[2026-04-01 13:03:42] [OUT] 2026-04-01 13:03:42 [INFO] 📸 Snapshotter: cycle #9849, 0 trades, 1 WS clients
+[2026-04-01 13:04:13] [OUT] 2026-04-01 13:04:13 [INFO] 📸 Snapshotter: cycle #9879, 0 trades, 1 WS clients
+[2026-04-01 13:04:43] [OUT] 2026-04-01 13:04:43 [INFO] 📸 Snapshotter: cycle #9909, 0 trades, 1 WS clients
+[2026-04-01 13:05:13] [OUT] 2026-04-01 13:05:13 [INFO] 📸 Snapshotter: cycle #9939, 0 trades, 1 WS clients
+[2026-04-01 13:05:43] [OUT] 2026-04-01 13:05:43 [INFO] 📸 Snapshotter: cycle #9969, 0 trades, 1 WS clients
+[2026-04-01 13:06:13] [OUT] 2026-04-01 13:06:13 [INFO] 📸 Snapshotter: cycle #9999, 0 trades, 1 WS clients
+[2026-04-01 13:06:43] [OUT] 2026-04-01 13:06:43 [INFO] 📸 Snapshotter: cycle #10029, 0 trades, 1 WS clients
+[2026-04-01 13:07:13] [OUT] 2026-04-01 13:07:13 [INFO] 📸 Snapshotter: cycle #10059, 0 trades, 1 WS clients
+[2026-04-01 13:07:43] [OUT] 2026-04-01 13:07:43 [INFO] 📸 Snapshotter: cycle #10089, 0 trades, 1 WS clients
+[2026-04-01 13:08:13] [OUT] 2026-04-01 13:08:13 [INFO] 📸 Snapshotter: cycle #10119, 0 trades, 1 WS clients
+[2026-04-01 13:08:44] [OUT] 2026-04-01 13:08:44 [INFO] 📸 Snapshotter: cycle #10149, 0 trades, 1 WS clients
+[2026-04-01 13:09:14] [OUT] 2026-04-01 13:09:14 [INFO] 📸 Snapshotter: cycle #10179, 0 trades, 1 WS clients
+[2026-04-01 13:09:44] [OUT] 2026-04-01 13:09:44 [INFO] 📸 Snapshotter: cycle #10209, 0 trades, 1 WS clients
+[2026-04-01 13:10:14] [OUT] 2026-04-01 13:10:14 [INFO] 📸 Snapshotter: cycle #10239, 0 trades, 1 WS clients
+[2026-04-01 13:10:44] [OUT] 2026-04-01 13:10:44 [INFO] 📸 Snapshotter: cycle #10269, 0 trades, 1 WS clients
+[2026-04-01 13:11:14] [OUT] 2026-04-01 13:11:14 [INFO] 📸 Snapshotter: cycle #10299, 0 trades, 1 WS clients
+[2026-04-01 13:11:44] [OUT] 2026-04-01 13:11:44 [INFO] 📸 Snapshotter: cycle #10329, 0 trades, 1 WS clients
+[2026-04-01 13:12:14] [OUT] 2026-04-01 13:12:14 [INFO] 📸 Snapshotter: cycle #10359, 0 trades, 1 WS clients
+[2026-04-01 13:12:45] [OUT] 2026-04-01 13:12:45 [INFO] 📸 Snapshotter: cycle #10389, 0 trades, 1 WS clients
+[2026-04-01 13:13:15] [OUT] 2026-04-01 13:13:15 [INFO] 📸 Snapshotter: cycle #10419, 0 trades, 1 WS clients
+[2026-04-01 13:13:45] [OUT] 2026-04-01 13:13:45 [INFO] 📸 Snapshotter: cycle #10449, 0 trades, 1 WS clients
+[2026-04-01 13:14:15] [OUT] 2026-04-01 13:14:15 [INFO] 📸 Snapshotter: cycle #10479, 0 trades, 1 WS clients
+[2026-04-01 13:14:45] [OUT] 2026-04-01 13:14:45 [INFO] 📸 Snapshotter: cycle #10509, 0 trades, 1 WS clients
+[2026-04-01 13:15:15] [OUT] 2026-04-01 13:15:15 [INFO] 📸 Snapshotter: cycle #10539, 0 trades, 1 WS clients
+[2026-04-01 13:15:45] [OUT] 2026-04-01 13:15:45 [INFO] 📸 Snapshotter: cycle #10569, 0 trades, 1 WS clients
+[2026-04-01 13:16:15] [OUT] 2026-04-01 13:16:15 [INFO] 📸 Snapshotter: cycle #10599, 0 trades, 1 WS clients
+[2026-04-01 13:16:46] [OUT] 2026-04-01 13:16:46 [INFO] 📸 Snapshotter: cycle #10629, 0 trades, 1 WS clients
+[2026-04-01 13:17:16] [OUT] 2026-04-01 13:17:16 [INFO] 📸 Snapshotter: cycle #10659, 0 trades, 1 WS clients
+[2026-04-01 13:17:46] [OUT] 2026-04-01 13:17:46 [INFO] 📸 Snapshotter: cycle #10689, 0 trades, 1 WS clients
+[2026-04-01 13:18:16] [OUT] 2026-04-01 13:18:16 [INFO] 📸 Snapshotter: cycle #10719, 0 trades, 1 WS clients
+[2026-04-01 13:18:46] [OUT] 2026-04-01 13:18:46 [INFO] 📸 Snapshotter: cycle #10749, 0 trades, 1 WS clients
+[2026-04-01 13:19:16] [OUT] 2026-04-01 13:19:16 [INFO] 📸 Snapshotter: cycle #10779, 0 trades, 1 WS clients
+[2026-04-01 13:19:46] [OUT] 2026-04-01 13:19:46 [INFO] 📸 Snapshotter: cycle #10809, 0 trades, 1 WS clients
+[2026-04-01 13:20:17] [OUT] 2026-04-01 13:20:17 [INFO] 📸 Snapshotter: cycle #10839, 0 trades, 1 WS clients
+[2026-04-01 13:20:47] [OUT] 2026-04-01 13:20:47 [INFO] 📸 Snapshotter: cycle #10869, 0 trades, 1 WS clients
+[2026-04-01 13:21:17] [OUT] 2026-04-01 13:21:17 [INFO] 📸 Snapshotter: cycle #10899, 0 trades, 1 WS clients
+[2026-04-01 13:21:47] [OUT] 2026-04-01 13:21:47 [INFO] 📸 Snapshotter: cycle #10929, 0 trades, 1 WS clients
+[2026-04-01 13:22:17] [OUT] 2026-04-01 13:22:17 [INFO] 📸 Snapshotter: cycle #10959, 0 trades, 1 WS clients
+[2026-04-01 13:22:48] [OUT] 2026-04-01 13:22:48 [INFO] 📸 Snapshotter: cycle #10990, 0 trades, 1 WS clients
+[2026-04-01 13:23:19] [OUT] 2026-04-01 13:23:19 [INFO] 📸 Snapshotter: cycle #11021, 0 trades, 1 WS clients
+[2026-04-01 13:23:49] [OUT] 2026-04-01 13:23:49 [INFO] 📸 Snapshotter: cycle #11051, 0 trades, 1 WS clients
+[2026-04-01 13:24:20] [OUT] 2026-04-01 13:24:20 [INFO] 📸 Snapshotter: cycle #11081, 0 trades, 1 WS clients
+[2026-04-01 13:24:50] [OUT] 2026-04-01 13:24:50 [INFO] 📸 Snapshotter: cycle #11111, 0 trades, 1 WS clients
+[2026-04-01 13:25:21] [OUT] 2026-04-01 13:25:21 [INFO] 📸 Snapshotter: cycle #11142, 0 trades, 1 WS clients
+[2026-04-01 13:25:51] [OUT] 2026-04-01 13:25:51 [INFO] 📸 Snapshotter: cycle #11172, 0 trades, 1 WS clients
+[2026-04-01 13:26:21] [OUT] 2026-04-01 13:26:21 [INFO] 📸 Snapshotter: cycle #11202, 0 trades, 1 WS clients
+[2026-04-01 13:26:51] [OUT] 2026-04-01 13:26:51 [INFO] 📸 Snapshotter: cycle #11232, 0 trades, 1 WS clients
+[2026-04-01 13:27:21] [OUT] 2026-04-01 13:27:21 [INFO] 📸 Snapshotter: cycle #11262, 0 trades, 1 WS clients
+[2026-04-01 13:27:51] [OUT] 2026-04-01 13:27:51 [INFO] 📸 Snapshotter: cycle #11292, 0 trades, 1 WS clients
+[2026-04-01 13:28:21] [OUT] 2026-04-01 13:28:21 [INFO] 📸 Snapshotter: cycle #11322, 0 trades, 1 WS clients
+[2026-04-01 13:28:51] [OUT] 2026-04-01 13:28:51 [INFO] 📸 Snapshotter: cycle #11352, 0 trades, 1 WS clients
+[2026-04-01 13:29:22] [OUT] 2026-04-01 13:29:22 [INFO] 📸 Snapshotter: cycle #11382, 0 trades, 1 WS clients
+[2026-04-01 13:29:52] [OUT] 2026-04-01 13:29:52 [INFO] 📸 Snapshotter: cycle #11412, 0 trades, 1 WS clients
+[2026-04-01 13:30:22] [OUT] 2026-04-01 13:30:22 [INFO] 📸 Snapshotter: cycle #11442, 0 trades, 1 WS clients
+[2026-04-01 13:30:52] [OUT] 2026-04-01 13:30:52 [INFO] 📸 Snapshotter: cycle #11472, 0 trades, 1 WS clients
+[2026-04-01 13:31:22] [OUT] 2026-04-01 13:31:22 [INFO] 📸 Snapshotter: cycle #11502, 0 trades, 1 WS clients
+[2026-04-01 13:31:52] [OUT] 2026-04-01 13:31:52 [INFO] 📸 Snapshotter: cycle #11532, 0 trades, 1 WS clients
+[2026-04-01 13:32:22] [OUT] 2026-04-01 13:32:22 [INFO] 📸 Snapshotter: cycle #11562, 0 trades, 1 WS clients
+[2026-04-01 13:32:53] [OUT] 2026-04-01 13:32:53 [INFO] 📸 Snapshotter: cycle #11592, 0 trades, 1 WS clients
+[2026-04-01 13:33:23] [OUT] 2026-04-01 13:33:23 [INFO] 📸 Snapshotter: cycle #11622, 0 trades, 1 WS clients
+[2026-04-01 13:33:53] [OUT] 2026-04-01 13:33:53 [INFO] 📸 Snapshotter: cycle #11652, 0 trades, 1 WS clients
+[2026-04-01 13:34:23] [OUT] 2026-04-01 13:34:23 [INFO] 📸 Snapshotter: cycle #11682, 0 trades, 1 WS clients
+[2026-04-01 13:34:53] [OUT] 2026-04-01 13:34:53 [INFO] 📸 Snapshotter: cycle #11712, 0 trades, 1 WS clients
+[2026-04-01 13:35:23] [OUT] 2026-04-01 13:35:23 [INFO] 📸 Snapshotter: cycle #11742, 0 trades, 1 WS clients
+[2026-04-01 13:35:53] [OUT] 2026-04-01 13:35:53 [INFO] 📸 Snapshotter: cycle #11772, 0 trades, 1 WS clients
+[2026-04-01 13:36:23] [OUT] 2026-04-01 13:36:23 [INFO] 📸 Snapshotter: cycle #11802, 0 trades, 1 WS clients
+[2026-04-01 13:36:54] [OUT] 2026-04-01 13:36:54 [INFO] 📸 Snapshotter: cycle #11832, 0 trades, 1 WS clients
+[2026-04-01 13:37:24] [OUT] 2026-04-01 13:37:24 [INFO] 📸 Snapshotter: cycle #11862, 0 trades, 1 WS clients
+[2026-04-01 13:37:54] [OUT] 2026-04-01 13:37:54 [INFO] 📸 Snapshotter: cycle #11892, 0 trades, 1 WS clients
+[2026-04-01 13:38:24] [OUT] 2026-04-01 13:38:24 [INFO] 📸 Snapshotter: cycle #11922, 0 trades, 1 WS clients
+[2026-04-01 13:38:54] [OUT] 2026-04-01 13:38:54 [INFO] 📸 Snapshotter: cycle #11952, 0 trades, 1 WS clients
+[2026-04-01 13:39:24] [OUT] 2026-04-01 13:39:24 [INFO] 📸 Snapshotter: cycle #11982, 0 trades, 1 WS clients
+[2026-04-01 13:39:54] [OUT] 2026-04-01 13:39:54 [INFO] 📸 Snapshotter: cycle #12012, 0 trades, 1 WS clients
+[2026-04-01 13:40:24] [OUT] 2026-04-01 13:40:24 [INFO] 📸 Snapshotter: cycle #12042, 0 trades, 1 WS clients
+[2026-04-01 13:40:55] [OUT] 2026-04-01 13:40:55 [INFO] 📸 Snapshotter: cycle #12072, 0 trades, 1 WS clients
+[2026-04-01 13:41:25] [OUT] 2026-04-01 13:41:25 [INFO] 📸 Snapshotter: cycle #12102, 0 trades, 1 WS clients
+
+[2026-04-01 13:41:56] [SYSTEM] Process terminated.
+
+============================================================
+  SNAPSHOT — started at 2026-04-01 13:42:09
+============================================================
+
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ================================================================================
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260401.log
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ================================================================================
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-04-01 13:42:10] [ERR] INFO:     Started server process [10212]
+[2026-04-01 13:42:10] [ERR] INFO:     Waiting for application startup.
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ================================================================================
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ================================================================================
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ Database initialized
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ Database initialized
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ Attached to shared memory for prices.
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ Initialized local cache for option chains.
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ================================================================================
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ================================================================================
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ NIFTY chain ready — fut_ltp=22671.3
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-04-01 13:42:10] [ERR] INFO:     Application startup complete.
+[2026-04-01 13:42:10] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-04-01 13:42:10] [ERR] INFO:     ('127.0.0.1', 53120) - "WebSocket /ws/snapshots" [accepted]
+[2026-04-01 13:42:10] [OUT] 2026-04-01 13:42:10 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-04-01 13:42:10] [ERR] INFO:     connection open
+[2026-04-01 13:42:12] [OUT] INFO:     127.0.0.1:53175 - "GET /health HTTP/1.1" 200 OK
+[2026-04-01 13:42:40] [OUT] 2026-04-01 13:42:40 [INFO] 📸 Snapshotter: cycle #31, 0 trades, 1 WS clients
+[2026-04-01 13:43:10] [OUT] 2026-04-01 13:43:10 [INFO] 📸 Snapshotter: cycle #61, 0 trades, 1 WS clients
+[2026-04-01 13:43:40] [OUT] 2026-04-01 13:43:40 [INFO] 📸 Snapshotter: cycle #91, 0 trades, 1 WS clients
+[2026-04-01 13:44:10] [OUT] 2026-04-01 13:44:10 [INFO] 📸 Snapshotter: cycle #121, 0 trades, 1 WS clients
+[2026-04-01 13:44:41] [OUT] 2026-04-01 13:44:41 [INFO] 📸 Snapshotter: cycle #151, 0 trades, 1 WS clients
+[2026-04-01 13:45:11] [OUT] 2026-04-01 13:45:11 [INFO] 📸 Snapshotter: cycle #181, 0 trades, 1 WS clients
+[2026-04-01 13:45:41] [OUT] 2026-04-01 13:45:41 [INFO] 📸 Snapshotter: cycle #211, 0 trades, 1 WS clients
+[2026-04-01 13:46:11] [OUT] 2026-04-01 13:46:11 [INFO] 📸 Snapshotter: cycle #241, 0 trades, 1 WS clients
+[2026-04-01 13:46:41] [OUT] 2026-04-01 13:46:41 [INFO] 📸 Snapshotter: cycle #271, 0 trades, 1 WS clients
+[2026-04-01 13:47:11] [OUT] 2026-04-01 13:47:11 [INFO] 📸 Snapshotter: cycle #301, 0 trades, 1 WS clients
+[2026-04-01 13:47:41] [OUT] 2026-04-01 13:47:41 [INFO] 📸 Snapshotter: cycle #331, 0 trades, 1 WS clients
+[2026-04-01 13:48:12] [OUT] 2026-04-01 13:48:12 [INFO] 📸 Snapshotter: cycle #362, 0 trades, 1 WS clients
+[2026-04-01 13:48:42] [OUT] 2026-04-01 13:48:42 [INFO] 📸 Snapshotter: cycle #392, 0 trades, 1 WS clients
+[2026-04-01 13:49:12] [OUT] 2026-04-01 13:49:12 [INFO] 📸 Snapshotter: cycle #422, 0 trades, 1 WS clients
+[2026-04-01 13:49:42] [OUT] 2026-04-01 13:49:42 [INFO] 📸 Snapshotter: cycle #452, 0 trades, 1 WS clients
+[2026-04-01 13:50:12] [OUT] 2026-04-01 13:50:12 [INFO] 📸 Snapshotter: cycle #482, 0 trades, 1 WS clients
+[2026-04-01 13:50:42] [OUT] 2026-04-01 13:50:42 [INFO] 📸 Snapshotter: cycle #512, 0 trades, 1 WS clients
+[2026-04-01 13:51:12] [OUT] 2026-04-01 13:51:12 [INFO] 📸 Snapshotter: cycle #542, 0 trades, 1 WS clients
+[2026-04-01 13:51:42] [OUT] 2026-04-01 13:51:42 [INFO] 📸 Snapshotter: cycle #572, 0 trades, 1 WS clients
+[2026-04-01 13:52:13] [OUT] 2026-04-01 13:52:13 [INFO] 📸 Snapshotter: cycle #602, 0 trades, 1 WS clients
+[2026-04-01 13:52:43] [OUT] 2026-04-01 13:52:43 [INFO] 📸 Snapshotter: cycle #632, 0 trades, 1 WS clients
+[2026-04-01 13:53:13] [OUT] 2026-04-01 13:53:13 [INFO] 📸 Snapshotter: cycle #662, 0 trades, 1 WS clients
+[2026-04-01 13:53:43] [OUT] 2026-04-01 13:53:43 [INFO] 📸 Snapshotter: cycle #692, 0 trades, 1 WS clients
+[2026-04-01 13:54:13] [OUT] 2026-04-01 13:54:13 [INFO] 📸 Snapshotter: cycle #722, 0 trades, 1 WS clients
+[2026-04-01 13:54:43] [OUT] 2026-04-01 13:54:43 [INFO] 📸 Snapshotter: cycle #752, 0 trades, 1 WS clients
+[2026-04-01 13:55:13] [OUT] 2026-04-01 13:55:13 [INFO] 📸 Snapshotter: cycle #782, 0 trades, 1 WS clients
+[2026-04-01 13:55:43] [OUT] 2026-04-01 13:55:43 [INFO] 📸 Snapshotter: cycle #812, 0 trades, 1 WS clients
+[2026-04-01 13:56:13] [OUT] 2026-04-01 13:56:13 [INFO] 📸 Snapshotter: cycle #842, 0 trades, 1 WS clients
+[2026-04-01 13:56:44] [OUT] 2026-04-01 13:56:44 [INFO] 📸 Snapshotter: cycle #872, 0 trades, 1 WS clients
+[2026-04-01 13:57:14] [OUT] 2026-04-01 13:57:14 [INFO] 📸 Snapshotter: cycle #902, 0 trades, 1 WS clients
+[2026-04-01 13:57:44] [OUT] 2026-04-01 13:57:44 [INFO] 📸 Snapshotter: cycle #932, 0 trades, 1 WS clients
+[2026-04-01 13:58:14] [OUT] 2026-04-01 13:58:14 [INFO] 📸 Snapshotter: cycle #962, 0 trades, 1 WS clients
+[2026-04-01 13:58:44] [OUT] 2026-04-01 13:58:44 [INFO] 📸 Snapshotter: cycle #992, 0 trades, 1 WS clients
+[2026-04-01 13:59:14] [OUT] 2026-04-01 13:59:14 [INFO] 📸 Snapshotter: cycle #1022, 0 trades, 1 WS clients
+[2026-04-01 13:59:44] [OUT] 2026-04-01 13:59:44 [INFO] 📸 Snapshotter: cycle #1052, 0 trades, 1 WS clients
+[2026-04-01 14:00:14] [OUT] 2026-04-01 14:00:14 [INFO] 📸 Snapshotter: cycle #1082, 0 trades, 1 WS clients
+[2026-04-01 14:00:44] [OUT] 2026-04-01 14:00:44 [INFO] 📸 Snapshotter: cycle #1112, 0 trades, 1 WS clients
+[2026-04-01 14:01:14] [OUT] 2026-04-01 14:01:14 [INFO] 📸 Snapshotter: cycle #1142, 0 trades, 1 WS clients
+[2026-04-01 14:01:44] [OUT] 2026-04-01 14:01:44 [INFO] 📸 Snapshotter: cycle #1172, 0 trades, 1 WS clients
+[2026-04-01 14:02:14] [OUT] 2026-04-01 14:02:14 [INFO] 📸 Snapshotter: cycle #1202, 0 trades, 1 WS clients
+[2026-04-01 14:02:44] [OUT] 2026-04-01 14:02:44 [INFO] 📸 Snapshotter: cycle #1232, 0 trades, 1 WS clients
+[2026-04-01 14:03:14] [OUT] 2026-04-01 14:03:14 [INFO] 📸 Snapshotter: cycle #1262, 0 trades, 1 WS clients
+[2026-04-01 14:03:45] [OUT] 2026-04-01 14:03:45 [INFO] 📸 Snapshotter: cycle #1292, 0 trades, 1 WS clients
+[2026-04-01 14:04:15] [OUT] 2026-04-01 14:04:15 [INFO] 📸 Snapshotter: cycle #1322, 0 trades, 1 WS clients
+[2026-04-01 14:04:45] [OUT] 2026-04-01 14:04:45 [INFO] 📸 Snapshotter: cycle #1352, 0 trades, 1 WS clients
+[2026-04-01 14:05:15] [OUT] 2026-04-01 14:05:15 [INFO] 📸 Snapshotter: cycle #1382, 0 trades, 1 WS clients
+[2026-04-01 14:05:46] [OUT] 2026-04-01 14:05:46 [INFO] 📸 Snapshotter: cycle #1413, 0 trades, 1 WS clients
+[2026-04-01 14:06:16] [OUT] 2026-04-01 14:06:16 [INFO] 📸 Snapshotter: cycle #1443, 0 trades, 1 WS clients
+[2026-04-01 14:06:46] [OUT] 2026-04-01 14:06:46 [INFO] 📸 Snapshotter: cycle #1473, 0 trades, 1 WS clients
+[2026-04-01 14:07:16] [OUT] 2026-04-01 14:07:16 [INFO] 📸 Snapshotter: cycle #1503, 0 trades, 1 WS clients
+[2026-04-01 14:07:46] [OUT] 2026-04-01 14:07:46 [INFO] 📸 Snapshotter: cycle #1533, 0 trades, 1 WS clients
+[2026-04-01 14:08:17] [OUT] 2026-04-01 14:08:17 [INFO] 📸 Snapshotter: cycle #1564, 0 trades, 1 WS clients
+[2026-04-01 14:08:48] [OUT] 2026-04-01 14:08:48 [INFO] 📸 Snapshotter: cycle #1595, 0 trades, 1 WS clients
+[2026-04-01 14:09:18] [OUT] 2026-04-01 14:09:18 [INFO] 📸 Snapshotter: cycle #1625, 0 trades, 1 WS clients
+[2026-04-01 14:09:48] [OUT] 2026-04-01 14:09:48 [INFO] 📸 Snapshotter: cycle #1655, 0 trades, 1 WS clients
+[2026-04-01 14:10:18] [OUT] 2026-04-01 14:10:18 [INFO] 📸 Snapshotter: cycle #1685, 0 trades, 1 WS clients
+[2026-04-01 14:10:49] [OUT] 2026-04-01 14:10:49 [INFO] 📸 Snapshotter: cycle #1716, 0 trades, 1 WS clients
+[2026-04-01 14:11:19] [OUT] 2026-04-01 14:11:19 [INFO] 📸 Snapshotter: cycle #1746, 0 trades, 1 WS clients
+[2026-04-01 14:11:49] [OUT] 2026-04-01 14:11:49 [INFO] 📸 Snapshotter: cycle #1776, 0 trades, 1 WS clients
+[2026-04-01 14:12:19] [OUT] 2026-04-01 14:12:19 [INFO] 📸 Snapshotter: cycle #1806, 0 trades, 1 WS clients
+[2026-04-01 14:12:49] [OUT] 2026-04-01 14:12:49 [INFO] 📸 Snapshotter: cycle #1836, 0 trades, 1 WS clients
+[2026-04-01 14:13:20] [OUT] 2026-04-01 14:13:20 [INFO] 📸 Snapshotter: cycle #1866, 0 trades, 1 WS clients
+[2026-04-01 14:13:50] [OUT] 2026-04-01 14:13:50 [INFO] 📸 Snapshotter: cycle #1896, 0 trades, 1 WS clients
+[2026-04-01 14:14:20] [OUT] 2026-04-01 14:14:20 [INFO] 📸 Snapshotter: cycle #1926, 0 trades, 1 WS clients
+[2026-04-01 14:14:50] [OUT] 2026-04-01 14:14:50 [INFO] 📸 Snapshotter: cycle #1956, 0 trades, 1 WS clients
+[2026-04-01 14:15:20] [OUT] 2026-04-01 14:15:20 [INFO] 📸 Snapshotter: cycle #1986, 0 trades, 1 WS clients
+[2026-04-01 14:15:50] [OUT] 2026-04-01 14:15:50 [INFO] 📸 Snapshotter: cycle #2016, 0 trades, 1 WS clients
+[2026-04-01 14:16:20] [OUT] 2026-04-01 14:16:20 [INFO] 📸 Snapshotter: cycle #2046, 0 trades, 1 WS clients
+[2026-04-01 14:16:50] [OUT] 2026-04-01 14:16:50 [INFO] 📸 Snapshotter: cycle #2076, 0 trades, 1 WS clients
+[2026-04-01 14:17:20] [OUT] 2026-04-01 14:17:20 [INFO] 📸 Snapshotter: cycle #2106, 0 trades, 1 WS clients
+[2026-04-01 14:17:50] [OUT] 2026-04-01 14:17:50 [INFO] 📸 Snapshotter: cycle #2136, 0 trades, 1 WS clients
+[2026-04-01 14:18:21] [OUT] 2026-04-01 14:18:21 [INFO] 📸 Snapshotter: cycle #2166, 0 trades, 1 WS clients
+[2026-04-01 14:18:51] [OUT] 2026-04-01 14:18:51 [INFO] 📸 Snapshotter: cycle #2196, 0 trades, 1 WS clients
+[2026-04-01 14:19:21] [OUT] 2026-04-01 14:19:21 [INFO] 📸 Snapshotter: cycle #2226, 0 trades, 1 WS clients
+[2026-04-01 14:19:51] [OUT] 2026-04-01 14:19:51 [INFO] 📸 Snapshotter: cycle #2256, 0 trades, 1 WS clients
+[2026-04-01 14:20:21] [OUT] 2026-04-01 14:20:21 [INFO] 📸 Snapshotter: cycle #2286, 0 trades, 1 WS clients
+[2026-04-01 14:20:52] [OUT] 2026-04-01 14:20:52 [INFO] 📸 Snapshotter: cycle #2317, 0 trades, 1 WS clients
+[2026-04-01 14:21:22] [OUT] 2026-04-01 14:21:22 [INFO] 📸 Snapshotter: cycle #2347, 0 trades, 1 WS clients
+[2026-04-01 14:21:52] [OUT] 2026-04-01 14:21:52 [INFO] 📸 Snapshotter: cycle #2377, 0 trades, 1 WS clients
+[2026-04-01 14:22:22] [OUT] 2026-04-01 14:22:22 [INFO] 📸 Snapshotter: cycle #2407, 0 trades, 1 WS clients
+[2026-04-01 14:22:52] [OUT] 2026-04-01 14:22:52 [INFO] 📸 Snapshotter: cycle #2437, 0 trades, 1 WS clients
+[2026-04-01 14:23:22] [OUT] 2026-04-01 14:23:22 [INFO] 📸 Snapshotter: cycle #2467, 0 trades, 1 WS clients
+[2026-04-01 14:23:52] [OUT] 2026-04-01 14:23:52 [INFO] 📸 Snapshotter: cycle #2497, 0 trades, 1 WS clients
+[2026-04-01 14:24:23] [OUT] 2026-04-01 14:24:23 [INFO] 📸 Snapshotter: cycle #2528, 0 trades, 1 WS clients
+[2026-04-01 14:24:54] [OUT] 2026-04-01 14:24:54 [INFO] 📸 Snapshotter: cycle #2559, 0 trades, 1 WS clients
+[2026-04-01 14:25:25] [OUT] 2026-04-01 14:25:25 [INFO] 📸 Snapshotter: cycle #2590, 0 trades, 1 WS clients
+[2026-04-01 14:25:56] [OUT] 2026-04-01 14:25:56 [INFO] 📸 Snapshotter: cycle #2620, 0 trades, 1 WS clients
+[2026-04-01 14:26:26] [OUT] 2026-04-01 14:26:26 [INFO] 📸 Snapshotter: cycle #2650, 0 trades, 1 WS clients
+[2026-04-01 14:26:56] [OUT] 2026-04-01 14:26:56 [INFO] 📸 Snapshotter: cycle #2680, 0 trades, 1 WS clients
+[2026-04-01 14:27:26] [OUT] 2026-04-01 14:27:26 [INFO] 📸 Snapshotter: cycle #2710, 0 trades, 1 WS clients
+[2026-04-01 14:27:57] [OUT] 2026-04-01 14:27:57 [INFO] 📸 Snapshotter: cycle #2741, 0 trades, 1 WS clients
+[2026-04-01 14:28:27] [OUT] 2026-04-01 14:28:27 [INFO] 📸 Snapshotter: cycle #2771, 0 trades, 1 WS clients
+[2026-04-01 14:28:57] [OUT] 2026-04-01 14:28:57 [INFO] 📸 Snapshotter: cycle #2801, 0 trades, 1 WS clients
+[2026-04-01 14:29:28] [OUT] 2026-04-01 14:29:28 [INFO] 📸 Snapshotter: cycle #2832, 0 trades, 1 WS clients
+[2026-04-01 14:29:58] [OUT] 2026-04-01 14:29:58 [INFO] 📸 Snapshotter: cycle #2862, 0 trades, 1 WS clients
+[2026-04-01 14:30:28] [OUT] 2026-04-01 14:30:28 [INFO] 📸 Snapshotter: cycle #2892, 0 trades, 1 WS clients
+[2026-04-01 14:30:58] [OUT] 2026-04-01 14:30:58 [INFO] 📸 Snapshotter: cycle #2922, 0 trades, 1 WS clients
+[2026-04-01 14:31:28] [OUT] 2026-04-01 14:31:28 [INFO] 📸 Snapshotter: cycle #2952, 0 trades, 1 WS clients
+[2026-04-01 14:31:58] [OUT] 2026-04-01 14:31:58 [INFO] 📸 Snapshotter: cycle #2982, 0 trades, 1 WS clients
+[2026-04-01 14:32:29] [OUT] 2026-04-01 14:32:29 [INFO] 📸 Snapshotter: cycle #3012, 0 trades, 1 WS clients
+[2026-04-01 14:32:59] [OUT] 2026-04-01 14:32:59 [INFO] 📸 Snapshotter: cycle #3042, 0 trades, 1 WS clients
+[2026-04-01 14:33:29] [OUT] 2026-04-01 14:33:29 [INFO] 📸 Snapshotter: cycle #3072, 0 trades, 1 WS clients
+[2026-04-01 14:33:59] [OUT] 2026-04-01 14:33:59 [INFO] 📸 Snapshotter: cycle #3102, 0 trades, 1 WS clients
+[2026-04-01 14:34:29] [OUT] 2026-04-01 14:34:29 [INFO] 📸 Snapshotter: cycle #3132, 0 trades, 1 WS clients
+[2026-04-01 14:34:59] [OUT] 2026-04-01 14:34:59 [INFO] 📸 Snapshotter: cycle #3162, 0 trades, 1 WS clients
+[2026-04-01 14:35:29] [OUT] 2026-04-01 14:35:29 [INFO] 📸 Snapshotter: cycle #3192, 0 trades, 1 WS clients
+[2026-04-01 14:35:59] [OUT] 2026-04-01 14:35:59 [INFO] 📸 Snapshotter: cycle #3222, 0 trades, 1 WS clients
+[2026-04-01 14:36:29] [OUT] 2026-04-01 14:36:29 [INFO] 📸 Snapshotter: cycle #3252, 0 trades, 1 WS clients
+[2026-04-01 14:36:59] [OUT] 2026-04-01 14:36:59 [INFO] 📸 Snapshotter: cycle #3282, 0 trades, 1 WS clients
+[2026-04-01 14:37:29] [OUT] 2026-04-01 14:37:29 [INFO] 📸 Snapshotter: cycle #3312, 0 trades, 1 WS clients
+[2026-04-01 14:37:59] [OUT] 2026-04-01 14:37:59 [INFO] 📸 Snapshotter: cycle #3342, 0 trades, 1 WS clients
+[2026-04-01 14:38:30] [OUT] 2026-04-01 14:38:30 [INFO] 📸 Snapshotter: cycle #3372, 0 trades, 1 WS clients
+[2026-04-01 14:39:00] [OUT] 2026-04-01 14:39:00 [INFO] 📸 Snapshotter: cycle #3402, 0 trades, 1 WS clients
+[2026-04-01 14:39:30] [OUT] 2026-04-01 14:39:30 [INFO] 📸 Snapshotter: cycle #3432, 0 trades, 1 WS clients
+[2026-04-01 14:40:00] [OUT] 2026-04-01 14:40:00 [INFO] 📸 Snapshotter: cycle #3462, 0 trades, 1 WS clients
+[2026-04-01 14:40:30] [OUT] 2026-04-01 14:40:30 [INFO] 📸 Snapshotter: cycle #3492, 0 trades, 1 WS clients
+[2026-04-01 14:41:00] [OUT] 2026-04-01 14:41:00 [INFO] 📸 Snapshotter: cycle #3522, 0 trades, 1 WS clients
+[2026-04-01 14:41:30] [OUT] 2026-04-01 14:41:30 [INFO] 📸 Snapshotter: cycle #3552, 0 trades, 1 WS clients
+[2026-04-01 14:42:00] [OUT] 2026-04-01 14:42:00 [INFO] 📸 Snapshotter: cycle #3582, 0 trades, 1 WS clients
+[2026-04-01 14:42:30] [OUT] 2026-04-01 14:42:30 [INFO] 📸 Snapshotter: cycle #3612, 0 trades, 1 WS clients
+[2026-04-01 14:43:01] [OUT] 2026-04-01 14:43:01 [INFO] 📸 Snapshotter: cycle #3643, 0 trades, 1 WS clients
+[2026-04-01 14:43:31] [OUT] 2026-04-01 14:43:31 [INFO] 📸 Snapshotter: cycle #3673, 0 trades, 1 WS clients
+[2026-04-01 14:44:02] [OUT] 2026-04-01 14:44:02 [INFO] 📸 Snapshotter: cycle #3704, 0 trades, 1 WS clients
+[2026-04-01 14:44:32] [OUT] 2026-04-01 14:44:32 [INFO] 📸 Snapshotter: cycle #3734, 0 trades, 1 WS clients
+[2026-04-01 14:45:02] [OUT] 2026-04-01 14:45:02 [INFO] 📸 Snapshotter: cycle #3764, 0 trades, 1 WS clients
+[2026-04-01 14:45:33] [OUT] 2026-04-01 14:45:33 [INFO] 📸 Snapshotter: cycle #3794, 0 trades, 1 WS clients
+[2026-04-01 14:46:03] [OUT] 2026-04-01 14:46:03 [INFO] 📸 Snapshotter: cycle #3824, 0 trades, 1 WS clients
+[2026-04-01 14:46:33] [OUT] 2026-04-01 14:46:33 [INFO] 📸 Snapshotter: cycle #3854, 0 trades, 1 WS clients
+[2026-04-01 14:47:03] [OUT] 2026-04-01 14:47:03 [INFO] 📸 Snapshotter: cycle #3884, 0 trades, 1 WS clients
+[2026-04-01 14:47:33] [OUT] 2026-04-01 14:47:33 [INFO] 📸 Snapshotter: cycle #3914, 0 trades, 1 WS clients
+[2026-04-01 14:48:03] [OUT] 2026-04-01 14:48:03 [INFO] 📸 Snapshotter: cycle #3944, 0 trades, 1 WS clients
+[2026-04-01 14:48:33] [OUT] 2026-04-01 14:48:33 [INFO] 📸 Snapshotter: cycle #3974, 0 trades, 1 WS clients
+[2026-04-01 14:49:03] [OUT] 2026-04-01 14:49:03 [INFO] 📸 Snapshotter: cycle #4004, 0 trades, 1 WS clients
+[2026-04-01 14:49:33] [OUT] 2026-04-01 14:49:33 [INFO] 📸 Snapshotter: cycle #4034, 0 trades, 1 WS clients
+[2026-04-01 14:50:03] [OUT] 2026-04-01 14:50:03 [INFO] 📸 Snapshotter: cycle #4064, 0 trades, 1 WS clients
+[2026-04-01 14:50:33] [OUT] 2026-04-01 14:50:33 [INFO] 📸 Snapshotter: cycle #4094, 0 trades, 1 WS clients
+[2026-04-01 14:51:03] [OUT] 2026-04-01 14:51:03 [INFO] 📸 Snapshotter: cycle #4124, 0 trades, 1 WS clients
+[2026-04-01 14:51:34] [OUT] 2026-04-01 14:51:34 [INFO] 📸 Snapshotter: cycle #4154, 0 trades, 1 WS clients
+[2026-04-01 14:52:04] [OUT] 2026-04-01 14:52:04 [INFO] 📸 Snapshotter: cycle #4184, 0 trades, 1 WS clients
+[2026-04-01 14:52:34] [OUT] 2026-04-01 14:52:34 [INFO] 📸 Snapshotter: cycle #4214, 0 trades, 1 WS clients
+[2026-04-01 14:53:04] [OUT] 2026-04-01 14:53:04 [INFO] 📸 Snapshotter: cycle #4244, 0 trades, 1 WS clients
+[2026-04-01 14:53:35] [OUT] 2026-04-01 14:53:35 [INFO] 📸 Snapshotter: cycle #4275, 0 trades, 1 WS clients
+[2026-04-01 14:54:05] [OUT] 2026-04-01 14:54:05 [INFO] 📸 Snapshotter: cycle #4305, 0 trades, 1 WS clients
+[2026-04-01 14:54:35] [OUT] 2026-04-01 14:54:35 [INFO] 📸 Snapshotter: cycle #4335, 0 trades, 1 WS clients
+[2026-04-01 14:55:05] [OUT] 2026-04-01 14:55:05 [INFO] 📸 Snapshotter: cycle #4365, 0 trades, 1 WS clients
+[2026-04-01 14:55:35] [OUT] 2026-04-01 14:55:35 [INFO] 📸 Snapshotter: cycle #4395, 0 trades, 1 WS clients
+[2026-04-01 14:56:05] [OUT] 2026-04-01 14:56:05 [INFO] 📸 Snapshotter: cycle #4425, 0 trades, 1 WS clients
+[2026-04-01 14:56:35] [OUT] 2026-04-01 14:56:35 [INFO] 📸 Snapshotter: cycle #4455, 0 trades, 1 WS clients
+[2026-04-01 14:57:06] [OUT] 2026-04-01 14:57:06 [INFO] 📸 Snapshotter: cycle #4485, 0 trades, 1 WS clients
+[2026-04-01 14:57:36] [OUT] 2026-04-01 14:57:36 [INFO] 📸 Snapshotter: cycle #4515, 0 trades, 1 WS clients
+[2026-04-01 14:58:07] [OUT] 2026-04-01 14:58:07 [INFO] 📸 Snapshotter: cycle #4546, 0 trades, 1 WS clients
+[2026-04-01 14:58:37] [OUT] 2026-04-01 14:58:37 [INFO] 📸 Snapshotter: cycle #4576, 0 trades, 1 WS clients
+[2026-04-01 14:59:07] [OUT] 2026-04-01 14:59:07 [INFO] 📸 Snapshotter: cycle #4606, 0 trades, 1 WS clients
+[2026-04-01 14:59:37] [OUT] 2026-04-01 14:59:37 [INFO] 📸 Snapshotter: cycle #4636, 0 trades, 1 WS clients
+[2026-04-01 15:00:07] [OUT] 2026-04-01 15:00:07 [INFO] 📸 Snapshotter: cycle #4666, 0 trades, 1 WS clients
+[2026-04-01 15:00:37] [OUT] 2026-04-01 15:00:37 [INFO] 📸 Snapshotter: cycle #4696, 0 trades, 1 WS clients
+
+[2026-04-01 15:01:04] [SYSTEM] Process terminated.
+
+============================================================
+  SNAPSHOT — started at 2026-04-01 15:01:13
+============================================================
+
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ================================================================================
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260401.log
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ================================================================================
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-04-01 15:01:14] [ERR] INFO:     Started server process [9540]
+[2026-04-01 15:01:14] [ERR] INFO:     Waiting for application startup.
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ================================================================================
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ================================================================================
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ Database initialized
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ Database initialized
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ Attached to shared memory for prices.
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ Initialized local cache for option chains.
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ================================================================================
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ================================================================================
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ NIFTY chain ready — fut_ltp=22685.3
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-04-01 15:01:14] [ERR] INFO:     Application startup complete.
+[2026-04-01 15:01:14] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-04-01 15:01:14] [ERR] INFO:     ('127.0.0.1', 58388) - "WebSocket /ws/snapshots" [accepted]
+[2026-04-01 15:01:14] [OUT] 2026-04-01 15:01:14 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-04-01 15:01:14] [ERR] INFO:     connection open
+[2026-04-01 15:01:16] [OUT] INFO:     127.0.0.1:58481 - "GET /health HTTP/1.1" 200 OK
+[2026-04-01 15:01:44] [OUT] 2026-04-01 15:01:44 [INFO] 📸 Snapshotter: cycle #31, 0 trades, 1 WS clients
+[2026-04-01 15:02:14] [OUT] 2026-04-01 15:02:14 [INFO] 📸 Snapshotter: cycle #61, 0 trades, 1 WS clients
+[2026-04-01 15:02:44] [OUT] 2026-04-01 15:02:44 [INFO] 📸 Snapshotter: cycle #91, 0 trades, 1 WS clients
+[2026-04-01 15:03:14] [OUT] 2026-04-01 15:03:14 [INFO] 📸 Snapshotter: cycle #121, 0 trades, 1 WS clients
+[2026-04-01 15:03:44] [OUT] 2026-04-01 15:03:44 [INFO] 📸 Snapshotter: cycle #151, 0 trades, 1 WS clients
+[2026-04-01 15:04:15] [OUT] 2026-04-01 15:04:15 [INFO] 📸 Snapshotter: cycle #181, 0 trades, 1 WS clients
+[2026-04-01 15:04:45] [OUT] 2026-04-01 15:04:45 [INFO] 📸 Snapshotter: cycle #211, 0 trades, 1 WS clients
+[2026-04-01 15:05:15] [OUT] 2026-04-01 15:05:15 [INFO] 📸 Snapshotter: cycle #241, 0 trades, 1 WS clients
+[2026-04-01 15:05:45] [OUT] 2026-04-01 15:05:45 [INFO] 📸 Snapshotter: cycle #271, 0 trades, 1 WS clients
+[2026-04-01 15:06:15] [OUT] 2026-04-01 15:06:15 [INFO] 📸 Snapshotter: cycle #301, 0 trades, 1 WS clients
+[2026-04-01 15:06:46] [OUT] 2026-04-01 15:06:46 [INFO] 📸 Snapshotter: cycle #331, 0 trades, 1 WS clients
+[2026-04-01 15:07:16] [OUT] 2026-04-01 15:07:16 [INFO] 📸 Snapshotter: cycle #361, 0 trades, 1 WS clients
+[2026-04-01 15:07:46] [OUT] 2026-04-01 15:07:46 [INFO] 📸 Snapshotter: cycle #391, 0 trades, 1 WS clients
+[2026-04-01 15:08:16] [OUT] 2026-04-01 15:08:16 [INFO] 📸 Snapshotter: cycle #421, 0 trades, 1 WS clients
+[2026-04-01 15:08:46] [OUT] 2026-04-01 15:08:46 [INFO] 📸 Snapshotter: cycle #451, 0 trades, 1 WS clients
+[2026-04-01 15:09:16] [OUT] 2026-04-01 15:09:16 [INFO] 📸 Snapshotter: cycle #481, 0 trades, 1 WS clients
+[2026-04-01 15:09:47] [OUT] 2026-04-01 15:09:47 [INFO] 📸 Snapshotter: cycle #511, 0 trades, 1 WS clients
+[2026-04-01 15:10:17] [OUT] 2026-04-01 15:10:17 [INFO] 📸 Snapshotter: cycle #541, 0 trades, 1 WS clients
+[2026-04-01 15:10:47] [OUT] 2026-04-01 15:10:47 [INFO] 📸 Snapshotter: cycle #571, 0 trades, 1 WS clients
+[2026-04-01 15:11:17] [OUT] 2026-04-01 15:11:17 [INFO] 📸 Snapshotter: cycle #601, 0 trades, 1 WS clients
+[2026-04-01 15:11:47] [OUT] 2026-04-01 15:11:47 [INFO] 📸 Snapshotter: cycle #631, 0 trades, 1 WS clients
+[2026-04-01 15:12:17] [OUT] 2026-04-01 15:12:17 [INFO] 📸 Snapshotter: cycle #661, 0 trades, 1 WS clients
+[2026-04-01 15:12:48] [OUT] 2026-04-01 15:12:48 [INFO] 📸 Snapshotter: cycle #692, 0 trades, 1 WS clients
+[2026-04-01 15:13:18] [OUT] 2026-04-01 15:13:18 [INFO] 📸 Snapshotter: cycle #722, 0 trades, 1 WS clients
+[2026-04-01 15:13:49] [OUT] 2026-04-01 15:13:49 [INFO] 📸 Snapshotter: cycle #752, 0 trades, 1 WS clients
+[2026-04-01 15:14:19] [OUT] 2026-04-01 15:14:19 [INFO] 📸 Snapshotter: cycle #782, 0 trades, 1 WS clients
+[2026-04-01 15:14:49] [OUT] 2026-04-01 15:14:49 [INFO] 📸 Snapshotter: cycle #812, 0 trades, 1 WS clients
+[2026-04-01 15:15:19] [OUT] 2026-04-01 15:15:19 [INFO] 📸 Snapshotter: cycle #842, 0 trades, 1 WS clients
+[2026-04-01 15:15:49] [OUT] 2026-04-01 15:15:49 [INFO] 📸 Snapshotter: cycle #872, 0 trades, 1 WS clients
+[2026-04-01 15:16:19] [OUT] 2026-04-01 15:16:19 [INFO] 📸 Snapshotter: cycle #902, 0 trades, 1 WS clients
+[2026-04-01 15:16:49] [OUT] 2026-04-01 15:16:49 [INFO] 📸 Snapshotter: cycle #932, 0 trades, 1 WS clients
+[2026-04-01 15:17:19] [OUT] 2026-04-01 15:17:19 [INFO] 📸 Snapshotter: cycle #962, 0 trades, 1 WS clients
+[2026-04-01 15:17:49] [OUT] 2026-04-01 15:17:49 [INFO] 📸 Snapshotter: cycle #992, 0 trades, 1 WS clients
+[2026-04-01 15:18:19] [OUT] 2026-04-01 15:18:19 [INFO] 📸 Snapshotter: cycle #1022, 0 trades, 1 WS clients
+[2026-04-01 15:18:49] [OUT] 2026-04-01 15:18:49 [INFO] 📸 Snapshotter: cycle #1052, 0 trades, 1 WS clients
+[2026-04-01 15:19:20] [OUT] 2026-04-01 15:19:20 [INFO] 📸 Snapshotter: cycle #1082, 0 trades, 1 WS clients
+[2026-04-01 15:19:50] [OUT] 2026-04-01 15:19:50 [INFO] 📸 Snapshotter: cycle #1112, 0 trades, 1 WS clients
+[2026-04-01 15:20:20] [OUT] 2026-04-01 15:20:20 [INFO] 📸 Snapshotter: cycle #1142, 0 trades, 1 WS clients
+[2026-04-01 15:20:50] [OUT] 2026-04-01 15:20:50 [INFO] 📸 Snapshotter: cycle #1172, 0 trades, 1 WS clients
+[2026-04-01 15:21:20] [OUT] 2026-04-01 15:21:20 [INFO] 📸 Snapshotter: cycle #1202, 0 trades, 1 WS clients
+[2026-04-01 15:21:50] [OUT] 2026-04-01 15:21:50 [INFO] 📸 Snapshotter: cycle #1232, 0 trades, 1 WS clients
+[2026-04-01 15:22:20] [OUT] 2026-04-01 15:22:20 [INFO] 📸 Snapshotter: cycle #1262, 0 trades, 1 WS clients
+[2026-04-01 15:22:50] [OUT] 2026-04-01 15:22:50 [INFO] 📸 Snapshotter: cycle #1292, 0 trades, 1 WS clients
+[2026-04-01 15:23:20] [OUT] 2026-04-01 15:23:20 [INFO] 📸 Snapshotter: cycle #1322, 0 trades, 1 WS clients
+[2026-04-01 15:23:50] [OUT] 2026-04-01 15:23:50 [INFO] 📸 Snapshotter: cycle #1352, 0 trades, 1 WS clients
+[2026-04-01 15:24:21] [OUT] 2026-04-01 15:24:21 [INFO] 📸 Snapshotter: cycle #1382, 0 trades, 1 WS clients
+[2026-04-01 15:24:51] [OUT] 2026-04-01 15:24:51 [INFO] 📸 Snapshotter: cycle #1412, 0 trades, 1 WS clients
+[2026-04-01 15:25:21] [OUT] 2026-04-01 15:25:21 [INFO] 📸 Snapshotter: cycle #1442, 0 trades, 1 WS clients
+[2026-04-01 15:25:52] [OUT] 2026-04-01 15:25:52 [INFO] 📸 Snapshotter: cycle #1473, 0 trades, 1 WS clients
+[2026-04-01 15:26:22] [OUT] 2026-04-01 15:26:22 [INFO] 📸 Snapshotter: cycle #1503, 0 trades, 1 WS clients
+[2026-04-01 15:26:52] [OUT] 2026-04-01 15:26:52 [INFO] 📸 Snapshotter: cycle #1533, 0 trades, 1 WS clients
+[2026-04-01 15:27:22] [OUT] 2026-04-01 15:27:22 [INFO] 📸 Snapshotter: cycle #1563, 0 trades, 1 WS clients
+[2026-04-01 15:27:53] [OUT] 2026-04-01 15:27:53 [INFO] 📸 Snapshotter: cycle #1594, 0 trades, 1 WS clients
+[2026-04-01 15:28:23] [OUT] 2026-04-01 15:28:23 [INFO] 📸 Snapshotter: cycle #1624, 0 trades, 1 WS clients
+[2026-04-01 15:28:53] [OUT] 2026-04-01 15:28:53 [INFO] 📸 Snapshotter: cycle #1654, 0 trades, 1 WS clients
+[2026-04-01 15:29:23] [OUT] 2026-04-01 15:29:23 [INFO] 📸 Snapshotter: cycle #1684, 0 trades, 1 WS clients
+[2026-04-01 15:29:53] [OUT] 2026-04-01 15:29:53 [INFO] 📸 Snapshotter: cycle #1714, 0 trades, 1 WS clients
+[2026-04-01 15:30:23] [OUT] 2026-04-01 15:30:23 [INFO] 📸 Snapshotter: cycle #1744, 0 trades, 1 WS clients
+[2026-04-01 15:30:53] [OUT] 2026-04-01 15:30:53 [INFO] 📸 Snapshotter: cycle #1774, 0 trades, 1 WS clients
+[2026-04-01 15:31:24] [OUT] 2026-04-01 15:31:24 [INFO] 📸 Snapshotter: cycle #1805, 0 trades, 1 WS clients
+[2026-04-01 15:31:54] [OUT] 2026-04-01 15:31:54 [INFO] 📸 Snapshotter: cycle #1835, 0 trades, 1 WS clients
+[2026-04-01 15:32:24] [OUT] 2026-04-01 15:32:24 [INFO] 📸 Snapshotter: cycle #1865, 0 trades, 1 WS clients
+[2026-04-01 15:32:54] [OUT] 2026-04-01 15:32:54 [INFO] 📸 Snapshotter: cycle #1895, 0 trades, 1 WS clients
+[2026-04-01 15:33:24] [OUT] 2026-04-01 15:33:24 [INFO] 📸 Snapshotter: cycle #1925, 0 trades, 1 WS clients
+[2026-04-01 15:33:54] [OUT] 2026-04-01 15:33:54 [INFO] 📸 Snapshotter: cycle #1955, 0 trades, 1 WS clients
+[2026-04-01 15:34:25] [OUT] 2026-04-01 15:34:25 [INFO] 📸 Snapshotter: cycle #1985, 0 trades, 1 WS clients
+[2026-04-01 15:34:55] [OUT] 2026-04-01 15:34:55 [INFO] 📸 Snapshotter: cycle #2015, 0 trades, 1 WS clients
+[2026-04-01 15:35:25] [OUT] 2026-04-01 15:35:25 [INFO] 📸 Snapshotter: cycle #2045, 0 trades, 1 WS clients
+[2026-04-01 15:35:55] [OUT] 2026-04-01 15:35:55 [INFO] 📸 Snapshotter: cycle #2075, 0 trades, 1 WS clients
+[2026-04-01 15:36:25] [OUT] 2026-04-01 15:36:25 [INFO] 📸 Snapshotter: cycle #2105, 0 trades, 1 WS clients
+[2026-04-01 15:36:55] [OUT] 2026-04-01 15:36:55 [INFO] 📸 Snapshotter: cycle #2135, 0 trades, 1 WS clients
+[2026-04-01 15:37:25] [OUT] 2026-04-01 15:37:25 [INFO] 📸 Snapshotter: cycle #2165, 0 trades, 1 WS clients
+[2026-04-01 15:37:55] [OUT] 2026-04-01 15:37:55 [INFO] 📸 Snapshotter: cycle #2195, 0 trades, 1 WS clients
+[2026-04-01 15:38:25] [OUT] 2026-04-01 15:38:25 [INFO] 📸 Snapshotter: cycle #2225, 0 trades, 1 WS clients
+[2026-04-01 15:38:55] [OUT] 2026-04-01 15:38:55 [INFO] 📸 Snapshotter: cycle #2255, 0 trades, 1 WS clients
+[2026-04-01 15:39:25] [OUT] 2026-04-01 15:39:25 [INFO] 📸 Snapshotter: cycle #2285, 0 trades, 1 WS clients
+[2026-04-01 15:39:55] [OUT] 2026-04-01 15:39:55 [INFO] 📸 Snapshotter: cycle #2315, 0 trades, 1 WS clients
+[2026-04-01 15:40:25] [OUT] 2026-04-01 15:40:25 [INFO] 📸 Snapshotter: cycle #2345, 0 trades, 1 WS clients
+[2026-04-01 15:40:55] [OUT] 2026-04-01 15:40:55 [INFO] 📸 Snapshotter: cycle #2375, 0 trades, 1 WS clients
+[2026-04-01 15:41:25] [OUT] 2026-04-01 15:41:25 [INFO] 📸 Snapshotter: cycle #2405, 0 trades, 1 WS clients
+[2026-04-01 15:41:55] [OUT] 2026-04-01 15:41:55 [INFO] 📸 Snapshotter: cycle #2435, 0 trades, 1 WS clients
+[2026-04-01 15:42:25] [OUT] 2026-04-01 15:42:25 [INFO] 📸 Snapshotter: cycle #2465, 0 trades, 1 WS clients
+[2026-04-01 15:42:56] [OUT] 2026-04-01 15:42:56 [INFO] 📸 Snapshotter: cycle #2495, 0 trades, 1 WS clients
+[2026-04-01 15:43:26] [OUT] 2026-04-01 15:43:26 [INFO] 📸 Snapshotter: cycle #2525, 0 trades, 1 WS clients
+[2026-04-01 15:43:56] [OUT] 2026-04-01 15:43:56 [INFO] 📸 Snapshotter: cycle #2555, 0 trades, 1 WS clients
+[2026-04-01 15:44:26] [OUT] 2026-04-01 15:44:26 [INFO] 📸 Snapshotter: cycle #2585, 0 trades, 1 WS clients
+[2026-04-01 15:44:56] [OUT] 2026-04-01 15:44:56 [INFO] 📸 Snapshotter: cycle #2615, 0 trades, 1 WS clients
+[2026-04-01 15:45:26] [OUT] 2026-04-01 15:45:26 [INFO] 📸 Snapshotter: cycle #2645, 0 trades, 1 WS clients
+[2026-04-01 15:45:56] [OUT] 2026-04-01 15:45:56 [INFO] 📸 Snapshotter: cycle #2675, 0 trades, 1 WS clients
+[2026-04-01 15:46:26] [OUT] 2026-04-01 15:46:26 [INFO] 📸 Snapshotter: cycle #2705, 0 trades, 1 WS clients
+[2026-04-01 15:46:56] [OUT] 2026-04-01 15:46:56 [INFO] 📸 Snapshotter: cycle #2735, 0 trades, 1 WS clients
+[2026-04-01 15:47:26] [OUT] 2026-04-01 15:47:26 [INFO] 📸 Snapshotter: cycle #2765, 0 trades, 1 WS clients
+[2026-04-01 15:47:56] [OUT] 2026-04-01 15:47:56 [INFO] 📸 Snapshotter: cycle #2795, 0 trades, 1 WS clients
+[2026-04-01 15:48:26] [OUT] 2026-04-01 15:48:26 [INFO] 📸 Snapshotter: cycle #2825, 0 trades, 1 WS clients
+[2026-04-01 15:48:56] [OUT] 2026-04-01 15:48:56 [INFO] 📸 Snapshotter: cycle #2855, 0 trades, 1 WS clients
+[2026-04-01 15:49:26] [OUT] 2026-04-01 15:49:26 [INFO] 📸 Snapshotter: cycle #2885, 0 trades, 1 WS clients
+[2026-04-01 15:49:56] [OUT] 2026-04-01 15:49:56 [INFO] 📸 Snapshotter: cycle #2915, 0 trades, 1 WS clients
+[2026-04-01 15:50:27] [OUT] 2026-04-01 15:50:27 [INFO] 📸 Snapshotter: cycle #2945, 0 trades, 1 WS clients
+[2026-04-01 15:50:57] [OUT] 2026-04-01 15:50:57 [INFO] 📸 Snapshotter: cycle #2975, 0 trades, 1 WS clients
+[2026-04-01 15:51:27] [OUT] 2026-04-01 15:51:27 [INFO] 📸 Snapshotter: cycle #3005, 0 trades, 1 WS clients
+[2026-04-01 15:51:57] [OUT] 2026-04-01 15:51:57 [INFO] 📸 Snapshotter: cycle #3035, 0 trades, 1 WS clients
+[2026-04-01 15:52:28] [OUT] 2026-04-01 15:52:28 [INFO] 📸 Snapshotter: cycle #3066, 0 trades, 1 WS clients
+[2026-04-01 15:52:59] [OUT] 2026-04-01 15:52:59 [INFO] 📸 Snapshotter: cycle #3097, 0 trades, 1 WS clients
+[2026-04-01 15:53:29] [OUT] 2026-04-01 15:53:29 [INFO] 📸 Snapshotter: cycle #3127, 0 trades, 1 WS clients
+[2026-04-01 15:53:59] [OUT] 2026-04-01 15:53:59 [INFO] 📸 Snapshotter: cycle #3157, 0 trades, 1 WS clients
+[2026-04-01 15:54:29] [OUT] 2026-04-01 15:54:29 [INFO] 📸 Snapshotter: cycle #3187, 0 trades, 1 WS clients
+[2026-04-01 15:54:59] [OUT] 2026-04-01 15:54:59 [INFO] 📸 Snapshotter: cycle #3217, 0 trades, 1 WS clients
+[2026-04-01 15:55:30] [OUT] 2026-04-01 15:55:30 [INFO] 📸 Snapshotter: cycle #3248, 0 trades, 1 WS clients
+[2026-04-01 15:56:00] [OUT] 2026-04-01 15:56:00 [INFO] 📸 Snapshotter: cycle #3278, 0 trades, 1 WS clients
+[2026-04-01 15:56:30] [OUT] 2026-04-01 15:56:30 [INFO] 📸 Snapshotter: cycle #3308, 0 trades, 1 WS clients
+[2026-04-01 15:57:00] [OUT] 2026-04-01 15:57:00 [INFO] 📸 Snapshotter: cycle #3338, 0 trades, 1 WS clients
+[2026-04-01 15:57:30] [OUT] 2026-04-01 15:57:30 [INFO] 📸 Snapshotter: cycle #3368, 0 trades, 1 WS clients
+[2026-04-01 15:58:00] [OUT] 2026-04-01 15:58:00 [INFO] 📸 Snapshotter: cycle #3398, 0 trades, 1 WS clients
+[2026-04-01 15:58:30] [OUT] 2026-04-01 15:58:30 [INFO] 📸 Snapshotter: cycle #3428, 0 trades, 1 WS clients
+[2026-04-01 15:59:00] [OUT] 2026-04-01 15:59:00 [INFO] 📸 Snapshotter: cycle #3458, 0 trades, 1 WS clients
+[2026-04-01 15:59:30] [OUT] 2026-04-01 15:59:30 [INFO] 📸 Snapshotter: cycle #3488, 0 trades, 1 WS clients
+[2026-04-01 16:00:01] [OUT] 2026-04-01 16:00:01 [INFO] 📸 Snapshotter: cycle #3518, 0 trades, 1 WS clients
+[2026-04-01 16:00:31] [OUT] 2026-04-01 16:00:31 [INFO] 📸 Snapshotter: cycle #3548, 0 trades, 1 WS clients
+[2026-04-01 16:01:01] [OUT] 2026-04-01 16:01:01 [INFO] 📸 Snapshotter: cycle #3578, 0 trades, 1 WS clients
+[2026-04-01 16:01:31] [OUT] 2026-04-01 16:01:31 [INFO] 📸 Snapshotter: cycle #3608, 0 trades, 1 WS clients
+[2026-04-01 16:02:02] [OUT] 2026-04-01 16:02:02 [INFO] 📸 Snapshotter: cycle #3639, 0 trades, 1 WS clients
+[2026-04-01 16:02:32] [OUT] 2026-04-01 16:02:32 [INFO] 📸 Snapshotter: cycle #3669, 0 trades, 1 WS clients
+[2026-04-01 16:03:02] [OUT] 2026-04-01 16:03:02 [INFO] 📸 Snapshotter: cycle #3699, 0 trades, 1 WS clients
+[2026-04-01 16:03:32] [OUT] 2026-04-01 16:03:32 [INFO] 📸 Snapshotter: cycle #3729, 0 trades, 1 WS clients
+[2026-04-01 16:04:02] [OUT] 2026-04-01 16:04:02 [INFO] 📸 Snapshotter: cycle #3759, 0 trades, 1 WS clients
+[2026-04-01 16:04:32] [OUT] 2026-04-01 16:04:32 [INFO] 📸 Snapshotter: cycle #3789, 0 trades, 1 WS clients
+[2026-04-01 16:05:02] [OUT] 2026-04-01 16:05:02 [INFO] 📸 Snapshotter: cycle #3819, 0 trades, 1 WS clients
+[2026-04-01 16:05:32] [OUT] 2026-04-01 16:05:32 [INFO] 📸 Snapshotter: cycle #3849, 0 trades, 1 WS clients
+[2026-04-01 16:06:02] [OUT] 2026-04-01 16:06:02 [INFO] 📸 Snapshotter: cycle #3879, 0 trades, 1 WS clients
+[2026-04-01 16:06:33] [OUT] 2026-04-01 16:06:33 [INFO] 📸 Snapshotter: cycle #3909, 0 trades, 1 WS clients
+[2026-04-01 16:07:03] [OUT] 2026-04-01 16:07:03 [INFO] 📸 Snapshotter: cycle #3939, 0 trades, 1 WS clients
+[2026-04-01 16:07:33] [OUT] 2026-04-01 16:07:33 [INFO] 📸 Snapshotter: cycle #3969, 0 trades, 1 WS clients
+[2026-04-01 16:08:03] [OUT] 2026-04-01 16:08:03 [INFO] 📸 Snapshotter: cycle #3999, 0 trades, 1 WS clients
+[2026-04-01 16:08:33] [OUT] 2026-04-01 16:08:33 [INFO] 📸 Snapshotter: cycle #4029, 0 trades, 1 WS clients
+[2026-04-01 16:09:03] [OUT] 2026-04-01 16:09:03 [INFO] 📸 Snapshotter: cycle #4059, 0 trades, 1 WS clients
+[2026-04-01 16:09:33] [OUT] 2026-04-01 16:09:33 [INFO] 📸 Snapshotter: cycle #4089, 0 trades, 1 WS clients
+[2026-04-01 16:10:03] [OUT] 2026-04-01 16:10:03 [INFO] 📸 Snapshotter: cycle #4119, 0 trades, 1 WS clients
+[2026-04-01 16:10:33] [OUT] 2026-04-01 16:10:33 [INFO] 📸 Snapshotter: cycle #4149, 0 trades, 1 WS clients
+[2026-04-01 16:11:03] [OUT] 2026-04-01 16:11:03 [INFO] 📸 Snapshotter: cycle #4179, 0 trades, 1 WS clients
+[2026-04-01 16:11:33] [OUT] 2026-04-01 16:11:33 [INFO] 📸 Snapshotter: cycle #4209, 0 trades, 1 WS clients
+[2026-04-01 16:12:03] [OUT] 2026-04-01 16:12:03 [INFO] 📸 Snapshotter: cycle #4239, 0 trades, 1 WS clients
+[2026-04-01 16:12:33] [OUT] 2026-04-01 16:12:33 [INFO] 📸 Snapshotter: cycle #4269, 0 trades, 1 WS clients
+[2026-04-01 16:13:03] [OUT] 2026-04-01 16:13:03 [INFO] 📸 Snapshotter: cycle #4299, 0 trades, 1 WS clients
+[2026-04-01 16:13:33] [OUT] 2026-04-01 16:13:33 [INFO] 📸 Snapshotter: cycle #4329, 0 trades, 1 WS clients
+[2026-04-01 16:14:03] [OUT] 2026-04-01 16:14:03 [INFO] 📸 Snapshotter: cycle #4359, 0 trades, 1 WS clients
+[2026-04-01 16:14:34] [OUT] 2026-04-01 16:14:34 [INFO] 📸 Snapshotter: cycle #4389, 0 trades, 1 WS clients
+[2026-04-01 16:15:04] [OUT] 2026-04-01 16:15:04 [INFO] 📸 Snapshotter: cycle #4419, 0 trades, 1 WS clients
+[2026-04-01 16:15:34] [OUT] 2026-04-01 16:15:34 [INFO] 📸 Snapshotter: cycle #4449, 0 trades, 1 WS clients
+[2026-04-01 16:16:04] [OUT] 2026-04-01 16:16:04 [INFO] 📸 Snapshotter: cycle #4479, 0 trades, 1 WS clients
+[2026-04-01 16:16:34] [OUT] 2026-04-01 16:16:34 [INFO] 📸 Snapshotter: cycle #4509, 0 trades, 1 WS clients
+[2026-04-01 16:17:04] [OUT] 2026-04-01 16:17:04 [INFO] 📸 Snapshotter: cycle #4539, 0 trades, 1 WS clients
+[2026-04-01 16:17:34] [OUT] 2026-04-01 16:17:34 [INFO] 📸 Snapshotter: cycle #4569, 0 trades, 1 WS clients
+[2026-04-01 16:18:04] [OUT] 2026-04-01 16:18:04 [INFO] 📸 Snapshotter: cycle #4599, 0 trades, 1 WS clients
+[2026-04-01 16:18:34] [OUT] 2026-04-01 16:18:34 [INFO] 📸 Snapshotter: cycle #4629, 0 trades, 1 WS clients
+[2026-04-01 16:19:04] [OUT] 2026-04-01 16:19:04 [INFO] 📸 Snapshotter: cycle #4659, 0 trades, 1 WS clients
+[2026-04-01 16:19:34] [OUT] 2026-04-01 16:19:34 [INFO] 📸 Snapshotter: cycle #4689, 0 trades, 1 WS clients
+[2026-04-01 16:20:05] [OUT] 2026-04-01 16:20:05 [INFO] 📸 Snapshotter: cycle #4719, 0 trades, 1 WS clients
+[2026-04-01 16:20:36] [OUT] 2026-04-01 16:20:36 [INFO] 📸 Snapshotter: cycle #4750, 0 trades, 1 WS clients
+[2026-04-01 16:21:06] [OUT] 2026-04-01 16:21:06 [INFO] 📸 Snapshotter: cycle #4780, 0 trades, 1 WS clients
+[2026-04-01 16:21:36] [OUT] 2026-04-01 16:21:36 [INFO] 📸 Snapshotter: cycle #4810, 0 trades, 1 WS clients
+[2026-04-01 16:22:06] [OUT] 2026-04-01 16:22:06 [INFO] 📸 Snapshotter: cycle #4840, 0 trades, 1 WS clients
+[2026-04-01 16:22:36] [OUT] 2026-04-01 16:22:36 [INFO] 📸 Snapshotter: cycle #4870, 0 trades, 1 WS clients
+[2026-04-01 16:23:06] [OUT] 2026-04-01 16:23:06 [INFO] 📸 Snapshotter: cycle #4900, 0 trades, 1 WS clients
+[2026-04-01 16:23:36] [OUT] 2026-04-01 16:23:36 [INFO] 📸 Snapshotter: cycle #4930, 0 trades, 1 WS clients
+[2026-04-01 16:24:06] [OUT] 2026-04-01 16:24:06 [INFO] 📸 Snapshotter: cycle #4960, 0 trades, 1 WS clients
+[2026-04-01 16:24:36] [OUT] 2026-04-01 16:24:36 [INFO] 📸 Snapshotter: cycle #4990, 0 trades, 1 WS clients
+[2026-04-01 16:25:06] [OUT] 2026-04-01 16:25:06 [INFO] 📸 Snapshotter: cycle #5020, 0 trades, 1 WS clients
+[2026-04-01 16:25:36] [OUT] 2026-04-01 16:25:36 [INFO] 📸 Snapshotter: cycle #5050, 0 trades, 1 WS clients
+[2026-04-01 16:26:06] [OUT] 2026-04-01 16:26:06 [INFO] 📸 Snapshotter: cycle #5080, 0 trades, 1 WS clients
+[2026-04-01 16:26:36] [OUT] 2026-04-01 16:26:36 [INFO] 📸 Snapshotter: cycle #5110, 0 trades, 1 WS clients
+[2026-04-01 16:27:07] [OUT] 2026-04-01 16:27:07 [INFO] 📸 Snapshotter: cycle #5140, 0 trades, 1 WS clients
+[2026-04-01 16:27:37] [OUT] 2026-04-01 16:27:37 [INFO] 📸 Snapshotter: cycle #5170, 0 trades, 1 WS clients
+[2026-04-01 16:28:07] [OUT] 2026-04-01 16:28:07 [INFO] 📸 Snapshotter: cycle #5200, 0 trades, 1 WS clients
+[2026-04-01 16:28:37] [OUT] 2026-04-01 16:28:37 [INFO] 📸 Snapshotter: cycle #5230, 0 trades, 1 WS clients
+[2026-04-01 16:29:07] [OUT] 2026-04-01 16:29:07 [INFO] 📸 Snapshotter: cycle #5260, 0 trades, 1 WS clients
+[2026-04-01 16:29:37] [OUT] 2026-04-01 16:29:37 [INFO] 📸 Snapshotter: cycle #5290, 0 trades, 1 WS clients
+[2026-04-01 16:30:07] [OUT] 2026-04-01 16:30:07 [INFO] 📸 Snapshotter: cycle #5320, 0 trades, 1 WS clients
+[2026-04-01 16:30:37] [OUT] 2026-04-01 16:30:37 [INFO] 📸 Snapshotter: cycle #5350, 0 trades, 1 WS clients
+[2026-04-01 16:31:07] [OUT] 2026-04-01 16:31:07 [INFO] 📸 Snapshotter: cycle #5380, 0 trades, 1 WS clients
+[2026-04-01 16:31:37] [OUT] 2026-04-01 16:31:37 [INFO] 📸 Snapshotter: cycle #5410, 0 trades, 1 WS clients
+[2026-04-01 16:32:07] [OUT] 2026-04-01 16:32:07 [INFO] 📸 Snapshotter: cycle #5440, 0 trades, 1 WS clients
+[2026-04-01 16:32:38] [OUT] 2026-04-01 16:32:38 [INFO] 📸 Snapshotter: cycle #5470, 0 trades, 1 WS clients
+[2026-04-01 16:33:08] [OUT] 2026-04-01 16:33:08 [INFO] 📸 Snapshotter: cycle #5500, 0 trades, 1 WS clients
+[2026-04-01 16:33:38] [OUT] 2026-04-01 16:33:38 [INFO] 📸 Snapshotter: cycle #5530, 0 trades, 1 WS clients
+[2026-04-01 16:34:08] [OUT] 2026-04-01 16:34:08 [INFO] 📸 Snapshotter: cycle #5560, 0 trades, 1 WS clients
+[2026-04-01 16:34:38] [OUT] 2026-04-01 16:34:38 [INFO] 📸 Snapshotter: cycle #5590, 0 trades, 1 WS clients
+[2026-04-01 16:35:08] [OUT] 2026-04-01 16:35:08 [INFO] 📸 Snapshotter: cycle #5620, 0 trades, 1 WS clients
+[2026-04-01 16:35:38] [OUT] 2026-04-01 16:35:38 [INFO] 📸 Snapshotter: cycle #5650, 0 trades, 1 WS clients
+[2026-04-01 16:36:08] [OUT] 2026-04-01 16:36:08 [INFO] 📸 Snapshotter: cycle #5680, 0 trades, 1 WS clients
+[2026-04-01 16:36:38] [OUT] 2026-04-01 16:36:38 [INFO] 📸 Snapshotter: cycle #5710, 0 trades, 1 WS clients
+[2026-04-01 16:37:08] [OUT] 2026-04-01 16:37:08 [INFO] 📸 Snapshotter: cycle #5740, 0 trades, 1 WS clients
+[2026-04-01 16:37:38] [OUT] 2026-04-01 16:37:38 [INFO] 📸 Snapshotter: cycle #5770, 0 trades, 1 WS clients
+[2026-04-01 16:38:08] [OUT] 2026-04-01 16:38:08 [INFO] 📸 Snapshotter: cycle #5800, 0 trades, 1 WS clients
+[2026-04-01 16:38:38] [OUT] 2026-04-01 16:38:38 [INFO] 📸 Snapshotter: cycle #5830, 0 trades, 1 WS clients
+[2026-04-01 16:39:08] [OUT] 2026-04-01 16:39:08 [INFO] 📸 Snapshotter: cycle #5860, 0 trades, 1 WS clients
+[2026-04-01 16:39:39] [OUT] 2026-04-01 16:39:39 [INFO] 📸 Snapshotter: cycle #5890, 0 trades, 1 WS clients
+[2026-04-01 16:40:09] [OUT] 2026-04-01 16:40:09 [INFO] 📸 Snapshotter: cycle #5920, 0 trades, 1 WS clients
+[2026-04-01 16:40:39] [OUT] 2026-04-01 16:40:39 [INFO] 📸 Snapshotter: cycle #5950, 0 trades, 1 WS clients
+[2026-04-01 16:41:09] [OUT] 2026-04-01 16:41:09 [INFO] 📸 Snapshotter: cycle #5980, 0 trades, 1 WS clients
+[2026-04-01 16:41:39] [OUT] 2026-04-01 16:41:39 [INFO] 📸 Snapshotter: cycle #6010, 0 trades, 1 WS clients
+[2026-04-01 16:42:10] [OUT] 2026-04-01 16:42:10 [INFO] 📸 Snapshotter: cycle #6041, 0 trades, 1 WS clients
+[2026-04-01 16:42:40] [OUT] 2026-04-01 16:42:40 [INFO] 📸 Snapshotter: cycle #6071, 0 trades, 1 WS clients
+[2026-04-01 16:43:10] [OUT] 2026-04-01 16:43:10 [INFO] 📸 Snapshotter: cycle #6101, 0 trades, 1 WS clients
+[2026-04-01 16:43:40] [OUT] 2026-04-01 16:43:40 [INFO] 📸 Snapshotter: cycle #6131, 0 trades, 1 WS clients
+[2026-04-01 16:44:10] [OUT] 2026-04-01 16:44:10 [INFO] 📸 Snapshotter: cycle #6161, 0 trades, 1 WS clients
+[2026-04-01 16:44:40] [OUT] 2026-04-01 16:44:40 [INFO] 📸 Snapshotter: cycle #6191, 0 trades, 1 WS clients
+[2026-04-01 16:45:10] [OUT] 2026-04-01 16:45:10 [INFO] 📸 Snapshotter: cycle #6221, 0 trades, 1 WS clients
+[2026-04-01 16:45:40] [OUT] 2026-04-01 16:45:40 [INFO] 📸 Snapshotter: cycle #6251, 0 trades, 1 WS clients
+[2026-04-01 16:46:10] [OUT] 2026-04-01 16:46:10 [INFO] 📸 Snapshotter: cycle #6281, 0 trades, 1 WS clients
+[2026-04-01 16:46:40] [OUT] 2026-04-01 16:46:40 [INFO] 📸 Snapshotter: cycle #6311, 0 trades, 1 WS clients
+[2026-04-01 16:47:11] [OUT] 2026-04-01 16:47:11 [INFO] 📸 Snapshotter: cycle #6341, 0 trades, 1 WS clients
+[2026-04-01 16:47:41] [OUT] 2026-04-01 16:47:41 [INFO] 📸 Snapshotter: cycle #6371, 0 trades, 1 WS clients
+[2026-04-01 16:48:11] [OUT] 2026-04-01 16:48:11 [INFO] 📸 Snapshotter: cycle #6401, 0 trades, 1 WS clients
+[2026-04-01 16:48:41] [OUT] 2026-04-01 16:48:41 [INFO] 📸 Snapshotter: cycle #6431, 0 trades, 1 WS clients
+[2026-04-01 16:49:11] [OUT] 2026-04-01 16:49:11 [INFO] 📸 Snapshotter: cycle #6461, 0 trades, 1 WS clients
+[2026-04-01 16:49:41] [OUT] 2026-04-01 16:49:41 [INFO] 📸 Snapshotter: cycle #6491, 0 trades, 1 WS clients
+[2026-04-01 16:50:11] [OUT] 2026-04-01 16:50:11 [INFO] 📸 Snapshotter: cycle #6521, 0 trades, 1 WS clients
+[2026-04-01 16:50:41] [OUT] 2026-04-01 16:50:41 [INFO] 📸 Snapshotter: cycle #6551, 0 trades, 1 WS clients
+[2026-04-01 16:51:11] [OUT] 2026-04-01 16:51:11 [INFO] 📸 Snapshotter: cycle #6581, 0 trades, 1 WS clients
+[2026-04-01 16:51:41] [OUT] 2026-04-01 16:51:41 [INFO] 📸 Snapshotter: cycle #6611, 0 trades, 1 WS clients
+[2026-04-01 16:52:11] [OUT] 2026-04-01 16:52:11 [INFO] 📸 Snapshotter: cycle #6641, 0 trades, 1 WS clients
+[2026-04-01 16:52:41] [OUT] 2026-04-01 16:52:41 [INFO] 📸 Snapshotter: cycle #6671, 0 trades, 1 WS clients
+[2026-04-01 16:53:11] [OUT] 2026-04-01 16:53:11 [INFO] 📸 Snapshotter: cycle #6701, 0 trades, 1 WS clients
+[2026-04-01 16:53:41] [OUT] 2026-04-01 16:53:41 [INFO] 📸 Snapshotter: cycle #6731, 0 trades, 1 WS clients
+[2026-04-01 16:54:11] [OUT] 2026-04-01 16:54:11 [INFO] 📸 Snapshotter: cycle #6761, 0 trades, 1 WS clients
+[2026-04-01 16:54:41] [OUT] 2026-04-01 16:54:41 [INFO] 📸 Snapshotter: cycle #6791, 0 trades, 1 WS clients
+[2026-04-01 16:55:11] [OUT] 2026-04-01 16:55:11 [INFO] 📸 Snapshotter: cycle #6821, 0 trades, 1 WS clients
+[2026-04-01 16:55:42] [OUT] 2026-04-01 16:55:42 [INFO] 📸 Snapshotter: cycle #6851, 0 trades, 1 WS clients
+[2026-04-01 16:56:12] [OUT] 2026-04-01 16:56:12 [INFO] 📸 Snapshotter: cycle #6881, 0 trades, 1 WS clients
+[2026-04-01 16:56:42] [OUT] 2026-04-01 16:56:42 [INFO] 📸 Snapshotter: cycle #6911, 0 trades, 1 WS clients
+[2026-04-01 16:57:12] [OUT] 2026-04-01 16:57:12 [INFO] 📸 Snapshotter: cycle #6941, 0 trades, 1 WS clients
+[2026-04-01 16:57:42] [OUT] 2026-04-01 16:57:42 [INFO] 📸 Snapshotter: cycle #6971, 0 trades, 1 WS clients
+[2026-04-01 16:58:12] [OUT] 2026-04-01 16:58:12 [INFO] 📸 Snapshotter: cycle #7001, 0 trades, 1 WS clients
+[2026-04-01 16:58:42] [OUT] 2026-04-01 16:58:42 [INFO] 📸 Snapshotter: cycle #7031, 0 trades, 1 WS clients
+[2026-04-01 16:59:12] [OUT] 2026-04-01 16:59:12 [INFO] 📸 Snapshotter: cycle #7061, 0 trades, 1 WS clients
+[2026-04-01 16:59:42] [OUT] 2026-04-01 16:59:42 [INFO] 📸 Snapshotter: cycle #7091, 0 trades, 1 WS clients
+[2026-04-01 17:00:12] [OUT] 2026-04-01 17:00:12 [INFO] 📸 Snapshotter: cycle #7121, 0 trades, 1 WS clients
+[2026-04-01 17:00:43] [OUT] 2026-04-01 17:00:43 [INFO] 📸 Snapshotter: cycle #7152, 0 trades, 1 WS clients
+[2026-04-01 17:01:13] [OUT] 2026-04-01 17:01:13 [INFO] 📸 Snapshotter: cycle #7182, 0 trades, 1 WS clients
+[2026-04-01 17:01:43] [OUT] 2026-04-01 17:01:43 [INFO] 📸 Snapshotter: cycle #7212, 0 trades, 1 WS clients
+[2026-04-01 17:02:13] [OUT] 2026-04-01 17:02:13 [INFO] 📸 Snapshotter: cycle #7242, 0 trades, 1 WS clients
+[2026-04-01 17:02:43] [OUT] 2026-04-01 17:02:43 [INFO] 📸 Snapshotter: cycle #7272, 0 trades, 1 WS clients
+[2026-04-01 17:03:13] [OUT] 2026-04-01 17:03:13 [INFO] 📸 Snapshotter: cycle #7302, 0 trades, 1 WS clients
+[2026-04-01 17:03:43] [OUT] 2026-04-01 17:03:43 [INFO] 📸 Snapshotter: cycle #7332, 0 trades, 1 WS clients
+[2026-04-01 17:04:13] [OUT] 2026-04-01 17:04:13 [INFO] 📸 Snapshotter: cycle #7362, 0 trades, 1 WS clients
+[2026-04-01 17:04:43] [OUT] 2026-04-01 17:04:43 [INFO] 📸 Snapshotter: cycle #7392, 0 trades, 1 WS clients
+[2026-04-01 17:05:14] [OUT] 2026-04-01 17:05:14 [INFO] 📸 Snapshotter: cycle #7422, 0 trades, 1 WS clients
+[2026-04-01 17:05:44] [OUT] 2026-04-01 17:05:44 [INFO] 📸 Snapshotter: cycle #7452, 0 trades, 1 WS clients
+[2026-04-01 17:06:14] [OUT] 2026-04-01 17:06:14 [INFO] 📸 Snapshotter: cycle #7482, 0 trades, 1 WS clients
+[2026-04-01 17:06:44] [OUT] 2026-04-01 17:06:44 [INFO] 📸 Snapshotter: cycle #7512, 0 trades, 1 WS clients
+[2026-04-01 17:07:14] [OUT] 2026-04-01 17:07:14 [INFO] 📸 Snapshotter: cycle #7542, 0 trades, 1 WS clients
+[2026-04-01 17:07:44] [OUT] 2026-04-01 17:07:44 [INFO] 📸 Snapshotter: cycle #7572, 0 trades, 1 WS clients
+[2026-04-01 17:08:14] [OUT] 2026-04-01 17:08:14 [INFO] 📸 Snapshotter: cycle #7602, 0 trades, 1 WS clients
+[2026-04-01 17:08:44] [OUT] 2026-04-01 17:08:44 [INFO] 📸 Snapshotter: cycle #7632, 0 trades, 1 WS clients
+[2026-04-01 17:09:14] [OUT] 2026-04-01 17:09:14 [INFO] 📸 Snapshotter: cycle #7662, 0 trades, 1 WS clients
+[2026-04-01 17:09:44] [OUT] 2026-04-01 17:09:44 [INFO] 📸 Snapshotter: cycle #7692, 0 trades, 1 WS clients
+[2026-04-01 17:10:14] [OUT] 2026-04-01 17:10:14 [INFO] 📸 Snapshotter: cycle #7722, 0 trades, 1 WS clients
+[2026-04-01 17:10:44] [OUT] 2026-04-01 17:10:44 [INFO] 📸 Snapshotter: cycle #7752, 0 trades, 1 WS clients
+[2026-04-01 17:11:14] [OUT] 2026-04-01 17:11:14 [INFO] 📸 Snapshotter: cycle #7782, 0 trades, 1 WS clients
+[2026-04-01 17:11:44] [OUT] 2026-04-01 17:11:44 [INFO] 📸 Snapshotter: cycle #7812, 0 trades, 1 WS clients
+[2026-04-01 17:12:14] [OUT] 2026-04-01 17:12:14 [INFO] 📸 Snapshotter: cycle #7842, 0 trades, 1 WS clients
+[2026-04-01 17:12:44] [OUT] 2026-04-01 17:12:44 [INFO] 📸 Snapshotter: cycle #7872, 0 trades, 1 WS clients
+[2026-04-01 17:13:15] [OUT] 2026-04-01 17:13:15 [INFO] 📸 Snapshotter: cycle #7902, 0 trades, 1 WS clients
+[2026-04-01 17:13:45] [OUT] 2026-04-01 17:13:45 [INFO] 📸 Snapshotter: cycle #7932, 0 trades, 1 WS clients
+[2026-04-01 17:14:15] [OUT] 2026-04-01 17:14:15 [INFO] 📸 Snapshotter: cycle #7962, 0 trades, 1 WS clients
+[2026-04-01 17:14:45] [OUT] 2026-04-01 17:14:45 [INFO] 📸 Snapshotter: cycle #7992, 0 trades, 1 WS clients
+[2026-04-01 17:15:15] [OUT] 2026-04-01 17:15:15 [INFO] 📸 Snapshotter: cycle #8022, 0 trades, 1 WS clients
+[2026-04-01 17:15:45] [OUT] 2026-04-01 17:15:45 [INFO] 📸 Snapshotter: cycle #8052, 0 trades, 1 WS clients
+[2026-04-01 17:16:16] [OUT] 2026-04-01 17:16:16 [INFO] 📸 Snapshotter: cycle #8083, 0 trades, 1 WS clients
+[2026-04-01 17:16:46] [OUT] 2026-04-01 17:16:46 [INFO] 📸 Snapshotter: cycle #8113, 0 trades, 1 WS clients
+[2026-04-01 17:17:16] [OUT] 2026-04-01 17:17:16 [INFO] 📸 Snapshotter: cycle #8143, 0 trades, 1 WS clients
+[2026-04-01 17:17:46] [OUT] 2026-04-01 17:17:46 [INFO] 📸 Snapshotter: cycle #8173, 0 trades, 1 WS clients
+[2026-04-01 17:18:16] [OUT] 2026-04-01 17:18:16 [INFO] 📸 Snapshotter: cycle #8203, 0 trades, 1 WS clients
+[2026-04-01 17:18:46] [OUT] 2026-04-01 17:18:46 [INFO] 📸 Snapshotter: cycle #8233, 0 trades, 1 WS clients
+[2026-04-01 17:19:16] [OUT] 2026-04-01 17:19:16 [INFO] 📸 Snapshotter: cycle #8263, 0 trades, 1 WS clients
+[2026-04-01 17:19:46] [OUT] 2026-04-01 17:19:46 [INFO] 📸 Snapshotter: cycle #8293, 0 trades, 1 WS clients
+[2026-04-01 17:20:16] [OUT] 2026-04-01 17:20:16 [INFO] 📸 Snapshotter: cycle #8323, 0 trades, 1 WS clients
+[2026-04-01 17:20:47] [OUT] 2026-04-01 17:20:47 [INFO] 📸 Snapshotter: cycle #8353, 0 trades, 1 WS clients
+[2026-04-01 17:21:17] [OUT] 2026-04-01 17:21:17 [INFO] 📸 Snapshotter: cycle #8383, 0 trades, 1 WS clients
+[2026-04-01 17:21:47] [OUT] 2026-04-01 17:21:47 [INFO] 📸 Snapshotter: cycle #8413, 0 trades, 1 WS clients
+[2026-04-01 17:22:17] [OUT] 2026-04-01 17:22:17 [INFO] 📸 Snapshotter: cycle #8443, 0 trades, 1 WS clients
+[2026-04-01 17:22:47] [OUT] 2026-04-01 17:22:47 [INFO] 📸 Snapshotter: cycle #8473, 0 trades, 1 WS clients
+[2026-04-01 17:23:17] [OUT] 2026-04-01 17:23:17 [INFO] 📸 Snapshotter: cycle #8503, 0 trades, 1 WS clients
+[2026-04-01 17:23:47] [OUT] 2026-04-01 17:23:47 [INFO] 📸 Snapshotter: cycle #8533, 0 trades, 1 WS clients
+[2026-04-01 17:24:17] [OUT] 2026-04-01 17:24:17 [INFO] 📸 Snapshotter: cycle #8563, 0 trades, 1 WS clients
+[2026-04-01 17:24:47] [OUT] 2026-04-01 17:24:47 [INFO] 📸 Snapshotter: cycle #8593, 0 trades, 1 WS clients
+[2026-04-01 17:25:18] [OUT] 2026-04-01 17:25:18 [INFO] 📸 Snapshotter: cycle #8624, 0 trades, 1 WS clients
+[2026-04-01 17:25:48] [OUT] 2026-04-01 17:25:48 [INFO] 📸 Snapshotter: cycle #8654, 0 trades, 1 WS clients
+[2026-04-01 17:26:18] [OUT] 2026-04-01 17:26:18 [INFO] 📸 Snapshotter: cycle #8684, 0 trades, 1 WS clients
+[2026-04-01 17:26:48] [OUT] 2026-04-01 17:26:48 [INFO] 📸 Snapshotter: cycle #8714, 0 trades, 1 WS clients
+[2026-04-01 17:27:18] [OUT] 2026-04-01 17:27:18 [INFO] 📸 Snapshotter: cycle #8744, 0 trades, 1 WS clients
+[2026-04-01 17:27:49] [OUT] 2026-04-01 17:27:49 [INFO] 📸 Snapshotter: cycle #8774, 0 trades, 1 WS clients
+[2026-04-01 17:28:19] [OUT] 2026-04-01 17:28:19 [INFO] 📸 Snapshotter: cycle #8804, 0 trades, 1 WS clients
+[2026-04-01 17:28:49] [OUT] 2026-04-01 17:28:49 [INFO] 📸 Snapshotter: cycle #8834, 0 trades, 1 WS clients
+[2026-04-01 17:29:19] [OUT] 2026-04-01 17:29:19 [INFO] 📸 Snapshotter: cycle #8864, 0 trades, 1 WS clients
+[2026-04-01 17:29:49] [OUT] 2026-04-01 17:29:49 [INFO] 📸 Snapshotter: cycle #8894, 0 trades, 1 WS clients
+[2026-04-01 17:30:19] [OUT] 2026-04-01 17:30:19 [INFO] 📸 Snapshotter: cycle #8924, 0 trades, 1 WS clients
+[2026-04-01 17:30:49] [OUT] 2026-04-01 17:30:49 [INFO] 📸 Snapshotter: cycle #8954, 0 trades, 1 WS clients
+[2026-04-01 17:31:19] [OUT] 2026-04-01 17:31:19 [INFO] 📸 Snapshotter: cycle #8984, 0 trades, 1 WS clients
+[2026-04-01 17:31:49] [OUT] 2026-04-01 17:31:49 [INFO] 📸 Snapshotter: cycle #9014, 0 trades, 1 WS clients
+[2026-04-01 17:32:19] [OUT] 2026-04-01 17:32:19 [INFO] 📸 Snapshotter: cycle #9044, 0 trades, 1 WS clients
+[2026-04-01 17:32:49] [OUT] 2026-04-01 17:32:49 [INFO] 📸 Snapshotter: cycle #9074, 0 trades, 1 WS clients
+[2026-04-01 17:33:19] [OUT] 2026-04-01 17:33:19 [INFO] 📸 Snapshotter: cycle #9104, 0 trades, 1 WS clients
+[2026-04-01 17:33:50] [OUT] 2026-04-01 17:33:50 [INFO] 📸 Snapshotter: cycle #9134, 0 trades, 1 WS clients
+[2026-04-01 17:34:20] [OUT] 2026-04-01 17:34:20 [INFO] 📸 Snapshotter: cycle #9164, 0 trades, 1 WS clients
+[2026-04-01 17:34:50] [OUT] 2026-04-01 17:34:50 [INFO] 📸 Snapshotter: cycle #9194, 0 trades, 1 WS clients
+[2026-04-01 17:35:20] [OUT] 2026-04-01 17:35:20 [INFO] 📸 Snapshotter: cycle #9224, 0 trades, 1 WS clients
+[2026-04-01 17:35:50] [OUT] 2026-04-01 17:35:50 [INFO] 📸 Snapshotter: cycle #9254, 0 trades, 1 WS clients
+[2026-04-01 17:36:20] [OUT] 2026-04-01 17:36:20 [INFO] 📸 Snapshotter: cycle #9284, 0 trades, 1 WS clients
+[2026-04-01 17:36:50] [OUT] 2026-04-01 17:36:50 [INFO] 📸 Snapshotter: cycle #9314, 0 trades, 1 WS clients
+[2026-04-01 17:37:20] [OUT] 2026-04-01 17:37:20 [INFO] 📸 Snapshotter: cycle #9344, 0 trades, 1 WS clients
+[2026-04-01 17:37:50] [OUT] 2026-04-01 17:37:50 [INFO] 📸 Snapshotter: cycle #9374, 0 trades, 1 WS clients
+[2026-04-01 17:38:20] [OUT] 2026-04-01 17:38:20 [INFO] 📸 Snapshotter: cycle #9404, 0 trades, 1 WS clients
+[2026-04-01 17:38:50] [OUT] 2026-04-01 17:38:50 [INFO] 📸 Snapshotter: cycle #9434, 0 trades, 1 WS clients
+[2026-04-01 17:39:20] [OUT] 2026-04-01 17:39:20 [INFO] 📸 Snapshotter: cycle #9464, 0 trades, 1 WS clients
+[2026-04-01 17:39:50] [OUT] 2026-04-01 17:39:50 [INFO] 📸 Snapshotter: cycle #9494, 0 trades, 1 WS clients
+[2026-04-01 17:40:21] [OUT] 2026-04-01 17:40:21 [INFO] 📸 Snapshotter: cycle #9524, 0 trades, 1 WS clients
+[2026-04-01 17:40:51] [OUT] 2026-04-01 17:40:51 [INFO] 📸 Snapshotter: cycle #9554, 0 trades, 1 WS clients
+[2026-04-01 17:41:21] [OUT] 2026-04-01 17:41:21 [INFO] 📸 Snapshotter: cycle #9584, 0 trades, 1 WS clients
+[2026-04-01 17:41:51] [OUT] 2026-04-01 17:41:51 [INFO] 📸 Snapshotter: cycle #9614, 0 trades, 1 WS clients
+[2026-04-01 17:42:21] [OUT] 2026-04-01 17:42:21 [INFO] 📸 Snapshotter: cycle #9644, 0 trades, 1 WS clients
+[2026-04-01 17:42:51] [OUT] 2026-04-01 17:42:51 [INFO] 📸 Snapshotter: cycle #9674, 0 trades, 1 WS clients
+[2026-04-01 17:43:21] [OUT] 2026-04-01 17:43:21 [INFO] 📸 Snapshotter: cycle #9704, 0 trades, 1 WS clients
+[2026-04-01 17:43:51] [OUT] 2026-04-01 17:43:51 [INFO] 📸 Snapshotter: cycle #9734, 0 trades, 1 WS clients
+[2026-04-01 17:44:21] [OUT] 2026-04-01 17:44:21 [INFO] 📸 Snapshotter: cycle #9764, 0 trades, 1 WS clients
+[2026-04-01 17:44:51] [OUT] 2026-04-01 17:44:51 [INFO] 📸 Snapshotter: cycle #9794, 0 trades, 1 WS clients
+[2026-04-01 17:45:21] [OUT] 2026-04-01 17:45:21 [INFO] 📸 Snapshotter: cycle #9824, 0 trades, 1 WS clients
+[2026-04-01 17:45:51] [OUT] 2026-04-01 17:45:51 [INFO] 📸 Snapshotter: cycle #9854, 0 trades, 1 WS clients
+[2026-04-01 17:46:22] [OUT] 2026-04-01 17:46:22 [INFO] 📸 Snapshotter: cycle #9885, 0 trades, 1 WS clients
+[2026-04-01 17:46:52] [OUT] 2026-04-01 17:46:52 [INFO] 📸 Snapshotter: cycle #9915, 0 trades, 1 WS clients
+[2026-04-01 17:47:22] [OUT] 2026-04-01 17:47:22 [INFO] 📸 Snapshotter: cycle #9945, 0 trades, 1 WS clients
+[2026-04-01 17:47:53] [OUT] 2026-04-01 17:47:53 [INFO] 📸 Snapshotter: cycle #9975, 0 trades, 1 WS clients
+[2026-04-01 17:48:23] [OUT] 2026-04-01 17:48:23 [INFO] 📸 Snapshotter: cycle #10005, 0 trades, 1 WS clients
+[2026-04-01 17:48:53] [OUT] 2026-04-01 17:48:53 [INFO] 📸 Snapshotter: cycle #10035, 0 trades, 1 WS clients
+[2026-04-01 17:49:23] [OUT] 2026-04-01 17:49:23 [INFO] 📸 Snapshotter: cycle #10065, 0 trades, 1 WS clients
+[2026-04-01 17:49:53] [OUT] 2026-04-01 17:49:53 [INFO] 📸 Snapshotter: cycle #10095, 0 trades, 1 WS clients
+[2026-04-01 17:50:23] [OUT] 2026-04-01 17:50:23 [INFO] 📸 Snapshotter: cycle #10125, 0 trades, 1 WS clients
+[2026-04-01 17:50:53] [OUT] 2026-04-01 17:50:53 [INFO] 📸 Snapshotter: cycle #10155, 0 trades, 1 WS clients
+[2026-04-01 17:51:23] [OUT] 2026-04-01 17:51:23 [INFO] 📸 Snapshotter: cycle #10185, 0 trades, 1 WS clients
+[2026-04-01 17:51:53] [OUT] 2026-04-01 17:51:53 [INFO] 📸 Snapshotter: cycle #10215, 0 trades, 1 WS clients
+[2026-04-01 17:52:23] [OUT] 2026-04-01 17:52:23 [INFO] 📸 Snapshotter: cycle #10245, 0 trades, 1 WS clients
+[2026-04-01 17:52:53] [OUT] 2026-04-01 17:52:53 [INFO] 📸 Snapshotter: cycle #10275, 0 trades, 1 WS clients
+[2026-04-01 17:53:23] [OUT] 2026-04-01 17:53:23 [INFO] 📸 Snapshotter: cycle #10305, 0 trades, 1 WS clients
+[2026-04-01 17:53:53] [OUT] 2026-04-01 17:53:53 [INFO] 📸 Snapshotter: cycle #10335, 0 trades, 1 WS clients
+[2026-04-01 17:54:23] [OUT] 2026-04-01 17:54:23 [INFO] 📸 Snapshotter: cycle #10365, 0 trades, 1 WS clients
+[2026-04-01 17:54:53] [OUT] 2026-04-01 17:54:53 [INFO] 📸 Snapshotter: cycle #10395, 0 trades, 1 WS clients
+[2026-04-01 17:55:24] [OUT] 2026-04-01 17:55:24 [INFO] 📸 Snapshotter: cycle #10425, 0 trades, 1 WS clients
+[2026-04-01 17:55:54] [OUT] 2026-04-01 17:55:54 [INFO] 📸 Snapshotter: cycle #10455, 0 trades, 1 WS clients
+[2026-04-01 17:56:24] [OUT] 2026-04-01 17:56:24 [INFO] 📸 Snapshotter: cycle #10485, 0 trades, 1 WS clients
+[2026-04-01 17:56:54] [OUT] 2026-04-01 17:56:54 [INFO] 📸 Snapshotter: cycle #10515, 0 trades, 1 WS clients
+[2026-04-01 17:57:24] [OUT] 2026-04-01 17:57:24 [INFO] 📸 Snapshotter: cycle #10545, 0 trades, 1 WS clients
+[2026-04-01 17:57:54] [OUT] 2026-04-01 17:57:54 [INFO] 📸 Snapshotter: cycle #10575, 0 trades, 1 WS clients
+[2026-04-01 17:58:24] [OUT] 2026-04-01 17:58:24 [INFO] 📸 Snapshotter: cycle #10605, 0 trades, 1 WS clients
+[2026-04-01 17:58:54] [OUT] 2026-04-01 17:58:54 [INFO] 📸 Snapshotter: cycle #10635, 0 trades, 1 WS clients
+[2026-04-01 17:59:24] [OUT] 2026-04-01 17:59:24 [INFO] 📸 Snapshotter: cycle #10665, 0 trades, 1 WS clients
+[2026-04-01 17:59:54] [OUT] 2026-04-01 17:59:54 [INFO] 📸 Snapshotter: cycle #10695, 0 trades, 1 WS clients
+[2026-04-01 18:00:24] [OUT] 2026-04-01 18:00:24 [INFO] 📸 Snapshotter: cycle #10725, 0 trades, 1 WS clients
+[2026-04-01 18:00:55] [OUT] 2026-04-01 18:00:55 [INFO] 📸 Snapshotter: cycle #10755, 0 trades, 1 WS clients
+[2026-04-01 18:01:25] [OUT] 2026-04-01 18:01:25 [INFO] 📸 Snapshotter: cycle #10785, 0 trades, 1 WS clients
+[2026-04-01 18:01:55] [OUT] 2026-04-01 18:01:55 [INFO] 📸 Snapshotter: cycle #10815, 0 trades, 1 WS clients
+[2026-04-01 18:02:25] [OUT] 2026-04-01 18:02:25 [INFO] 📸 Snapshotter: cycle #10845, 0 trades, 1 WS clients
+[2026-04-01 18:02:55] [OUT] 2026-04-01 18:02:55 [INFO] 📸 Snapshotter: cycle #10875, 0 trades, 1 WS clients
+[2026-04-01 18:03:25] [OUT] 2026-04-01 18:03:25 [INFO] 📸 Snapshotter: cycle #10905, 0 trades, 1 WS clients
+[2026-04-01 18:03:55] [OUT] 2026-04-01 18:03:55 [INFO] 📸 Snapshotter: cycle #10935, 0 trades, 1 WS clients
+[2026-04-01 18:04:25] [OUT] 2026-04-01 18:04:25 [INFO] 📸 Snapshotter: cycle #10965, 0 trades, 1 WS clients
+[2026-04-01 18:04:55] [OUT] 2026-04-01 18:04:55 [INFO] 📸 Snapshotter: cycle #10995, 0 trades, 1 WS clients
+[2026-04-01 18:05:25] [OUT] 2026-04-01 18:05:25 [INFO] 📸 Snapshotter: cycle #11025, 0 trades, 1 WS clients
+[2026-04-01 18:05:55] [OUT] 2026-04-01 18:05:55 [INFO] 📸 Snapshotter: cycle #11055, 0 trades, 1 WS clients
+[2026-04-01 18:06:25] [OUT] 2026-04-01 18:06:25 [INFO] 📸 Snapshotter: cycle #11085, 0 trades, 1 WS clients
+[2026-04-01 18:06:56] [OUT] 2026-04-01 18:06:56 [INFO] 📸 Snapshotter: cycle #11115, 0 trades, 1 WS clients
+[2026-04-01 18:07:26] [OUT] 2026-04-01 18:07:26 [INFO] 📸 Snapshotter: cycle #11145, 0 trades, 1 WS clients
+[2026-04-01 18:07:56] [OUT] 2026-04-01 18:07:56 [INFO] 📸 Snapshotter: cycle #11175, 0 trades, 1 WS clients
+[2026-04-01 18:08:26] [OUT] 2026-04-01 18:08:26 [INFO] 📸 Snapshotter: cycle #11205, 0 trades, 1 WS clients
+[2026-04-01 18:08:56] [OUT] 2026-04-01 18:08:56 [INFO] 📸 Snapshotter: cycle #11235, 0 trades, 1 WS clients
+[2026-04-01 18:09:26] [OUT] 2026-04-01 18:09:26 [INFO] 📸 Snapshotter: cycle #11265, 0 trades, 1 WS clients
+[2026-04-01 18:09:56] [OUT] 2026-04-01 18:09:56 [INFO] 📸 Snapshotter: cycle #11295, 0 trades, 1 WS clients
+[2026-04-01 18:10:26] [OUT] 2026-04-01 18:10:26 [INFO] 📸 Snapshotter: cycle #11325, 0 trades, 1 WS clients
+[2026-04-01 18:10:56] [OUT] 2026-04-01 18:10:56 [INFO] 📸 Snapshotter: cycle #11355, 0 trades, 1 WS clients
+[2026-04-01 18:11:26] [OUT] 2026-04-01 18:11:26 [INFO] 📸 Snapshotter: cycle #11385, 0 trades, 1 WS clients
+[2026-04-01 18:11:57] [OUT] 2026-04-01 18:11:57 [INFO] 📸 Snapshotter: cycle #11415, 0 trades, 1 WS clients
+[2026-04-01 18:12:28] [OUT] 2026-04-01 18:12:28 [INFO] 📸 Snapshotter: cycle #11446, 0 trades, 1 WS clients
+[2026-04-01 18:12:58] [OUT] 2026-04-01 18:12:58 [INFO] 📸 Snapshotter: cycle #11476, 0 trades, 1 WS clients
+[2026-04-01 18:13:28] [OUT] 2026-04-01 18:13:28 [INFO] 📸 Snapshotter: cycle #11506, 0 trades, 1 WS clients
+[2026-04-01 18:13:58] [OUT] 2026-04-01 18:13:58 [INFO] 📸 Snapshotter: cycle #11536, 0 trades, 1 WS clients
+[2026-04-01 18:14:28] [OUT] 2026-04-01 18:14:28 [INFO] 📸 Snapshotter: cycle #11566, 0 trades, 1 WS clients
+[2026-04-01 18:14:58] [OUT] 2026-04-01 18:14:58 [INFO] 📸 Snapshotter: cycle #11596, 0 trades, 1 WS clients
+[2026-04-01 18:15:28] [OUT] 2026-04-01 18:15:28 [INFO] 📸 Snapshotter: cycle #11626, 0 trades, 1 WS clients
+[2026-04-01 18:15:58] [OUT] 2026-04-01 18:15:58 [INFO] 📸 Snapshotter: cycle #11656, 0 trades, 1 WS clients
+[2026-04-01 18:16:28] [OUT] 2026-04-01 18:16:28 [INFO] 📸 Snapshotter: cycle #11686, 0 trades, 1 WS clients
+[2026-04-01 18:16:59] [OUT] 2026-04-01 18:16:59 [INFO] 📸 Snapshotter: cycle #11716, 0 trades, 1 WS clients
+[2026-04-01 18:17:29] [OUT] 2026-04-01 18:17:29 [INFO] 📸 Snapshotter: cycle #11746, 0 trades, 1 WS clients
+[2026-04-01 18:17:59] [OUT] 2026-04-01 18:17:59 [INFO] 📸 Snapshotter: cycle #11776, 0 trades, 1 WS clients
+[2026-04-01 18:18:29] [OUT] 2026-04-01 18:18:29 [INFO] 📸 Snapshotter: cycle #11806, 0 trades, 1 WS clients
+[2026-04-01 18:18:59] [OUT] 2026-04-01 18:18:59 [INFO] 📸 Snapshotter: cycle #11836, 0 trades, 1 WS clients
+[2026-04-01 18:19:29] [OUT] 2026-04-01 18:19:29 [INFO] 📸 Snapshotter: cycle #11866, 0 trades, 1 WS clients
+[2026-04-01 18:19:59] [OUT] 2026-04-01 18:19:59 [INFO] 📸 Snapshotter: cycle #11896, 0 trades, 1 WS clients
+[2026-04-01 18:20:29] [OUT] 2026-04-01 18:20:29 [INFO] 📸 Snapshotter: cycle #11926, 0 trades, 1 WS clients
+[2026-04-01 18:20:59] [OUT] 2026-04-01 18:20:59 [INFO] 📸 Snapshotter: cycle #11956, 0 trades, 1 WS clients
+[2026-04-01 18:21:29] [OUT] 2026-04-01 18:21:29 [INFO] 📸 Snapshotter: cycle #11986, 0 trades, 1 WS clients
+[2026-04-01 18:21:59] [OUT] 2026-04-01 18:21:59 [INFO] 📸 Snapshotter: cycle #12016, 0 trades, 1 WS clients
+[2026-04-01 18:22:29] [OUT] 2026-04-01 18:22:29 [INFO] 📸 Snapshotter: cycle #12046, 0 trades, 1 WS clients
+[2026-04-01 18:23:00] [OUT] 2026-04-01 18:23:00 [INFO] 📸 Snapshotter: cycle #12076, 0 trades, 1 WS clients
+[2026-04-01 18:23:30] [OUT] 2026-04-01 18:23:30 [INFO] 📸 Snapshotter: cycle #12106, 0 trades, 1 WS clients
+[2026-04-01 18:24:00] [OUT] 2026-04-01 18:24:00 [INFO] 📸 Snapshotter: cycle #12136, 0 trades, 1 WS clients
+[2026-04-01 18:24:30] [OUT] 2026-04-01 18:24:30 [INFO] 📸 Snapshotter: cycle #12166, 0 trades, 1 WS clients
+[2026-04-01 18:25:00] [OUT] 2026-04-01 18:25:00 [INFO] 📸 Snapshotter: cycle #12196, 0 trades, 1 WS clients
+[2026-04-01 18:25:30] [OUT] 2026-04-01 18:25:30 [INFO] 📸 Snapshotter: cycle #12226, 0 trades, 1 WS clients
+[2026-04-01 18:26:00] [OUT] 2026-04-01 18:26:00 [INFO] 📸 Snapshotter: cycle #12256, 0 trades, 1 WS clients
+[2026-04-01 18:26:30] [OUT] 2026-04-01 18:26:30 [INFO] 📸 Snapshotter: cycle #12286, 0 trades, 1 WS clients
+[2026-04-01 18:27:00] [OUT] 2026-04-01 18:27:00 [INFO] 📸 Snapshotter: cycle #12316, 0 trades, 1 WS clients
+[2026-04-01 18:27:31] [OUT] 2026-04-01 18:27:31 [INFO] 📸 Snapshotter: cycle #12346, 0 trades, 1 WS clients
+[2026-04-01 18:28:01] [OUT] 2026-04-01 18:28:01 [INFO] 📸 Snapshotter: cycle #12376, 0 trades, 1 WS clients
+[2026-04-01 18:28:31] [OUT] 2026-04-01 18:28:31 [INFO] 📸 Snapshotter: cycle #12406, 0 trades, 1 WS clients
+[2026-04-01 18:29:01] [OUT] 2026-04-01 18:29:01 [INFO] 📸 Snapshotter: cycle #12436, 0 trades, 1 WS clients
+[2026-04-01 18:29:31] [OUT] 2026-04-01 18:29:31 [INFO] 📸 Snapshotter: cycle #12466, 0 trades, 1 WS clients
+[2026-04-01 18:30:01] [OUT] 2026-04-01 18:30:01 [INFO] 📸 Snapshotter: cycle #12496, 0 trades, 1 WS clients
+[2026-04-01 18:30:31] [OUT] 2026-04-01 18:30:31 [INFO] 📸 Snapshotter: cycle #12526, 0 trades, 1 WS clients
+[2026-04-01 18:31:01] [OUT] 2026-04-01 18:31:01 [INFO] 📸 Snapshotter: cycle #12556, 0 trades, 1 WS clients
+[2026-04-01 18:31:31] [OUT] 2026-04-01 18:31:31 [INFO] 📸 Snapshotter: cycle #12586, 0 trades, 1 WS clients
+[2026-04-01 18:32:02] [OUT] 2026-04-01 18:32:02 [INFO] 📸 Snapshotter: cycle #12616, 0 trades, 1 WS clients
+[2026-04-01 18:32:32] [OUT] 2026-04-01 18:32:32 [INFO] 📸 Snapshotter: cycle #12646, 0 trades, 1 WS clients
+[2026-04-01 18:33:02] [OUT] 2026-04-01 18:33:02 [INFO] 📸 Snapshotter: cycle #12676, 0 trades, 1 WS clients
+[2026-04-01 18:33:32] [OUT] 2026-04-01 18:33:32 [INFO] 📸 Snapshotter: cycle #12706, 0 trades, 1 WS clients
+[2026-04-01 18:34:02] [OUT] 2026-04-01 18:34:02 [INFO] 📸 Snapshotter: cycle #12736, 0 trades, 1 WS clients
+[2026-04-01 18:34:32] [OUT] 2026-04-01 18:34:32 [INFO] 📸 Snapshotter: cycle #12766, 0 trades, 1 WS clients
+[2026-04-01 18:35:02] [OUT] 2026-04-01 18:35:02 [INFO] 📸 Snapshotter: cycle #12796, 0 trades, 1 WS clients
+[2026-04-01 18:35:32] [OUT] 2026-04-01 18:35:32 [INFO] 📸 Snapshotter: cycle #12826, 0 trades, 1 WS clients
+[2026-04-01 18:36:02] [OUT] 2026-04-01 18:36:02 [INFO] 📸 Snapshotter: cycle #12856, 0 trades, 1 WS clients
+[2026-04-01 18:36:32] [OUT] 2026-04-01 18:36:32 [INFO] 📸 Snapshotter: cycle #12886, 0 trades, 1 WS clients
+[2026-04-01 18:37:02] [OUT] 2026-04-01 18:37:02 [INFO] 📸 Snapshotter: cycle #12916, 0 trades, 1 WS clients
+[2026-04-01 18:37:32] [OUT] 2026-04-01 18:37:32 [INFO] 📸 Snapshotter: cycle #12946, 0 trades, 1 WS clients
+[2026-04-01 18:38:02] [OUT] 2026-04-01 18:38:02 [INFO] 📸 Snapshotter: cycle #12976, 0 trades, 1 WS clients
+[2026-04-01 18:38:32] [OUT] 2026-04-01 18:38:32 [INFO] 📸 Snapshotter: cycle #13006, 0 trades, 1 WS clients
+[2026-04-01 18:39:02] [OUT] 2026-04-01 18:39:02 [INFO] 📸 Snapshotter: cycle #13036, 0 trades, 1 WS clients
+[2026-04-01 18:39:33] [OUT] 2026-04-01 18:39:33 [INFO] 📸 Snapshotter: cycle #13066, 0 trades, 1 WS clients
+[2026-04-01 18:40:03] [OUT] 2026-04-01 18:40:03 [INFO] 📸 Snapshotter: cycle #13096, 0 trades, 1 WS clients
+[2026-04-01 18:40:33] [OUT] 2026-04-01 18:40:33 [INFO] 📸 Snapshotter: cycle #13126, 0 trades, 1 WS clients
+[2026-04-01 18:41:03] [OUT] 2026-04-01 18:41:03 [INFO] 📸 Snapshotter: cycle #13156, 0 trades, 1 WS clients
+[2026-04-01 18:41:33] [OUT] 2026-04-01 18:41:33 [INFO] 📸 Snapshotter: cycle #13186, 0 trades, 1 WS clients
+[2026-04-01 18:42:03] [OUT] 2026-04-01 18:42:03 [INFO] 📸 Snapshotter: cycle #13216, 0 trades, 1 WS clients
+[2026-04-01 18:42:33] [OUT] 2026-04-01 18:42:33 [INFO] 📸 Snapshotter: cycle #13246, 0 trades, 1 WS clients
+[2026-04-01 18:43:03] [OUT] 2026-04-01 18:43:03 [INFO] 📸 Snapshotter: cycle #13276, 0 trades, 1 WS clients
+[2026-04-01 18:43:33] [OUT] 2026-04-01 18:43:33 [INFO] 📸 Snapshotter: cycle #13306, 0 trades, 1 WS clients
+[2026-04-01 18:44:03] [OUT] 2026-04-01 18:44:03 [INFO] 📸 Snapshotter: cycle #13336, 0 trades, 1 WS clients
+[2026-04-01 18:44:34] [OUT] 2026-04-01 18:44:34 [INFO] 📸 Snapshotter: cycle #13366, 0 trades, 1 WS clients
+[2026-04-01 18:45:04] [OUT] 2026-04-01 18:45:04 [INFO] 📸 Snapshotter: cycle #13396, 0 trades, 1 WS clients
+[2026-04-01 18:45:34] [OUT] 2026-04-01 18:45:34 [INFO] 📸 Snapshotter: cycle #13426, 0 trades, 1 WS clients
+[2026-04-01 18:46:04] [OUT] 2026-04-01 18:46:04 [INFO] 📸 Snapshotter: cycle #13456, 0 trades, 1 WS clients
+[2026-04-01 18:46:34] [OUT] 2026-04-01 18:46:34 [INFO] 📸 Snapshotter: cycle #13486, 0 trades, 1 WS clients
+[2026-04-01 18:47:04] [OUT] 2026-04-01 18:47:04 [INFO] 📸 Snapshotter: cycle #13516, 0 trades, 1 WS clients
+[2026-04-01 18:47:34] [OUT] 2026-04-01 18:47:34 [INFO] 📸 Snapshotter: cycle #13546, 0 trades, 1 WS clients
+[2026-04-01 18:48:04] [OUT] 2026-04-01 18:48:04 [INFO] 📸 Snapshotter: cycle #13576, 0 trades, 1 WS clients
+[2026-04-01 18:48:34] [OUT] 2026-04-01 18:48:34 [INFO] 📸 Snapshotter: cycle #13606, 0 trades, 1 WS clients
+[2026-04-01 18:49:04] [OUT] 2026-04-01 18:49:04 [INFO] 📸 Snapshotter: cycle #13636, 0 trades, 1 WS clients
+[2026-04-01 18:49:34] [OUT] 2026-04-01 18:49:34 [INFO] 📸 Snapshotter: cycle #13666, 0 trades, 1 WS clients
+[2026-04-01 18:50:05] [OUT] 2026-04-01 18:50:05 [INFO] 📸 Snapshotter: cycle #13696, 0 trades, 1 WS clients
+[2026-04-01 18:50:35] [OUT] 2026-04-01 18:50:35 [INFO] 📸 Snapshotter: cycle #13726, 0 trades, 1 WS clients
+[2026-04-01 18:51:05] [OUT] 2026-04-01 18:51:05 [INFO] 📸 Snapshotter: cycle #13756, 0 trades, 1 WS clients
+[2026-04-01 18:51:35] [OUT] 2026-04-01 18:51:35 [INFO] 📸 Snapshotter: cycle #13786, 0 trades, 1 WS clients
+[2026-04-01 18:52:05] [OUT] 2026-04-01 18:52:05 [INFO] 📸 Snapshotter: cycle #13816, 0 trades, 1 WS clients
+[2026-04-01 18:52:35] [OUT] 2026-04-01 18:52:35 [INFO] 📸 Snapshotter: cycle #13846, 0 trades, 1 WS clients
+[2026-04-01 18:53:05] [OUT] 2026-04-01 18:53:05 [INFO] 📸 Snapshotter: cycle #13876, 0 trades, 1 WS clients
+[2026-04-01 18:53:35] [OUT] 2026-04-01 18:53:35 [INFO] 📸 Snapshotter: cycle #13906, 0 trades, 1 WS clients
+[2026-04-01 18:54:05] [OUT] 2026-04-01 18:54:05 [INFO] 📸 Snapshotter: cycle #13936, 0 trades, 1 WS clients
+[2026-04-01 18:54:35] [OUT] 2026-04-01 18:54:35 [INFO] 📸 Snapshotter: cycle #13966, 0 trades, 1 WS clients
+[2026-04-01 18:55:05] [OUT] 2026-04-01 18:55:05 [INFO] 📸 Snapshotter: cycle #13996, 0 trades, 1 WS clients
+[2026-04-01 18:55:36] [OUT] 2026-04-01 18:55:36 [INFO] 📸 Snapshotter: cycle #14026, 0 trades, 1 WS clients
+[2026-04-01 18:56:06] [OUT] 2026-04-01 18:56:06 [INFO] 📸 Snapshotter: cycle #14056, 0 trades, 1 WS clients
+[2026-04-01 18:56:36] [OUT] 2026-04-01 18:56:36 [INFO] 📸 Snapshotter: cycle #14086, 0 trades, 1 WS clients
+[2026-04-01 18:57:06] [OUT] 2026-04-01 18:57:06 [INFO] 📸 Snapshotter: cycle #14116, 0 trades, 1 WS clients
+[2026-04-01 18:57:36] [OUT] 2026-04-01 18:57:36 [INFO] 📸 Snapshotter: cycle #14146, 0 trades, 1 WS clients
+[2026-04-01 18:58:06] [OUT] 2026-04-01 18:58:06 [INFO] 📸 Snapshotter: cycle #14176, 0 trades, 1 WS clients
+[2026-04-01 18:58:36] [OUT] 2026-04-01 18:58:36 [INFO] 📸 Snapshotter: cycle #14206, 0 trades, 1 WS clients
+[2026-04-01 18:59:06] [OUT] 2026-04-01 18:59:06 [INFO] 📸 Snapshotter: cycle #14236, 0 trades, 1 WS clients
+[2026-04-01 18:59:36] [OUT] 2026-04-01 18:59:36 [INFO] 📸 Snapshotter: cycle #14266, 0 trades, 1 WS clients
+[2026-04-01 19:00:06] [OUT] 2026-04-01 19:00:06 [INFO] 📸 Snapshotter: cycle #14296, 0 trades, 1 WS clients
+[2026-04-01 19:00:36] [OUT] 2026-04-01 19:00:36 [INFO] 📸 Snapshotter: cycle #14326, 0 trades, 1 WS clients
+[2026-04-01 19:01:06] [OUT] 2026-04-01 19:01:06 [INFO] 📸 Snapshotter: cycle #14356, 0 trades, 1 WS clients
+[2026-04-01 19:01:36] [OUT] 2026-04-01 19:01:36 [INFO] 📸 Snapshotter: cycle #14386, 0 trades, 1 WS clients
+[2026-04-01 19:02:07] [OUT] 2026-04-01 19:02:07 [INFO] 📸 Snapshotter: cycle #14416, 0 trades, 1 WS clients
+[2026-04-01 19:02:37] [OUT] 2026-04-01 19:02:37 [INFO] 📸 Snapshotter: cycle #14446, 0 trades, 1 WS clients
+[2026-04-01 19:03:08] [OUT] 2026-04-01 19:03:08 [INFO] 📸 Snapshotter: cycle #14477, 0 trades, 1 WS clients
+[2026-04-01 19:03:39] [OUT] 2026-04-01 19:03:39 [INFO] 📸 Snapshotter: cycle #14508, 0 trades, 1 WS clients
+[2026-04-01 19:04:09] [OUT] 2026-04-01 19:04:09 [INFO] 📸 Snapshotter: cycle #14538, 0 trades, 1 WS clients
+[2026-04-01 19:04:39] [OUT] 2026-04-01 19:04:39 [INFO] 📸 Snapshotter: cycle #14568, 0 trades, 1 WS clients
+[2026-04-01 19:05:09] [OUT] 2026-04-01 19:05:09 [INFO] 📸 Snapshotter: cycle #14598, 0 trades, 1 WS clients
+[2026-04-01 19:05:39] [OUT] 2026-04-01 19:05:39 [INFO] 📸 Snapshotter: cycle #14628, 0 trades, 1 WS clients
+[2026-04-01 19:06:09] [OUT] 2026-04-01 19:06:09 [INFO] 📸 Snapshotter: cycle #14658, 0 trades, 1 WS clients
+[2026-04-01 19:06:39] [OUT] 2026-04-01 19:06:39 [INFO] 📸 Snapshotter: cycle #14688, 0 trades, 1 WS clients
+[2026-04-01 19:07:10] [OUT] 2026-04-01 19:07:10 [INFO] 📸 Snapshotter: cycle #14718, 0 trades, 1 WS clients
+[2026-04-01 19:07:40] [OUT] 2026-04-01 19:07:40 [INFO] 📸 Snapshotter: cycle #14748, 0 trades, 1 WS clients
+[2026-04-01 19:08:10] [OUT] 2026-04-01 19:08:10 [INFO] 📸 Snapshotter: cycle #14778, 0 trades, 1 WS clients
+[2026-04-01 19:08:40] [OUT] 2026-04-01 19:08:40 [INFO] 📸 Snapshotter: cycle #14808, 0 trades, 1 WS clients
+[2026-04-01 19:09:10] [OUT] 2026-04-01 19:09:10 [INFO] 📸 Snapshotter: cycle #14838, 0 trades, 1 WS clients
+[2026-04-01 19:09:40] [OUT] 2026-04-01 19:09:40 [INFO] 📸 Snapshotter: cycle #14868, 0 trades, 1 WS clients
+[2026-04-01 19:10:10] [OUT] 2026-04-01 19:10:10 [INFO] 📸 Snapshotter: cycle #14898, 0 trades, 1 WS clients
+[2026-04-01 19:10:40] [OUT] 2026-04-01 19:10:40 [INFO] 📸 Snapshotter: cycle #14928, 0 trades, 1 WS clients
+[2026-04-01 19:11:10] [OUT] 2026-04-01 19:11:10 [INFO] 📸 Snapshotter: cycle #14958, 0 trades, 1 WS clients
+[2026-04-01 19:11:41] [OUT] 2026-04-01 19:11:41 [INFO] 📸 Snapshotter: cycle #14988, 0 trades, 1 WS clients
+[2026-04-01 19:12:11] [OUT] 2026-04-01 19:12:11 [INFO] 📸 Snapshotter: cycle #15018, 0 trades, 1 WS clients
+[2026-04-01 19:12:41] [OUT] 2026-04-01 19:12:41 [INFO] 📸 Snapshotter: cycle #15048, 0 trades, 1 WS clients
+[2026-04-01 19:13:11] [OUT] 2026-04-01 19:13:11 [INFO] 📸 Snapshotter: cycle #15078, 0 trades, 1 WS clients
+[2026-04-01 19:13:41] [OUT] 2026-04-01 19:13:41 [INFO] 📸 Snapshotter: cycle #15108, 0 trades, 1 WS clients
+[2026-04-01 19:14:11] [OUT] 2026-04-01 19:14:11 [INFO] 📸 Snapshotter: cycle #15138, 0 trades, 1 WS clients
+[2026-04-01 19:14:41] [OUT] 2026-04-01 19:14:41 [INFO] 📸 Snapshotter: cycle #15168, 0 trades, 1 WS clients
+[2026-04-01 19:15:11] [OUT] 2026-04-01 19:15:11 [INFO] 📸 Snapshotter: cycle #15198, 0 trades, 1 WS clients
+[2026-04-01 19:15:41] [OUT] 2026-04-01 19:15:41 [INFO] 📸 Snapshotter: cycle #15228, 0 trades, 1 WS clients
+[2026-04-01 19:16:11] [OUT] 2026-04-01 19:16:11 [INFO] 📸 Snapshotter: cycle #15258, 0 trades, 1 WS clients
+[2026-04-01 19:16:41] [OUT] 2026-04-01 19:16:41 [INFO] 📸 Snapshotter: cycle #15288, 0 trades, 1 WS clients
+[2026-04-01 19:17:12] [OUT] 2026-04-01 19:17:12 [INFO] 📸 Snapshotter: cycle #15318, 0 trades, 1 WS clients
+[2026-04-01 19:17:42] [OUT] 2026-04-01 19:17:42 [INFO] 📸 Snapshotter: cycle #15348, 0 trades, 1 WS clients
+[2026-04-01 19:18:12] [OUT] 2026-04-01 19:18:12 [INFO] 📸 Snapshotter: cycle #15378, 0 trades, 1 WS clients
+[2026-04-01 19:18:42] [OUT] 2026-04-01 19:18:42 [INFO] 📸 Snapshotter: cycle #15408, 0 trades, 1 WS clients
+[2026-04-01 19:19:12] [OUT] 2026-04-01 19:19:12 [INFO] 📸 Snapshotter: cycle #15438, 0 trades, 1 WS clients
+[2026-04-01 19:19:42] [OUT] 2026-04-01 19:19:42 [INFO] 📸 Snapshotter: cycle #15468, 0 trades, 1 WS clients
+[2026-04-01 19:20:12] [OUT] 2026-04-01 19:20:12 [INFO] 📸 Snapshotter: cycle #15498, 0 trades, 1 WS clients
+[2026-04-01 19:20:42] [OUT] 2026-04-01 19:20:42 [INFO] 📸 Snapshotter: cycle #15528, 0 trades, 1 WS clients
+[2026-04-01 19:21:12] [OUT] 2026-04-01 19:21:12 [INFO] 📸 Snapshotter: cycle #15558, 0 trades, 1 WS clients
+[2026-04-01 19:21:42] [OUT] 2026-04-01 19:21:42 [INFO] 📸 Snapshotter: cycle #15588, 0 trades, 1 WS clients
+[2026-04-01 19:22:12] [OUT] 2026-04-01 19:22:12 [INFO] 📸 Snapshotter: cycle #15618, 0 trades, 1 WS clients
+[2026-04-01 19:22:42] [OUT] 2026-04-01 19:22:42 [INFO] 📸 Snapshotter: cycle #15648, 0 trades, 1 WS clients
+[2026-04-01 19:23:12] [OUT] 2026-04-01 19:23:12 [INFO] 📸 Snapshotter: cycle #15678, 0 trades, 1 WS clients
+[2026-04-01 19:23:43] [OUT] 2026-04-01 19:23:43 [INFO] 📸 Snapshotter: cycle #15708, 0 trades, 1 WS clients
+[2026-04-01 19:24:13] [OUT] 2026-04-01 19:24:13 [INFO] 📸 Snapshotter: cycle #15738, 0 trades, 1 WS clients
+[2026-04-01 19:24:43] [OUT] 2026-04-01 19:24:43 [INFO] 📸 Snapshotter: cycle #15768, 0 trades, 1 WS clients
+[2026-04-01 19:25:13] [OUT] 2026-04-01 19:25:13 [INFO] 📸 Snapshotter: cycle #15798, 0 trades, 1 WS clients
+[2026-04-01 19:25:43] [OUT] 2026-04-01 19:25:43 [INFO] 📸 Snapshotter: cycle #15828, 0 trades, 1 WS clients
+[2026-04-01 19:26:13] [OUT] 2026-04-01 19:26:13 [INFO] 📸 Snapshotter: cycle #15858, 0 trades, 1 WS clients
+[2026-04-01 19:26:43] [OUT] 2026-04-01 19:26:43 [INFO] 📸 Snapshotter: cycle #15888, 0 trades, 1 WS clients
+[2026-04-01 19:27:13] [OUT] 2026-04-01 19:27:13 [INFO] 📸 Snapshotter: cycle #15918, 0 trades, 1 WS clients
+[2026-04-01 19:27:43] [OUT] 2026-04-01 19:27:43 [INFO] 📸 Snapshotter: cycle #15948, 0 trades, 1 WS clients
+[2026-04-01 19:28:13] [OUT] 2026-04-01 19:28:13 [INFO] 📸 Snapshotter: cycle #15978, 0 trades, 1 WS clients
+[2026-04-01 19:28:44] [OUT] 2026-04-01 19:28:44 [INFO] 📸 Snapshotter: cycle #16008, 0 trades, 1 WS clients
+[2026-04-01 19:29:14] [OUT] 2026-04-01 19:29:14 [INFO] 📸 Snapshotter: cycle #16038, 0 trades, 1 WS clients
+[2026-04-01 19:29:44] [OUT] 2026-04-01 19:29:44 [INFO] 📸 Snapshotter: cycle #16068, 0 trades, 1 WS clients
+[2026-04-01 19:30:14] [OUT] 2026-04-01 19:30:14 [INFO] 📸 Snapshotter: cycle #16098, 0 trades, 1 WS clients
+[2026-04-01 19:30:44] [OUT] 2026-04-01 19:30:44 [INFO] 📸 Snapshotter: cycle #16128, 0 trades, 1 WS clients
+[2026-04-01 19:31:14] [OUT] 2026-04-01 19:31:14 [INFO] 📸 Snapshotter: cycle #16158, 0 trades, 1 WS clients
+[2026-04-01 19:31:44] [OUT] 2026-04-01 19:31:44 [INFO] 📸 Snapshotter: cycle #16188, 0 trades, 1 WS clients
+[2026-04-01 19:32:14] [OUT] 2026-04-01 19:32:14 [INFO] 📸 Snapshotter: cycle #16218, 0 trades, 1 WS clients
+[2026-04-01 19:32:44] [OUT] 2026-04-01 19:32:44 [INFO] 📸 Snapshotter: cycle #16248, 0 trades, 1 WS clients
+[2026-04-01 19:33:14] [OUT] 2026-04-01 19:33:14 [INFO] 📸 Snapshotter: cycle #16278, 0 trades, 1 WS clients
+[2026-04-01 19:33:44] [OUT] 2026-04-01 19:33:44 [INFO] 📸 Snapshotter: cycle #16308, 0 trades, 1 WS clients
+[2026-04-01 19:34:14] [OUT] 2026-04-01 19:34:14 [INFO] 📸 Snapshotter: cycle #16338, 0 trades, 1 WS clients
+[2026-04-01 19:34:45] [OUT] 2026-04-01 19:34:45 [INFO] 📸 Snapshotter: cycle #16368, 0 trades, 1 WS clients
+[2026-04-01 19:35:15] [OUT] 2026-04-01 19:35:15 [INFO] 📸 Snapshotter: cycle #16398, 0 trades, 1 WS clients
+[2026-04-01 19:35:45] [OUT] 2026-04-01 19:35:45 [INFO] 📸 Snapshotter: cycle #16428, 0 trades, 1 WS clients
+[2026-04-01 19:36:15] [OUT] 2026-04-01 19:36:15 [INFO] 📸 Snapshotter: cycle #16458, 0 trades, 1 WS clients
+[2026-04-01 19:36:45] [OUT] 2026-04-01 19:36:45 [INFO] 📸 Snapshotter: cycle #16488, 0 trades, 1 WS clients
+[2026-04-01 19:37:15] [OUT] 2026-04-01 19:37:15 [INFO] 📸 Snapshotter: cycle #16518, 0 trades, 1 WS clients
+[2026-04-01 19:37:45] [OUT] 2026-04-01 19:37:45 [INFO] 📸 Snapshotter: cycle #16548, 0 trades, 1 WS clients
+[2026-04-01 19:38:15] [OUT] 2026-04-01 19:38:15 [INFO] 📸 Snapshotter: cycle #16578, 0 trades, 1 WS clients
+[2026-04-01 19:38:45] [OUT] 2026-04-01 19:38:45 [INFO] 📸 Snapshotter: cycle #16608, 0 trades, 1 WS clients
+[2026-04-01 19:39:15] [OUT] 2026-04-01 19:39:15 [INFO] 📸 Snapshotter: cycle #16638, 0 trades, 1 WS clients
+[2026-04-01 19:39:45] [OUT] 2026-04-01 19:39:45 [INFO] 📸 Snapshotter: cycle #16668, 0 trades, 1 WS clients
+[2026-04-01 19:40:15] [OUT] 2026-04-01 19:40:15 [INFO] 📸 Snapshotter: cycle #16698, 0 trades, 1 WS clients
+[2026-04-01 19:40:46] [OUT] 2026-04-01 19:40:46 [INFO] 📸 Snapshotter: cycle #16728, 0 trades, 1 WS clients
+[2026-04-01 19:41:16] [OUT] 2026-04-01 19:41:16 [INFO] 📸 Snapshotter: cycle #16758, 0 trades, 1 WS clients
+[2026-04-01 19:41:46] [OUT] 2026-04-01 19:41:46 [INFO] 📸 Snapshotter: cycle #16788, 0 trades, 1 WS clients
+[2026-04-01 19:42:16] [OUT] 2026-04-01 19:42:16 [INFO] 📸 Snapshotter: cycle #16818, 0 trades, 1 WS clients
+[2026-04-01 19:42:46] [OUT] 2026-04-01 19:42:46 [INFO] 📸 Snapshotter: cycle #16848, 0 trades, 1 WS clients
+[2026-04-01 19:43:16] [OUT] 2026-04-01 19:43:16 [INFO] 📸 Snapshotter: cycle #16878, 0 trades, 1 WS clients
+[2026-04-01 19:43:46] [OUT] 2026-04-01 19:43:46 [INFO] 📸 Snapshotter: cycle #16908, 0 trades, 1 WS clients
+[2026-04-01 19:44:16] [OUT] 2026-04-01 19:44:16 [INFO] 📸 Snapshotter: cycle #16938, 0 trades, 1 WS clients
+[2026-04-01 19:44:46] [OUT] 2026-04-01 19:44:46 [INFO] 📸 Snapshotter: cycle #16968, 0 trades, 1 WS clients
+[2026-04-01 19:45:16] [OUT] 2026-04-01 19:45:16 [INFO] 📸 Snapshotter: cycle #16998, 0 trades, 1 WS clients
+[2026-04-01 19:45:46] [OUT] 2026-04-01 19:45:46 [INFO] 📸 Snapshotter: cycle #17028, 0 trades, 1 WS clients
+[2026-04-01 19:46:16] [OUT] 2026-04-01 19:46:16 [INFO] 📸 Snapshotter: cycle #17058, 0 trades, 1 WS clients
+[2026-04-01 19:46:46] [OUT] 2026-04-01 19:46:46 [INFO] 📸 Snapshotter: cycle #17088, 0 trades, 1 WS clients
+[2026-04-01 19:47:17] [OUT] 2026-04-01 19:47:17 [INFO] 📸 Snapshotter: cycle #17118, 0 trades, 1 WS clients
+[2026-04-01 19:47:47] [OUT] 2026-04-01 19:47:47 [INFO] 📸 Snapshotter: cycle #17148, 0 trades, 1 WS clients
+[2026-04-01 19:48:17] [OUT] 2026-04-01 19:48:17 [INFO] 📸 Snapshotter: cycle #17178, 0 trades, 1 WS clients
+[2026-04-01 19:48:47] [OUT] 2026-04-01 19:48:47 [INFO] 📸 Snapshotter: cycle #17208, 0 trades, 1 WS clients
+[2026-04-01 19:49:17] [OUT] 2026-04-01 19:49:17 [INFO] 📸 Snapshotter: cycle #17238, 0 trades, 1 WS clients
+[2026-04-01 19:49:47] [OUT] 2026-04-01 19:49:47 [INFO] 📸 Snapshotter: cycle #17268, 0 trades, 1 WS clients
+[2026-04-01 19:50:17] [OUT] 2026-04-01 19:50:17 [INFO] 📸 Snapshotter: cycle #17298, 0 trades, 1 WS clients
+[2026-04-01 19:50:47] [OUT] 2026-04-01 19:50:47 [INFO] 📸 Snapshotter: cycle #17328, 0 trades, 1 WS clients
+[2026-04-01 19:51:17] [OUT] 2026-04-01 19:51:17 [INFO] 📸 Snapshotter: cycle #17358, 0 trades, 1 WS clients
+[2026-04-01 19:51:47] [OUT] 2026-04-01 19:51:47 [INFO] 📸 Snapshotter: cycle #17388, 0 trades, 1 WS clients
+[2026-04-01 19:52:17] [OUT] 2026-04-01 19:52:17 [INFO] 📸 Snapshotter: cycle #17418, 0 trades, 1 WS clients
+[2026-04-01 19:52:47] [OUT] 2026-04-01 19:52:47 [INFO] 📸 Snapshotter: cycle #17448, 0 trades, 1 WS clients
+[2026-04-01 19:53:18] [OUT] 2026-04-01 19:53:18 [INFO] 📸 Snapshotter: cycle #17478, 0 trades, 1 WS clients
+[2026-04-01 19:53:48] [OUT] 2026-04-01 19:53:48 [INFO] 📸 Snapshotter: cycle #17508, 0 trades, 1 WS clients
+[2026-04-01 19:54:18] [OUT] 2026-04-01 19:54:18 [INFO] 📸 Snapshotter: cycle #17538, 0 trades, 1 WS clients
+[2026-04-01 19:54:48] [OUT] 2026-04-01 19:54:48 [INFO] 📸 Snapshotter: cycle #17568, 0 trades, 1 WS clients
+[2026-04-01 19:55:18] [OUT] 2026-04-01 19:55:18 [INFO] 📸 Snapshotter: cycle #17598, 0 trades, 1 WS clients
+[2026-04-01 19:55:48] [OUT] 2026-04-01 19:55:48 [INFO] 📸 Snapshotter: cycle #17628, 0 trades, 1 WS clients
+[2026-04-01 19:56:18] [OUT] 2026-04-01 19:56:18 [INFO] 📸 Snapshotter: cycle #17658, 0 trades, 1 WS clients
+[2026-04-01 19:56:48] [OUT] 2026-04-01 19:56:48 [INFO] 📸 Snapshotter: cycle #17688, 0 trades, 1 WS clients
+[2026-04-01 19:57:18] [OUT] 2026-04-01 19:57:18 [INFO] 📸 Snapshotter: cycle #17718, 0 trades, 1 WS clients
+[2026-04-01 19:57:48] [OUT] 2026-04-01 19:57:48 [INFO] 📸 Snapshotter: cycle #17748, 0 trades, 1 WS clients
+[2026-04-01 19:58:19] [OUT] 2026-04-01 19:58:19 [INFO] 📸 Snapshotter: cycle #17778, 0 trades, 1 WS clients
+[2026-04-01 19:58:49] [OUT] 2026-04-01 19:58:49 [INFO] 📸 Snapshotter: cycle #17808, 0 trades, 1 WS clients
+[2026-04-01 19:59:19] [OUT] 2026-04-01 19:59:19 [INFO] 📸 Snapshotter: cycle #17838, 0 trades, 1 WS clients
+[2026-04-01 19:59:49] [OUT] 2026-04-01 19:59:49 [INFO] 📸 Snapshotter: cycle #17868, 0 trades, 1 WS clients
+[2026-04-01 20:00:19] [OUT] 2026-04-01 20:00:19 [INFO] 📸 Snapshotter: cycle #17898, 0 trades, 1 WS clients
+[2026-04-01 20:00:49] [OUT] 2026-04-01 20:00:49 [INFO] 📸 Snapshotter: cycle #17928, 0 trades, 1 WS clients
+[2026-04-01 20:01:19] [OUT] 2026-04-01 20:01:19 [INFO] 📸 Snapshotter: cycle #17958, 0 trades, 1 WS clients
+[2026-04-01 20:01:49] [OUT] 2026-04-01 20:01:49 [INFO] 📸 Snapshotter: cycle #17988, 0 trades, 1 WS clients
+[2026-04-01 20:02:19] [OUT] 2026-04-01 20:02:19 [INFO] 📸 Snapshotter: cycle #18018, 0 trades, 1 WS clients
+[2026-04-01 20:02:49] [OUT] 2026-04-01 20:02:49 [INFO] 📸 Snapshotter: cycle #18048, 0 trades, 1 WS clients
+[2026-04-01 20:03:19] [OUT] 2026-04-01 20:03:19 [INFO] 📸 Snapshotter: cycle #18078, 0 trades, 1 WS clients
+[2026-04-01 20:03:49] [OUT] 2026-04-01 20:03:49 [INFO] 📸 Snapshotter: cycle #18108, 0 trades, 1 WS clients
+[2026-04-01 20:04:19] [OUT] 2026-04-01 20:04:19 [INFO] 📸 Snapshotter: cycle #18138, 0 trades, 1 WS clients
+[2026-04-01 20:04:50] [OUT] 2026-04-01 20:04:50 [INFO] 📸 Snapshotter: cycle #18168, 0 trades, 1 WS clients
+[2026-04-01 20:05:20] [OUT] 2026-04-01 20:05:20 [INFO] 📸 Snapshotter: cycle #18198, 0 trades, 1 WS clients
+[2026-04-01 20:05:50] [OUT] 2026-04-01 20:05:50 [INFO] 📸 Snapshotter: cycle #18228, 0 trades, 1 WS clients
+[2026-04-01 20:06:20] [OUT] 2026-04-01 20:06:20 [INFO] 📸 Snapshotter: cycle #18258, 0 trades, 1 WS clients
+[2026-04-01 20:06:50] [OUT] 2026-04-01 20:06:50 [INFO] 📸 Snapshotter: cycle #18288, 0 trades, 1 WS clients
+[2026-04-01 20:07:20] [OUT] 2026-04-01 20:07:20 [INFO] 📸 Snapshotter: cycle #18318, 0 trades, 1 WS clients
+[2026-04-01 20:07:50] [OUT] 2026-04-01 20:07:50 [INFO] 📸 Snapshotter: cycle #18348, 0 trades, 1 WS clients
+[2026-04-01 20:08:20] [OUT] 2026-04-01 20:08:20 [INFO] 📸 Snapshotter: cycle #18378, 0 trades, 1 WS clients
+[2026-04-01 20:08:50] [OUT] 2026-04-01 20:08:50 [INFO] 📸 Snapshotter: cycle #18408, 0 trades, 1 WS clients
+[2026-04-01 20:09:20] [OUT] 2026-04-01 20:09:20 [INFO] 📸 Snapshotter: cycle #18438, 0 trades, 1 WS clients
+[2026-04-01 20:09:50] [OUT] 2026-04-01 20:09:50 [INFO] 📸 Snapshotter: cycle #18468, 0 trades, 1 WS clients
+[2026-04-01 20:10:20] [OUT] 2026-04-01 20:10:20 [INFO] 📸 Snapshotter: cycle #18498, 0 trades, 1 WS clients
+[2026-04-01 20:10:51] [OUT] 2026-04-01 20:10:51 [INFO] 📸 Snapshotter: cycle #18528, 0 trades, 1 WS clients
+[2026-04-01 20:11:21] [OUT] 2026-04-01 20:11:21 [INFO] 📸 Snapshotter: cycle #18558, 0 trades, 1 WS clients
+[2026-04-01 20:11:51] [OUT] 2026-04-01 20:11:51 [INFO] 📸 Snapshotter: cycle #18588, 0 trades, 1 WS clients
+[2026-04-01 20:12:21] [OUT] 2026-04-01 20:12:21 [INFO] 📸 Snapshotter: cycle #18618, 0 trades, 1 WS clients
+[2026-04-01 20:12:51] [OUT] 2026-04-01 20:12:51 [INFO] 📸 Snapshotter: cycle #18648, 0 trades, 1 WS clients
+[2026-04-01 20:13:21] [OUT] 2026-04-01 20:13:21 [INFO] 📸 Snapshotter: cycle #18678, 0 trades, 1 WS clients
+[2026-04-01 20:13:51] [OUT] 2026-04-01 20:13:51 [INFO] 📸 Snapshotter: cycle #18708, 0 trades, 1 WS clients
+[2026-04-01 20:14:22] [OUT] 2026-04-01 20:14:22 [INFO] 📸 Snapshotter: cycle #18738, 0 trades, 1 WS clients
+[2026-04-01 20:14:52] [OUT] 2026-04-01 20:14:52 [INFO] 📸 Snapshotter: cycle #18768, 0 trades, 1 WS clients
+[2026-04-01 20:15:22] [OUT] 2026-04-01 20:15:22 [INFO] 📸 Snapshotter: cycle #18798, 0 trades, 1 WS clients
+[2026-04-01 20:15:52] [OUT] 2026-04-01 20:15:52 [INFO] 📸 Snapshotter: cycle #18828, 0 trades, 1 WS clients
+[2026-04-01 20:16:22] [OUT] 2026-04-01 20:16:22 [INFO] 📸 Snapshotter: cycle #18858, 0 trades, 1 WS clients
+[2026-04-01 20:16:52] [OUT] 2026-04-01 20:16:52 [INFO] 📸 Snapshotter: cycle #18888, 0 trades, 1 WS clients
+[2026-04-01 20:17:22] [OUT] 2026-04-01 20:17:22 [INFO] 📸 Snapshotter: cycle #18918, 0 trades, 1 WS clients
+[2026-04-01 20:17:52] [OUT] 2026-04-01 20:17:52 [INFO] 📸 Snapshotter: cycle #18948, 0 trades, 1 WS clients
+[2026-04-01 20:18:22] [OUT] 2026-04-01 20:18:22 [INFO] 📸 Snapshotter: cycle #18978, 0 trades, 1 WS clients
+[2026-04-01 20:18:52] [OUT] 2026-04-01 20:18:52 [INFO] 📸 Snapshotter: cycle #19008, 0 trades, 1 WS clients
+[2026-04-01 20:19:22] [OUT] 2026-04-01 20:19:22 [INFO] 📸 Snapshotter: cycle #19038, 0 trades, 1 WS clients
+[2026-04-01 20:19:52] [OUT] 2026-04-01 20:19:52 [INFO] 📸 Snapshotter: cycle #19068, 0 trades, 1 WS clients
+[2026-04-01 20:20:23] [OUT] 2026-04-01 20:20:23 [INFO] 📸 Snapshotter: cycle #19098, 0 trades, 1 WS clients
+[2026-04-01 20:20:53] [OUT] 2026-04-01 20:20:53 [INFO] 📸 Snapshotter: cycle #19128, 0 trades, 1 WS clients
+[2026-04-01 20:21:23] [OUT] 2026-04-01 20:21:23 [INFO] 📸 Snapshotter: cycle #19158, 0 trades, 1 WS clients
+[2026-04-01 20:21:53] [OUT] 2026-04-01 20:21:53 [INFO] 📸 Snapshotter: cycle #19188, 0 trades, 1 WS clients
+[2026-04-01 20:22:23] [OUT] 2026-04-01 20:22:23 [INFO] 📸 Snapshotter: cycle #19218, 0 trades, 1 WS clients
+[2026-04-01 20:22:53] [OUT] 2026-04-01 20:22:53 [INFO] 📸 Snapshotter: cycle #19248, 0 trades, 1 WS clients
+[2026-04-01 20:23:23] [OUT] 2026-04-01 20:23:23 [INFO] 📸 Snapshotter: cycle #19278, 0 trades, 1 WS clients
+[2026-04-01 20:23:53] [OUT] 2026-04-01 20:23:53 [INFO] 📸 Snapshotter: cycle #19308, 0 trades, 1 WS clients
+[2026-04-01 20:24:23] [OUT] 2026-04-01 20:24:23 [INFO] 📸 Snapshotter: cycle #19338, 0 trades, 1 WS clients
+[2026-04-01 20:24:54] [OUT] 2026-04-01 20:24:54 [INFO] 📸 Snapshotter: cycle #19368, 0 trades, 1 WS clients
+[2026-04-01 20:25:24] [OUT] 2026-04-01 20:25:24 [INFO] 📸 Snapshotter: cycle #19398, 0 trades, 1 WS clients
+[2026-04-01 20:25:54] [OUT] 2026-04-01 20:25:54 [INFO] 📸 Snapshotter: cycle #19428, 0 trades, 1 WS clients
+[2026-04-01 20:26:24] [OUT] 2026-04-01 20:26:24 [INFO] 📸 Snapshotter: cycle #19458, 0 trades, 1 WS clients
+[2026-04-01 20:26:54] [OUT] 2026-04-01 20:26:54 [INFO] 📸 Snapshotter: cycle #19488, 0 trades, 1 WS clients
+[2026-04-01 20:27:24] [OUT] 2026-04-01 20:27:24 [INFO] 📸 Snapshotter: cycle #19518, 0 trades, 1 WS clients
+[2026-04-01 20:27:54] [OUT] 2026-04-01 20:27:54 [INFO] 📸 Snapshotter: cycle #19548, 0 trades, 1 WS clients
+[2026-04-01 20:28:24] [OUT] 2026-04-01 20:28:24 [INFO] 📸 Snapshotter: cycle #19578, 0 trades, 1 WS clients
+[2026-04-01 20:28:54] [OUT] 2026-04-01 20:28:54 [INFO] 📸 Snapshotter: cycle #19608, 0 trades, 1 WS clients
+[2026-04-01 20:29:24] [OUT] 2026-04-01 20:29:24 [INFO] 📸 Snapshotter: cycle #19638, 0 trades, 1 WS clients
+[2026-04-01 20:29:55] [OUT] 2026-04-01 20:29:55 [INFO] 📸 Snapshotter: cycle #19669, 0 trades, 1 WS clients
+[2026-04-01 20:30:25] [OUT] 2026-04-01 20:30:25 [INFO] 📸 Snapshotter: cycle #19699, 0 trades, 1 WS clients
+[2026-04-01 20:30:55] [OUT] 2026-04-01 20:30:55 [INFO] 📸 Snapshotter: cycle #19729, 0 trades, 1 WS clients
+[2026-04-01 20:31:25] [OUT] 2026-04-01 20:31:25 [INFO] 📸 Snapshotter: cycle #19759, 0 trades, 1 WS clients
+[2026-04-01 20:31:56] [OUT] 2026-04-01 20:31:56 [INFO] 📸 Snapshotter: cycle #19789, 0 trades, 1 WS clients
+[2026-04-01 20:32:26] [OUT] 2026-04-01 20:32:26 [INFO] 📸 Snapshotter: cycle #19819, 0 trades, 1 WS clients
+[2026-04-01 20:32:56] [OUT] 2026-04-01 20:32:56 [INFO] 📸 Snapshotter: cycle #19849, 0 trades, 1 WS clients
+[2026-04-01 20:33:26] [OUT] 2026-04-01 20:33:26 [INFO] 📸 Snapshotter: cycle #19879, 0 trades, 1 WS clients
+[2026-04-01 20:33:56] [OUT] 2026-04-01 20:33:56 [INFO] 📸 Snapshotter: cycle #19909, 0 trades, 1 WS clients
+[2026-04-01 20:34:26] [OUT] 2026-04-01 20:34:26 [INFO] 📸 Snapshotter: cycle #19939, 0 trades, 1 WS clients
+[2026-04-01 20:34:56] [OUT] 2026-04-01 20:34:56 [INFO] 📸 Snapshotter: cycle #19969, 0 trades, 1 WS clients
+[2026-04-01 20:35:26] [OUT] 2026-04-01 20:35:26 [INFO] 📸 Snapshotter: cycle #19999, 0 trades, 1 WS clients
+[2026-04-01 20:35:56] [OUT] 2026-04-01 20:35:56 [INFO] 📸 Snapshotter: cycle #20029, 0 trades, 1 WS clients
+[2026-04-01 20:36:26] [OUT] 2026-04-01 20:36:26 [INFO] 📸 Snapshotter: cycle #20059, 0 trades, 1 WS clients
+[2026-04-01 20:36:56] [OUT] 2026-04-01 20:36:56 [INFO] 📸 Snapshotter: cycle #20089, 0 trades, 1 WS clients
+[2026-04-01 20:37:26] [OUT] 2026-04-01 20:37:26 [INFO] 📸 Snapshotter: cycle #20119, 0 trades, 1 WS clients
+[2026-04-01 20:37:56] [OUT] 2026-04-01 20:37:56 [INFO] 📸 Snapshotter: cycle #20149, 0 trades, 1 WS clients
+[2026-04-01 20:38:26] [OUT] 2026-04-01 20:38:26 [INFO] 📸 Snapshotter: cycle #20179, 0 trades, 1 WS clients
+[2026-04-01 20:38:57] [OUT] 2026-04-01 20:38:57 [INFO] 📸 Snapshotter: cycle #20209, 0 trades, 1 WS clients
+[2026-04-01 20:39:27] [OUT] 2026-04-01 20:39:27 [INFO] 📸 Snapshotter: cycle #20239, 0 trades, 1 WS clients
+[2026-04-01 20:39:57] [OUT] 2026-04-01 20:39:57 [INFO] 📸 Snapshotter: cycle #20269, 0 trades, 1 WS clients
+[2026-04-01 20:40:27] [OUT] 2026-04-01 20:40:27 [INFO] 📸 Snapshotter: cycle #20299, 0 trades, 1 WS clients
+[2026-04-01 20:40:57] [OUT] 2026-04-01 20:40:57 [INFO] 📸 Snapshotter: cycle #20329, 0 trades, 1 WS clients
+[2026-04-01 20:41:27] [OUT] 2026-04-01 20:41:27 [INFO] 📸 Snapshotter: cycle #20359, 0 trades, 1 WS clients
+[2026-04-01 20:41:57] [OUT] 2026-04-01 20:41:57 [INFO] 📸 Snapshotter: cycle #20389, 0 trades, 1 WS clients
+[2026-04-01 20:42:27] [OUT] 2026-04-01 20:42:27 [INFO] 📸 Snapshotter: cycle #20419, 0 trades, 1 WS clients
+[2026-04-01 20:42:57] [OUT] 2026-04-01 20:42:57 [INFO] 📸 Snapshotter: cycle #20449, 0 trades, 1 WS clients
+[2026-04-01 20:43:28] [OUT] 2026-04-01 20:43:28 [INFO] 📸 Snapshotter: cycle #20479, 0 trades, 1 WS clients
+[2026-04-01 20:43:58] [OUT] 2026-04-01 20:43:58 [INFO] 📸 Snapshotter: cycle #20509, 0 trades, 1 WS clients
+[2026-04-01 20:44:28] [OUT] 2026-04-01 20:44:28 [INFO] 📸 Snapshotter: cycle #20539, 0 trades, 1 WS clients
+[2026-04-01 20:44:58] [OUT] 2026-04-01 20:44:58 [INFO] 📸 Snapshotter: cycle #20569, 0 trades, 1 WS clients
+[2026-04-01 20:45:28] [OUT] 2026-04-01 20:45:28 [INFO] 📸 Snapshotter: cycle #20599, 0 trades, 1 WS clients
+[2026-04-01 20:45:58] [OUT] 2026-04-01 20:45:58 [INFO] 📸 Snapshotter: cycle #20629, 0 trades, 1 WS clients
+[2026-04-01 20:46:29] [OUT] 2026-04-01 20:46:29 [INFO] 📸 Snapshotter: cycle #20660, 0 trades, 1 WS clients
+[2026-04-01 20:46:59] [OUT] 2026-04-01 20:46:59 [INFO] 📸 Snapshotter: cycle #20690, 0 trades, 1 WS clients
+[2026-04-01 20:47:29] [OUT] 2026-04-01 20:47:29 [INFO] 📸 Snapshotter: cycle #20720, 0 trades, 1 WS clients
+[2026-04-01 20:47:59] [OUT] 2026-04-01 20:47:59 [INFO] 📸 Snapshotter: cycle #20750, 0 trades, 1 WS clients
+[2026-04-01 20:48:30] [OUT] 2026-04-01 20:48:30 [INFO] 📸 Snapshotter: cycle #20781, 0 trades, 1 WS clients
+[2026-04-01 20:49:00] [OUT] 2026-04-01 20:49:00 [INFO] 📸 Snapshotter: cycle #20811, 0 trades, 1 WS clients
+[2026-04-01 20:49:30] [OUT] 2026-04-01 20:49:30 [INFO] 📸 Snapshotter: cycle #20841, 0 trades, 1 WS clients
+[2026-04-01 20:50:00] [OUT] 2026-04-01 20:50:00 [INFO] 📸 Snapshotter: cycle #20871, 0 trades, 1 WS clients
+[2026-04-01 20:50:30] [OUT] 2026-04-01 20:50:30 [INFO] 📸 Snapshotter: cycle #20901, 0 trades, 1 WS clients
+[2026-04-01 20:51:00] [OUT] 2026-04-01 20:51:00 [INFO] 📸 Snapshotter: cycle #20931, 0 trades, 1 WS clients
+[2026-04-01 20:51:30] [OUT] 2026-04-01 20:51:30 [INFO] 📸 Snapshotter: cycle #20961, 0 trades, 1 WS clients
+[2026-04-01 20:52:01] [OUT] 2026-04-01 20:52:01 [INFO] 📸 Snapshotter: cycle #20991, 0 trades, 1 WS clients
+[2026-04-01 20:52:31] [OUT] 2026-04-01 20:52:31 [INFO] 📸 Snapshotter: cycle #21021, 0 trades, 1 WS clients
+[2026-04-01 20:53:01] [OUT] 2026-04-01 20:53:01 [INFO] 📸 Snapshotter: cycle #21051, 0 trades, 1 WS clients
+[2026-04-01 20:53:31] [OUT] 2026-04-01 20:53:31 [INFO] 📸 Snapshotter: cycle #21081, 0 trades, 1 WS clients
+[2026-04-01 20:54:01] [OUT] 2026-04-01 20:54:01 [INFO] 📸 Snapshotter: cycle #21111, 0 trades, 1 WS clients
+[2026-04-01 20:54:31] [OUT] 2026-04-01 20:54:31 [INFO] 📸 Snapshotter: cycle #21141, 0 trades, 1 WS clients
+[2026-04-01 20:55:01] [OUT] 2026-04-01 20:55:01 [INFO] 📸 Snapshotter: cycle #21171, 0 trades, 1 WS clients
+[2026-04-01 20:55:31] [OUT] 2026-04-01 20:55:31 [INFO] 📸 Snapshotter: cycle #21201, 0 trades, 1 WS clients
+[2026-04-01 20:56:01] [OUT] 2026-04-01 20:56:01 [INFO] 📸 Snapshotter: cycle #21231, 0 trades, 1 WS clients
+[2026-04-01 20:56:31] [OUT] 2026-04-01 20:56:31 [INFO] 📸 Snapshotter: cycle #21261, 0 trades, 1 WS clients
+[2026-04-01 20:57:01] [OUT] 2026-04-01 20:57:01 [INFO] 📸 Snapshotter: cycle #21291, 0 trades, 1 WS clients
+[2026-04-01 20:57:31] [OUT] 2026-04-01 20:57:31 [INFO] 📸 Snapshotter: cycle #21321, 0 trades, 1 WS clients
+[2026-04-01 20:58:01] [OUT] 2026-04-01 20:58:01 [INFO] 📸 Snapshotter: cycle #21351, 0 trades, 1 WS clients
+[2026-04-01 20:58:32] [OUT] 2026-04-01 20:58:32 [INFO] 📸 Snapshotter: cycle #21381, 0 trades, 1 WS clients
+[2026-04-01 20:59:03] [OUT] 2026-04-01 20:59:03 [INFO] 📸 Snapshotter: cycle #21412, 0 trades, 1 WS clients
+[2026-04-01 20:59:33] [OUT] 2026-04-01 20:59:33 [INFO] 📸 Snapshotter: cycle #21442, 0 trades, 1 WS clients
+[2026-04-01 21:00:03] [OUT] 2026-04-01 21:00:03 [INFO] 📸 Snapshotter: cycle #21472, 0 trades, 1 WS clients
+[2026-04-01 21:00:33] [OUT] 2026-04-01 21:00:33 [INFO] 📸 Snapshotter: cycle #21502, 0 trades, 1 WS clients
+[2026-04-01 21:01:03] [OUT] 2026-04-01 21:01:03 [INFO] 📸 Snapshotter: cycle #21532, 0 trades, 1 WS clients
+[2026-04-01 21:01:33] [OUT] 2026-04-01 21:01:33 [INFO] 📸 Snapshotter: cycle #21562, 0 trades, 1 WS clients
+[2026-04-01 21:02:03] [OUT] 2026-04-01 21:02:03 [INFO] 📸 Snapshotter: cycle #21592, 0 trades, 1 WS clients
+[2026-04-01 21:02:33] [OUT] 2026-04-01 21:02:33 [INFO] 📸 Snapshotter: cycle #21622, 0 trades, 1 WS clients
+[2026-04-01 21:03:03] [OUT] 2026-04-01 21:03:03 [INFO] 📸 Snapshotter: cycle #21652, 0 trades, 1 WS clients
+[2026-04-01 21:03:33] [OUT] 2026-04-01 21:03:33 [INFO] 📸 Snapshotter: cycle #21682, 0 trades, 1 WS clients
+[2026-04-01 21:04:04] [OUT] 2026-04-01 21:04:04 [INFO] 📸 Snapshotter: cycle #21713, 0 trades, 1 WS clients
+[2026-04-01 21:04:35] [OUT] 2026-04-01 21:04:35 [INFO] 📸 Snapshotter: cycle #21744, 0 trades, 1 WS clients
+[2026-04-01 21:05:05] [OUT] 2026-04-01 21:05:05 [INFO] 📸 Snapshotter: cycle #21774, 0 trades, 1 WS clients
+[2026-04-01 21:05:36] [OUT] 2026-04-01 21:05:36 [INFO] 📸 Snapshotter: cycle #21804, 0 trades, 1 WS clients
+[2026-04-01 21:06:06] [OUT] 2026-04-01 21:06:06 [INFO] 📸 Snapshotter: cycle #21834, 0 trades, 1 WS clients
+[2026-04-01 21:06:36] [OUT] 2026-04-01 21:06:36 [INFO] 📸 Snapshotter: cycle #21864, 0 trades, 1 WS clients
+[2026-04-01 21:07:06] [OUT] 2026-04-01 21:07:06 [INFO] 📸 Snapshotter: cycle #21894, 0 trades, 1 WS clients
+[2026-04-01 21:07:36] [OUT] 2026-04-01 21:07:36 [INFO] 📸 Snapshotter: cycle #21924, 0 trades, 1 WS clients
+[2026-04-01 21:08:06] [OUT] 2026-04-01 21:08:06 [INFO] 📸 Snapshotter: cycle #21954, 0 trades, 1 WS clients
+[2026-04-01 21:08:36] [OUT] 2026-04-01 21:08:36 [INFO] 📸 Snapshotter: cycle #21984, 0 trades, 1 WS clients
+[2026-04-01 21:09:06] [OUT] 2026-04-01 21:09:06 [INFO] 📸 Snapshotter: cycle #22014, 0 trades, 1 WS clients
+[2026-04-01 21:09:36] [OUT] 2026-04-01 21:09:36 [INFO] 📸 Snapshotter: cycle #22044, 0 trades, 1 WS clients
+[2026-04-01 21:10:06] [OUT] 2026-04-01 21:10:06 [INFO] 📸 Snapshotter: cycle #22074, 0 trades, 1 WS clients
+[2026-04-01 21:10:36] [OUT] 2026-04-01 21:10:36 [INFO] 📸 Snapshotter: cycle #22104, 0 trades, 1 WS clients
+[2026-04-01 21:11:06] [OUT] 2026-04-01 21:11:06 [INFO] 📸 Snapshotter: cycle #22134, 0 trades, 1 WS clients
+[2026-04-01 21:11:37] [OUT] 2026-04-01 21:11:37 [INFO] 📸 Snapshotter: cycle #22164, 0 trades, 1 WS clients
+[2026-04-01 21:12:07] [OUT] 2026-04-01 21:12:07 [INFO] 📸 Snapshotter: cycle #22194, 0 trades, 1 WS clients
+[2026-04-01 21:12:37] [OUT] 2026-04-01 21:12:37 [INFO] 📸 Snapshotter: cycle #22224, 0 trades, 1 WS clients
+[2026-04-01 21:13:07] [OUT] 2026-04-01 21:13:07 [INFO] 📸 Snapshotter: cycle #22254, 0 trades, 1 WS clients
+[2026-04-01 21:13:37] [OUT] 2026-04-01 21:13:37 [INFO] 📸 Snapshotter: cycle #22284, 0 trades, 1 WS clients
+[2026-04-01 21:14:07] [OUT] 2026-04-01 21:14:07 [INFO] 📸 Snapshotter: cycle #22314, 0 trades, 1 WS clients
+[2026-04-01 21:14:37] [OUT] 2026-04-01 21:14:37 [INFO] 📸 Snapshotter: cycle #22344, 0 trades, 1 WS clients
+[2026-04-01 21:15:07] [OUT] 2026-04-01 21:15:07 [INFO] 📸 Snapshotter: cycle #22374, 0 trades, 1 WS clients
+[2026-04-01 21:15:37] [OUT] 2026-04-01 21:15:37 [INFO] 📸 Snapshotter: cycle #22404, 0 trades, 1 WS clients
+[2026-04-01 21:16:07] [OUT] 2026-04-01 21:16:07 [INFO] 📸 Snapshotter: cycle #22434, 0 trades, 1 WS clients
+[2026-04-01 21:16:38] [OUT] 2026-04-01 21:16:38 [INFO] 📸 Snapshotter: cycle #22464, 0 trades, 1 WS clients
+[2026-04-01 21:17:08] [OUT] 2026-04-01 21:17:08 [INFO] 📸 Snapshotter: cycle #22494, 0 trades, 1 WS clients
+[2026-04-01 21:17:38] [OUT] 2026-04-01 21:17:38 [INFO] 📸 Snapshotter: cycle #22524, 0 trades, 1 WS clients
+[2026-04-01 21:18:08] [OUT] 2026-04-01 21:18:08 [INFO] 📸 Snapshotter: cycle #22554, 0 trades, 1 WS clients
+[2026-04-01 21:18:38] [OUT] 2026-04-01 21:18:38 [INFO] 📸 Snapshotter: cycle #22584, 0 trades, 1 WS clients
+[2026-04-01 21:19:08] [OUT] 2026-04-01 21:19:08 [INFO] 📸 Snapshotter: cycle #22614, 0 trades, 1 WS clients
+[2026-04-01 21:19:38] [OUT] 2026-04-01 21:19:38 [INFO] 📸 Snapshotter: cycle #22644, 0 trades, 1 WS clients

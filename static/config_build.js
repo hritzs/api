@@ -7,9 +7,14 @@
  * @returns {object} The configuration object.
  */
 function getUiConfig() {
+    const ceStrikeVal = document.getElementById('config-ce-strike').value;
+    const peStrikeVal = document.getElementById('config-pe-strike').value;
+
     return {
         symbol: document.getElementById('config-symbol').value,
         size: parseInt(document.getElementById('config-size').value),
+        ce_strike_price: ceStrikeVal ? parseInt(ceStrikeVal) : null,
+        pe_strike_price: peStrikeVal ? parseInt(peStrikeVal) : null,
         idv: parseFloat(document.getElementById('config-idv').value),
         idv_divisor: parseFloat(document.getElementById('config-idv-divisor').value),
         straddle_filter: parseFloat(document.getElementById('config-straddle-filter').value),
@@ -27,7 +32,8 @@ function getUiConfig() {
         sl_start_time: document.getElementById('config-sl-start-time').value || null,
         roll_start_time: document.getElementById('config-roll-start-time').value || null,
         buy_buffer: parseInt(document.getElementById('config-buy-buffer').value),
-        sell_buffer: parseInt(document.getElementById('config-sell-buffer').value)
+        sell_buffer: parseInt(document.getElementById('config-sell-buffer').value),
+        order_lots_per_call: parseInt(document.getElementById('auto_lots_per_call').value) || 1
     };
 }
 
@@ -38,6 +44,8 @@ function getUiConfig() {
 function setUiConfig(config) {
     document.getElementById('config-symbol').value = config.symbol;
     document.getElementById('config-size').value = config.size;
+    document.getElementById('config-ce-strike').value = config.ce_strike_price || '';
+    document.getElementById('config-pe-strike').value = config.pe_strike_price || '';
     document.getElementById('config-idv').value = config.idv;
     document.getElementById('config-idv-divisor').value = config.idv_divisor;
     document.getElementById('config-straddle-filter').value = config.straddle_filter;
@@ -58,6 +66,10 @@ function setUiConfig(config) {
     // Load buffer values, taking absolute value for compatibility with old configs
     document.getElementById('config-buy-buffer').value = config.buy_buffer != null ? Math.abs(config.buy_buffer) : 2;
     document.getElementById('config-sell-buffer').value = config.sell_buffer != null ? Math.abs(config.sell_buffer) : 2;
+    
+    if (config.order_lots_per_call !== undefined) {
+        document.getElementById('auto_lots_per_call').value = config.order_lots_per_call;
+    }
 }
 
 /**
@@ -99,6 +111,13 @@ function setUiDefaults() {
     document.getElementById('config-size').value = 77;
     document.getElementById('config-hedge-div').value = 57;
     document.getElementById('config-straddle-div').value = 4;
+    document.getElementById('config-roll-straddle-div').value = 0.2;
+
+    // Auto-set buffer based on initial symbol state
+    const symbol = document.getElementById('config-symbol').value.toUpperCase();
+    const defaultBuffer = symbol.includes('SENSEX') ? 6 : 2;
+    document.getElementById('config-buy-buffer').value = defaultBuffer;
+    document.getElementById('config-sell-buffer').value = defaultBuffer;
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -107,6 +126,12 @@ function setUiDefaults() {
 
 document.getElementById('btn-config-build').addEventListener('click', async () => {
     const config = getUiConfig();
+
+    if ((config.ce_strike_price && !config.pe_strike_price) || (!config.ce_strike_price && config.pe_strike_price)) {
+        showNotification('For custom strikes, both CE and PE strike prices must be provided.', 'error');
+        return;
+    }
+
     // Add backend-specific defaults
     config.roll_flag_check_interval = 60;
 
@@ -217,4 +242,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     // After attempting to load, set defaults for any fields that are still empty.
     setUiDefaults();
+
+    // Auto-update buffers based on Symbol selection
+    document.getElementById('config-symbol').addEventListener('change', function() {
+        const symbol = this.value.toUpperCase();
+        const isSensex = symbol.includes('SENSEX');
+        const defaultBuffer = isSensex ? 6 : 2;
+        
+        document.getElementById('config-buy-buffer').value = defaultBuffer;
+        document.getElementById('config-sell-buffer').value = defaultBuffer;
+    });
 });

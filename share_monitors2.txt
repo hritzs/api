@@ -1,0 +1,1423 @@
+﻿
+
+================================================================================
+### FILE: trading\monitors\sl_monitor.py
+================================================================================
+"""
+Stop-Loss Monitor - Start Time + Interval gates, lazy event_bus
+"""
+import time
+from datetime import datetime
+import asyncio
+from utils.logger import logger
+from models.state import state
+from trading.event_bus import get_event_bus, EventPriority
+from utils.helpers import get_ist_now
+
+
+class SLMonitor:
+    def __init__(self, trade_uid: str, config: dict):
+        self.trade_uid         = trade_uid
+        self.config            = config
+        self.running           = False
+        self.sl_bps            = float(config.get('sl_bps', 14))
+        self.interval          = float(config.get('sl_monitor_interval', 60))
+        self.sl_start_time_str = config.get('sl_start_time')  # "HH:MM:SS"
+        self.sl_points         = 0.0
+        self._last_check_time  = 0.0
+
+        logger.info(f"âœ… SLMonitor initialized: {self.trade_uid}")
+        logger.info(f"   SL BPS: {self.sl_bps} | Interval: {self.interval}s | Start: {self.sl_start_time_str}")
+
+    @property
+    def event_bus(self):
+        return get_event_bus()
+
+    async def start(self):
+        if self.running:
+            return
+        self.running = True
+
+        # Pin lastchecktime to configured start so first check fires at start + interval
+        try:
+            now = get_ist_now()
+            parts = list(map(int, self.sl_start_time_str.split(':')))
+            configured_start = now.replace(
+                hour=parts[0],
+                minute=parts[1],
+                second=parts[2] if len(parts) > 2 else 0,
+                microsecond=0
+            )
+            elapsed = max(0.0, (now - configured_start).total_seconds())
+        except Exception:
+            elapsed = 0.0
+
+        self._last_check_time = time.monotonic() - elapsed
+        logger.info(
+            f"ðŸ›¡ï¸ SLMonitor enabled: {self.trade_uid} | "
+            f"First check in {max(0, self.interval - elapsed):.0f}s"
+        )
+
+    async def stop(self):
+        if not self.running:
+            return
+        self.running = False
+        logger.info(f"ðŸ›‘ SLMonitor disabled: {self.trade_uid}")
+
+    async def check(self):
+        if not self.running:
+            return
+
+        # â”€â”€ Gate 1: Start time â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if self.sl_start_time_str:
+            now_time = get_ist_now().time()
+            try:
+                parts = list(map(int, self.sl_start_time_str.split(':')))
+                start = datetime.now().replace(
+                    hour=parts[0], minute=parts[1],
+                    second=parts[2] if len(parts) > 2 else 0,
+                    microsecond=0
+                ).time()
+                if now_time < start:
+                    return
+            except Exception:
+                pass
+
+        # â”€â”€ Gate 2: Interval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        now_mono = time.monotonic()
+        if now_mono - self._last_check_time < self.interval:
+            return
+        self._last_check_time = now_mono
+
+        try:
+            logger.info(f"ðŸ›¡ï¸ SL Check at {get_ist_now().strftime('%H:%M:%S')} for {self.trade_uid}")
+
+            snapshot = state.trade_snapshots.get(self.trade_uid)
+            if not snapshot:
+                logger.warning(f"SLMonitor: No snapshot for {self.trade_uid}. Skipping.")
+                return
+
+            if snapshot.get('live_positions'):
+                logger.info(f"--- Positions used for SL Check ({self.trade_uid}) ---")
+                for pos in sorted(snapshot['live_positions'], key=lambda p: (p.get('strike', 0), p.get('option_type', ''))):
+                    logger.info(
+                        f"  - {pos.get('action')} {pos.get('quantity')} {pos.get('option_type')} {pos.get('strike')} "
+                        f"| Entry: {pos.get('entry_price', 0):.2f} | LTP: {pos.get('ltp', 0):.2f} "
+                        f"| PnL: â‚¹{pos.get('pnl', 0):.2f}"
+                    )
+                logger.info("-----------------------------------------------------")
+
+            loop = asyncio.get_event_loop()
+            db_trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, self.trade_uid)
+            if not db_trade or db_trade.get('status') != 'ACTIVE':
+                logger.warning(f"SLMonitor: Trade {self.trade_uid} not active. Stopping.")
+                await self.stop()
+                return
+
+            pnl_per_straddle = snapshot.get('pnl_per_straddle', 0.0)
+            live_spot_price  = snapshot.get('spot_price', 0.0)
+
+            if live_spot_price <= 0:
+                logger.warning(f"SLMonitor: Invalid spot price for {self.trade_uid}. Skipping.")
+                return
+
+            sl_pts           = (live_spot_price * self.sl_bps) / 10000
+            sl_threshold     = -1 * sl_pts
+            self.sl_points   = sl_pts
+
+            logger.info(f"ðŸ›¡ï¸  SL Params for {self.trade_uid}:")
+            logger.info(f"   - PnL/Straddle: â‚¹{pnl_per_straddle:.2f}")
+            logger.info(f"   - SL Threshold/Straddle: â‚¹{sl_threshold:.2f}")
+
+            if pnl_per_straddle <= sl_threshold:
+                logger.warning(
+                    f"ðŸš¨ STOP-LOSS HIT: {self.trade_uid} | "
+                    f"PnL/Straddle: â‚¹{pnl_per_straddle:.2f} <= Threshold: â‚¹{sl_threshold:.2f}"
+                )
+                eb = self.event_bus
+                if eb is None:
+                    logger.error(f"âŒ SLMonitor: event_bus is None for {self.trade_uid}")
+                    return
+                await eb.emit(
+                    event_type="sl_triggered",
+                    trade_uid=self.trade_uid,
+                    priority=EventPriority.STOP_LOSS,
+                )
+                await self.stop()
+            else:
+                logger.info(f"ðŸ›¡ï¸ SL Check OK: PnL is above threshold.")
+
+        except Exception as e:
+            logger.error(f"âŒ SLMonitor check error for {self.trade_uid}: {e}", exc_info=True)
+
+
+================================================================================
+### FILE: trading\monitors\roll_monitor.py
+================================================================================
+"""
+Roll Monitor - Start Time + Interval gates, lazy event_bus
+"""
+import time
+from datetime import datetime
+import asyncio
+from typing import Dict
+from utils.logger import logger
+from trading.event_bus import get_event_bus, EventPriority
+from models.state import state
+from utils.helpers import get_ist_now
+
+
+class RollMonitor:
+    def __init__(self, trade_uid: str, config: Dict):
+        self.trade_uid                = trade_uid
+        self.config                   = config
+        self.interval                 = float(config.get('roll_monitor_interval', 60))
+        self.roll_flag_check_interval = config.get('roll_flag_check_interval', 60)
+        self.roll_straddle_div        = float(config.get('roll_straddle_div', 0.2))
+        self.roll_start_time_str      = config.get('roll_start_time')  # "HH:MM:SS"
+        self.running                  = False
+        self._last_check_time         = 0.0
+
+        logger.info(f"âœ… RollMonitor initialized: {trade_uid}")
+        logger.info(f"   Interval: {self.interval}s | Start: {self.roll_start_time_str}")
+
+    @property
+    def event_bus(self):
+        return get_event_bus()
+
+    async def start(self):
+        if self.running:
+            return
+        self.running = True
+
+        try:
+            now = get_ist_now()
+            parts = list(map(int, self.roll_start_time_str.split(':')))
+            configured_start = now.replace(
+                hour=parts[0],
+                minute=parts[1],
+                second=parts[2] if len(parts) > 2 else 0,
+                microsecond=0
+            )
+            elapsed = max(0.0, (now - configured_start).total_seconds())
+        except Exception:
+            elapsed = 0.0
+
+        self._last_check_time = time.monotonic() - elapsed
+        logger.info(
+            f"ðŸ”„ RollMonitor enabled: {self.trade_uid} | "
+            f"First check in {max(0, self.interval - elapsed):.0f}s"
+        )
+
+    async def stop(self):
+        if not self.running:
+            return
+        self.running = False
+        logger.info(f"ðŸ›‘ RollMonitor disabled: {self.trade_uid}")
+
+    async def check(self):
+        if not self.running:
+            return
+
+        # â”€â”€ Gate 1: Start time â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if self.roll_start_time_str:
+            now_time = get_ist_now().time()
+            try:
+                parts = list(map(int, self.roll_start_time_str.split(':')))
+                start = datetime.now().replace(
+                    hour=parts[0], minute=parts[1],
+                    second=parts[2] if len(parts) > 2 else 0,
+                    microsecond=0
+                ).time()
+                if now_time < start:
+                    return
+            except Exception:
+                pass
+
+        # â”€â”€ Gate 2: Interval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        now_mono = time.monotonic()
+        if now_mono - self._last_check_time < self.interval:
+            return
+        self._last_check_time = now_mono
+
+        try:
+            logger.info(f"ðŸ”„ Roll Check at {get_ist_now().strftime('%H:%M:%S')} for {self.trade_uid}")
+
+            loop = asyncio.get_event_loop()
+            trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, self.trade_uid)
+            if not trade or trade.get('status') != 'ACTIVE':
+                logger.info(f"âœ… Trade not active, stopping roll monitor")
+                await self.stop()
+                return
+
+            snapshot = state.trade_snapshots.get(self.trade_uid)
+            if not snapshot:
+                logger.warning(f"RollMonitor: No snapshot for {self.trade_uid}. Skipping.")
+                return
+
+            if snapshot.get('live_positions'):
+                logger.info(f"--- Positions used for Roll Check ({self.trade_uid}) ---")
+                for pos in sorted(snapshot['live_positions'], key=lambda p: (p.get('strike', 0), p.get('option_type', ''))):
+                    logger.info(
+                        f"  - {pos.get('action')} {pos.get('quantity')} {pos.get('option_type')} {pos.get('strike')} "
+                        f"| LTP: {pos.get('ltp', 0):.2f}"
+                    )
+                logger.info("-----------------------------------------------------")
+
+            entry_strike  = float(trade.get("strike", 0.0))
+            spot_price    = float(snapshot.get("spot_price", 0.0))
+            roll_distance = abs(spot_price - entry_strike) if entry_strike > 0 and spot_price > 0 else 0
+
+            symbol       = trade.get('symbol', 'NIFTY').upper()
+            option_chain = state.option_chains.get(symbol)
+            atm_straddle = 0.0
+            if option_chain:
+                atm_row = next((r for r in option_chain['chain'] if r['is_atm']), None)
+                if atm_row:
+                    atm_straddle = atm_row.get('ce_ltp', 0) + atm_row.get('pe_ltp', 0)
+
+            roll_threshold = (
+                atm_straddle / self.roll_straddle_div
+                if atm_straddle > 0 and self.roll_straddle_div > 0
+                else float('inf')
+            )
+
+            from market_data import SYMBOL_CONFIG
+            base_symbol = next(
+                (k for k in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True) if k in symbol),
+                'NIFTY'
+            )
+            min_roll_threshold   = SYMBOL_CONFIG.get(base_symbol, {}).get('min_roll_threshold', 30)
+            final_roll_threshold = max(roll_threshold, min_roll_threshold)
+
+            logger.info(f"ðŸ”„ Roll Params for {self.trade_uid}:")
+            logger.info(f"   - Spot Price: {spot_price:.2f}")
+            logger.info(f"   - Entry Strike: {entry_strike:.2f}")
+            logger.info(f"   - Strike Distance: {roll_distance:.2f}")
+            logger.info(f"   - Roll Threshold: {final_roll_threshold:.2f} (Condition: Distance > Threshold)")
+
+            if roll_distance > final_roll_threshold:
+                logger.warning(
+                    f"ðŸ”„ ROLL NEEDED: {self.trade_uid} | "
+                    f"Distance {roll_distance:.2f} > {final_roll_threshold:.2f}"
+                )
+                eb = self.event_bus
+                if eb is None:
+                    logger.error(f"âŒ RollMonitor: event_bus is None for {self.trade_uid}")
+                    return
+                await eb.emit(
+                    event_type="roll_needed",
+                    trade_uid=self.trade_uid,
+                    priority=EventPriority.ROLL,
+                    data={'reason': 'Strike Distance'}
+                )
+            else:
+                logger.info(f"ðŸ”„ Roll Check OK: Conditions not met.")
+
+        except Exception as e:
+            logger.error(f"âŒ RollMonitor check error for {self.trade_uid}: {e}", exc_info=True)
+
+
+================================================================================
+### FILE: trading\trade_process.py
+================================================================================
+"""
+Trade Process Worker
+This module contains the entry point and logic for a dedicated process
+that manages the entire lifecycle of a single trade.
+"""
+import asyncio
+import multiprocessing
+import time
+import logging
+import os
+from typing import Dict, List
+
+from utils.logger import logger
+from models.state import state
+import config
+from database.db_manager import Database
+from market_data.data_client import (
+    initialize_market_data_client,
+    close_market_data_client,
+    sync_prices_from_service_loop,
+)
+from trading.trade_manager import TradeManager, register_event_handlers
+
+
+def setup_process_logging(trade_uid: str):
+    """Sets up a file handler for the specific trade process."""
+    try:
+        log_dir = "logs"
+        if not os.path.exists(log_dir):
+            os.makedirs(log_dir)
+        log_file = os.path.join(log_dir, f"trade_{trade_uid}.log")
+        handler = logging.FileHandler(log_file, encoding='utf-8')
+        formatter = logging.Formatter(
+            '%(asctime)s [%(levelname)s] %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        )
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+    except Exception as e:
+        logger.error(f"Failed to setup process logging for {trade_uid}: {e}")
+
+
+async def trade_process_worker(
+    trade_uid: str,
+    initial_trade_data: Dict,
+    command_q: multiprocessing.Queue,
+    initial_option_chains: Dict,
+    shared_trade_data_cache: Dict,
+    initial_orders: List[Dict] = None,
+):
+    """The main async worker for a single trade process."""
+    setup_process_logging(trade_uid)
+    logger.info(f"ðŸš€ Process for trade {trade_uid} started.")
+
+    loop = asyncio.get_event_loop()
+
+    # â”€â”€ Step 1: Database â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    state.db = Database()
+    state.option_chains = initial_option_chains
+    state.trade_data_cache = shared_trade_data_cache if shared_trade_data_cache is not None else {}
+
+    # â”€â”€ Step 2: Local event bus â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # Must be initialized BEFORE TradeManager so monitor @property event_bus
+    # lookups and register_event_handlers() both find a valid instance.
+    from trading.event_bus import EventBus, set_event_bus
+    local_event_bus = EventBus()
+    set_event_bus(local_event_bus)
+    event_bus_task = asyncio.create_task(local_event_bus.process_events())
+    logger.info(f"âœ… Local event bus initialized for {trade_uid}")
+
+    # â”€â”€ Step 3: Register all action handlers onto the local event bus â”€â”€â”€â”€â”€
+    register_event_handlers()
+
+    # â”€â”€ Step 4: Seed temp order cache â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    state.temp_order_cache = {}
+    if initial_orders:
+        state.temp_order_cache[trade_uid] = initial_orders
+        logger.info(f"Worker cache seeded with {len(initial_orders)} orders for {trade_uid}.")
+
+    # â”€â”€ Step 5: Market data + price sync â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    await initialize_market_data_client()
+    price_sync_task = asyncio.create_task(sync_prices_from_service_loop())
+
+    # â”€â”€ Step 6: TradeManager + monitors (using initial data) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    manager = TradeManager(trade_uid, initial_trade_data)
+    await manager.start_monitoring()
+
+    monitor_check_interval = 1.0
+    last_check_time        = 0.0
+
+    try:
+        while True:
+            # â”€â”€ Command queue â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            if not command_q.empty():
+                command_data = command_q.get()
+                command      = command_data.get('command')
+                logger.info(f"ðŸ“¨ Command received: {command} for {trade_uid}")
+
+                if command == 'HEDGE':
+                    from trading.hedger import execute_synthetic_hedge
+                    # The snapshot is kept up-to-date by the run_all_checks loop
+                    snapshot = state.trade_snapshots.get(trade_uid)
+                    if snapshot:
+                        net_delta = snapshot.get('net_delta', 0.0)
+                        logger.info(f"Manual HEDGE triggered for {trade_uid} with net_delta: {net_delta}")
+                        # Execute a full delta neutralization hedge
+                        await execute_synthetic_hedge(trade_uid, net_delta, target_delta_reduction=-net_delta)
+                    else:
+                        logger.error(f"Cannot execute manual hedge for {trade_uid}: no snapshot available.")
+
+                elif command == 'ROLL':
+                    from trading.roller import roll_position
+                    logger.info(f"Manual ROLL triggered for {trade_uid}")
+                    # The roll_position function handles fetching the latest data and executing the roll.
+                    # It expects the status to have been set to 'ROLLING' by the main process.
+                    await roll_position(trade_uid)
+
+                elif command == 'SQUARE_OFF':
+                    from trading.square_off import square_off_by_trade_uid
+                    await square_off_by_trade_uid(trade_uid)
+                    break
+                elif command == 'STOP':
+                    logger.info(f"ðŸ›‘ STOP command for {trade_uid}. Shutting down.")
+                    break
+                elif command == 'UPDATE_CONFIG':
+                    new_config = command_data.get('data') or command_data.get('config')
+                    if new_config:
+                        await manager.update_configuration(new_config)
+                
+                elif command == 'PARTIAL_SQUARE_OFF':
+                    from trading.square_off import partial_square_off
+                    percentage = command_data.get('percentage')
+                    if percentage:
+                        logger.info(f"Manual PARTIAL SQUARE OFF ({percentage}%) triggered for {trade_uid}")
+                        await partial_square_off(trade_uid, percentage)
+                    else:
+                        logger.error(f"Cannot execute partial square off for {trade_uid}: missing 'percentage'.")
+
+            # â”€â”€ Monitor checks (every 1s, each monitor self-gates) â”€â”€â”€â”€â”€â”€â”€â”€
+            now = time.time()
+            if now - last_check_time >= monitor_check_interval:
+                await manager.run_all_checks()
+                last_check_time = now
+
+            # â”€â”€ Auto-exit if trade closed in DB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            trade_data   = await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+            trade_status = trade_data.get('status') if trade_data else None
+            if trade_status and trade_status.startswith('CLOSED'):
+                logger.info(f"Trade {trade_uid} closed ({trade_status}). Shutting down.")
+                break
+
+            await asyncio.sleep(0.1)
+
+    except Exception as e:
+        logger.error(f"âŒ Unhandled exception in trade process for {trade_uid}: {e}", exc_info=True)
+    finally:
+        logger.info(f"ðŸ›‘ Shutting down trade process for {trade_uid}.")
+        price_sync_task.cancel()
+        event_bus_task.cancel()
+        await manager.stop_monitoring()
+        await close_market_data_client()
+        if state.db:
+            state.db.close()
+        logger.info(f"âœ… Process for {trade_uid} finished.")
+
+
+def trade_process_worker_entry(
+    trade_uid: str,
+    initial_trade_data: Dict,
+    command_q: multiprocessing.Queue,
+    initial_option_chains: Dict,
+    shared_trade_data_cache: Dict,
+    initial_orders: List[Dict] = None,
+):
+    """Synchronous entry point for multiprocessing.Process."""
+    asyncio.run(
+        trade_process_worker(
+            trade_uid,
+            initial_trade_data,
+            command_q,
+            initial_option_chains,
+            shared_trade_data_cache,
+            initial_orders,
+        )
+    )
+
+
+================================================================================
+### FILE: api\routes.py
+================================================================================
+"""
+API Routes - UPDATED with correct imports
+"""
+import asyncio
+from fastapi import APIRouter, HTTPException
+import re
+from collections import defaultdict
+import multiprocessing
+from typing import Optional
+from datetime import datetime
+from utils.logger import logger
+from market_data import get_option_chain
+from trading.builder import build_straddle, manual_sync_trade_orders
+from trading.config_builder import build_with_config
+from trading.order_executor import get_order_executor
+from trading.trade_manager import create_trade_manager, get_trade_manager
+from trading.event_bus import get_event_bus, EventPriority
+from trading.trade_process import trade_process_worker_entry
+from models.state import state
+from background.tasks import broadcast_message, get_live_pnl_data, create_snapshot_for_trade
+from utils.helpers import get_ist_now
+from pydantic import BaseModel, Field
+import httpx
+import config
+
+# Import from models/schemas.py
+from models.schemas import (
+    StraddleRequest, ConfigBuildRequest, ConfigBuildResponse,
+    HealthResponse, APIResponse, OrderBookResponse, PositionsResponse,
+    StraddlesResponse, PnLResponse, OptionChainResponse
+)
+
+class PartialSquareOffRequest(BaseModel):
+    percentage: float = Field(..., gt=0, le=100, description="Percentage of the original position to square off.")
+
+router = APIRouter(prefix="/api")
+
+async def _trigger_and_get_snapshot(trade_uid: str) -> Optional[dict]:
+    """Triggers a snapshot and fetches it via HTTP, ensuring it's fresh."""
+    from background.tasks import trigger_snapshot_and_broadcast
+    
+    # 1. Trigger a high-priority snapshot computation
+    await trigger_snapshot_and_broadcast(trade_uid, bypass_debounce=True)
+    
+    # 2. Poll the snapshot service until we get a fresh snapshot
+    url = f"http://localhost:{getattr(config, 'SNAPSHOT_SERVICE_PORT', 8003)}/api/snapshots/{trade_uid}"
+    for _ in range(5): # Poll for up to 2.5 seconds
+        await asyncio.sleep(0.5)
+        try:
+            async with httpx.AsyncClient(timeout=1.0) as client:
+                resp = await client.get(url)
+                if resp.status_code == 200:
+                    return resp.json()
+        except Exception:
+            continue
+    return None
+
+@router.get("/snapshot/{trade_uid}")
+async def api_get_snapshot_proxy(trade_uid: str):
+    """Proxies a request to the snapshot service to get the latest data for a trade."""
+    snapshot_service_port = getattr(config, 'SNAPSHOT_SERVICE_PORT', 8003)
+    url = f"http://localhost:{snapshot_service_port}/api/snapshots/{trade_uid}"
+    try:
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            resp = await client.get(url)
+            if resp.status_code == 200:
+                return resp.json()
+            else:
+                # Return the error from the service as our own
+                raise HTTPException(status_code=resp.status_code, detail=f"Snapshot service error: {resp.text}")
+    except httpx.RequestError as e:
+        logger.error(f"Could not proxy request to snapshot service: {e}")
+        raise HTTPException(status_code=503, detail="Could not connect to the snapshot service.")
+
+
+
+@router.get("/health")
+async def health():
+    """Health check"""
+    from trading.event_bus import get_event_bus
+    event_bus = get_event_bus()
+    return {
+        "status": "ok",
+        "timestamp": datetime.now().isoformat(),
+        "db_status": "connected" if state.db else "disconnected",
+        "db_connected": state.db is not None,
+        "socket_connected": state.socket_connected,
+        "event_bus": "active" if event_bus else "inactive",
+        "cached_prices": len(state.prices),
+        "subscribed_tokens": len(state.subscribed_tokens),
+        "active_straddles": len(state.db.get_active_straddles()) if state.db else 0
+    }
+
+
+@router.get("/option-chain/{symbol}")
+async def api_get_option_chain(symbol: str, strike_range: int = 5):
+    """Get option chain with Greeks from cache."""
+    try:
+        # Serve directly from the cache populated by the background task
+        chain = state.option_chains.get(symbol.upper())
+        if chain:
+            return {'success': True, 'data': chain}
+        else:
+            # The API endpoint is now a pure consumer. It does not build the chain.
+            logger.warning(f"âš ï¸ Option chain for {symbol} not in cache for API request.")
+            return {'success': False, 'error': f'Option chain for {symbol.upper()} not available in cache. It may be building.'}
+    except Exception as e:
+        logger.error(f"Option chain API error: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return {'success': False, 'error': str(e)}
+
+
+@router.post("/straddle/sell")
+async def api_sell_straddle(request: StraddleRequest):
+    """Sell straddle - simple manual entry"""
+    try:
+        now = datetime.now()
+        timestamp = now.strftime("%d%m%y%H%M%S")
+        
+        logger.info(f"ðŸ“¥ API: Manual straddle sell request for {request.symbol}")
+        
+        # For manual trades, create a default config to pass to the builder.
+        # The builder will then persist this config and the worker process will use it.
+        default_config = {
+            "symbol": request.symbol, "size": request.lots, "entry_time": None, "exit_time": None,
+            "sl_bps": 14, "hedge_div": 57, "straddle_div": 4, "roll_straddle_div": 2.0,
+            "hedge_monitor_interval": 60.0, "sl_monitor_interval": 60.0, "roll_monitor_interval": 60.0,
+            "roll_flag_check_interval": 60.0, "hedge_frac": 1.0, "straddle_price_drop_trigger": 0.0,
+            "straddle_price_monitor_interval": 10.0, "hedge_start_time": None, "sl_start_time": None,
+            "roll_start_time": None,
+        }
+        if "SENSEX" in request.symbol.upper():
+            default_config['buy_buffer'] = 6
+            default_config['sell_buffer'] = 6
+        else:
+            default_config['buy_buffer'] = 2
+            default_config['sell_buffer'] = 2
+
+        build_result = await build_straddle(
+            symbol=request.symbol,
+            lots=request.lots,
+            trade_uid=None, # Let builder generate the robust suffixed UID
+            delta_neutral=request.delta_neutral,
+            trade_config=default_config
+        )
+        
+        if build_result and build_result.get('success'):
+            trade_uid = build_result['straddle_data']['trade_uid']
+            logger.info(f"âœ… Build process for manual trade {trade_uid} initiated successfully. Worker process will handle monitoring.")
+
+            await broadcast_message({
+                'type': 'straddle_placed',
+                'trade_uid': trade_uid,
+                'data': build_result,
+                'timestamp': now.isoformat()
+            })
+            
+            return {
+                'success': True,
+                'trade_uid': trade_uid,
+                'data': build_result,
+                'message': f'Straddle placed: {trade_uid}',
+                'timestamp': now.isoformat()
+            }
+        else:
+            return {
+                'success': False,
+                'error': 'Order placement failed',
+                'timestamp': now.isoformat()
+            }
+            
+    except Exception as e:
+        logger.error(f"âŒ API error: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return {
+            'success': False,
+            'error': str(e),
+            'timestamp': now.isoformat()
+        }
+
+
+@router.post("/straddle/config-build")
+async def api_config_build(request: ConfigBuildRequest):
+    """
+    Configuration-based automated build
+    
+    Features:
+    - Entry filters (IV, Straddle price)
+    - Time-based entry/exit
+    - Automated monitoring (SL, Hedge, Roll, Square-off)
+    - Event-driven execution
+    """
+    try:
+        logger.info("="*100)
+        logger.info("ðŸ“¥ API: Config-based build request")
+        logger.info(f"   Symbol: {request.symbol}")
+        logger.info(f"   Size: {request.size} lots")
+        logger.info(f"   Entry: {request.entry_time}, Exit: {request.exit_time}")
+        logger.info(f"   IDV: {request.idv}, Divisor: {request.idv_divisor}")
+        logger.info(f"   Straddle Filter: â‚¹{request.straddle_filter}")
+        logger.info(f"   SL BPS: {request.sl_bps}")
+        logger.info(f"   Buy/Sell Buffer: {request.buy_buffer}/{request.sell_buffer} ticks")
+        logger.info("="*100)
+        
+        # Convert to dict
+        config = request.dict()
+        
+        # --- FIX: Create a DB record immediately for visibility ---
+        loop = asyncio.get_event_loop()
+        now = get_ist_now()
+        
+        # Use entry_time for timestamp if available, otherwise current time
+        if request.entry_time:
+            try:
+                et = datetime.strptime(request.entry_time, "%H:%M:%S").time()
+                timestamp = datetime.combine(now.date(), et).strftime("%d%m%y%H%M%S")
+            except ValueError:
+                try:
+                    et = datetime.strptime(request.entry_time, "%H:%M").time()
+                    timestamp = datetime.combine(now.date(), et).strftime("%d%m%y%H%M%S")
+                except ValueError:
+                    timestamp = now.strftime("%d%m%y%H%M%S")
+        else:
+            timestamp = now.strftime("%d%m%y%H%M%S")
+            
+        symbol_upper = request.symbol.upper()
+        
+        # Generate a unique trade_uid
+        from trading.builder import SYMBOL_CONFIG as BUILDER_SYMBOL_CONFIG
+        SYMBOL_PREFIXES = { "NIFTY": "ny", "SENSEX": "sx", "BANKNIFTY": "bn", "FINNIFTY": "fn", "MIDCPNIFTY": "mc" }
+        sorted_keys = sorted(SYMBOL_PREFIXES.keys(), key=len, reverse=True)
+        prefix = next((SYMBOL_PREFIXES[key] for key in sorted_keys if key in symbol_upper), "cb")
+
+        base_trade_uid = f"{prefix}{timestamp}"
+        # Always start with 'a'
+        suffix_counter = 0
+        trade_uid = f"{base_trade_uid}{chr(ord('a') + suffix_counter)}"
+        
+        while await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid):
+            suffix_counter += 1
+            trade_uid = f"{base_trade_uid}{chr(ord('a') + suffix_counter)}"
+
+        # Create a 'monitors' object to match the live trade structure for UI consistency
+        monitors_config = {
+            'sl': {'sl_bps': request.sl_bps, 'start_time': request.sl_start_time, 'interval': request.sl_monitor_interval, 'running': False, 'sl_points': 0},
+            'hedge': {'hedge_div': request.hedge_div, 'straddle_div': request.straddle_div, 'start_time': request.hedge_start_time, 'interval': request.hedge_monitor_interval, 'running': False},
+            'roll': {'roll_straddle_div': request.roll_straddle_div, 'start_time': request.roll_start_time, 'interval': request.roll_monitor_interval, 'running': False},
+            'square_off': {'exit_time': request.exit_time, 'running': False}
+        }
+        
+        pending_trade_data = {
+            'trade_uid': trade_uid, 'straddle_id': trade_uid, 'symbol': request.symbol, 'status': 'PENDING',
+            'monitors': monitors_config, 'config': config, 'entry_timestamp': now.isoformat(), 'strike': 'N/A', 'ce_symbol': 'N/A', 'pe_symbol': 'N/A',
+            'lots': request.size, 'ce_quantity': 0, 'pe_quantity': 0, 'ce_token': None, 'pe_token': None, 'expiry': 'N/A'
+        }
+        await loop.run_in_executor(None, state.db.insert_straddle, pending_trade_data)
+        logger.info(f"âœ… Created PENDING trade record for {trade_uid}.")
+        # --- END FIX ---
+
+        # Start build task in background
+        async def build_task():
+            try:
+                # Pass the generated trade_uid to the builder
+                built_trade_uid = await build_with_config(config, trade_uid=trade_uid)
+                
+                if not built_trade_uid:
+                    # This means the build was not triggered (e.g., filters failed or time expired)
+                    if state.cancellation_flags.get(trade_uid):
+                        logger.info(f"Config build for {trade_uid} was cancelled by user. Updating status.")
+                        await loop.run_in_executor(None, state.db.update_straddle_status, trade_uid, 'CANCELLED')
+                        del state.cancellation_flags[trade_uid]
+                    else:
+                        # Check if the trade is already in PARTIAL status (meaning some orders were placed)
+                        current_trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+                        current_status = current_trade.get('status') if current_trade else 'UNKNOWN'
+                        
+                        if current_status == 'PARTIAL':
+                            logger.error(f"Build for {trade_uid} failed mid-execution but status is PARTIAL. Keeping status as PARTIAL.")
+                        else:
+                            logger.warning(f"âš ï¸  Config build for {trade_uid} did not execute. Updating status to FAILED_FILTER.")
+                            await loop.run_in_executor(None, state.db.update_straddle_status, trade_uid, 'FAILED_FILTER')
+                    logger.info(f"âœ… Config build for {trade_uid} completed and transitioned to worker process.")
+                    
+            except Exception as e:
+                logger.error(f"âŒ Build task error: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+        
+        # Start background task
+        asyncio.create_task(build_task())
+        
+        return {
+            'success': True,
+            'trade_uid': trade_uid,
+            'message': 'Config build scheduled. Trade record created.',
+            'status': 'PENDING',
+            'timestamp': datetime.now().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"âŒ Config build API error: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return {
+            'success': False,
+            'error': str(e),
+            'timestamp': datetime.now().isoformat()
+        }
+
+
+@router.get("/orders")
+async def api_get_orders():
+    """Get orders"""
+    try:
+        orders = state.db.get_todays_orders()
+        # Format datetime for JS
+        for order in orders:
+            dt_str = order.get('last_update_datetime') or order.get('order_generated_datetime')
+            if dt_str:
+                dt = None
+                try:
+                    # First, try the most robust and standard method
+                    dt = datetime.fromisoformat(dt_str.replace('Z', '+00:00'))
+                except (ValueError, TypeError):
+                    # If ISO format fails, try other common formats
+                    formats_to_try = [
+                        "%d-%m-%Y %H:%M:%S",        # 01-01-2024 15:30:00
+                        "%d-%b-%Y %H:%M:%S",        # 01-Jan-2024 15:30:00
+                        "%b %d %Y %H:%M:%S",        # Jan 01 2024 15:30:00
+                        "%d%b%Y %H:%M:%S",          # 01Jan2024 15:30:00
+                    ]
+                    for fmt in formats_to_try:
+                        try:
+                            dt = datetime.strptime(dt_str, fmt)
+                            break # Success
+                        except (ValueError, TypeError):
+                            continue # Try next format
+                
+                if dt:
+                    order['formatted_time'] = dt.isoformat()
+                else:
+                    logger.error(f"Date parse error for '{dt_str}': All formats failed.")
+                    order['formatted_time'] = dt_str # fallback
+        return {
+            'success': True,
+            'count': len(orders),
+            'orders': orders
+        }
+    except Exception as e:
+        logger.error(f"Get orders error: {e}")
+        return {'success': False, 'error': str(e)}
+
+
+@router.get("/straddles")
+async def api_get_straddles():
+    """Get straddles with live calculations"""
+    # --- FIX: Add a check to prevent DB access during shutdown ---
+    if not state.db:
+        logger.warning("DB access in /straddles skipped: database is not available (shutting down?).")
+        return {'success': True, 'count': 0, 'straddles': []}
+    # --- END FIX ---
+
+    try:
+        straddles_from_db = state.db.get_todays_straddles()
+        
+        response_straddles = []
+        for trade in straddles_from_db:
+            trade_uid = trade.get('straddle_id')
+            if not trade_uid:
+                continue
+
+            trade_status = str(trade.get('status', '')).strip().upper()
+
+            # If trade is closed, use stored data and don't fetch live snapshot
+            if trade_status.startswith('CLOSED'):
+                realized_pnl = trade.get('realized_pnl') or 0.0
+                # --- Calculate PnL per straddle unit for consistency ---
+                initial_ce_qty = trade.get('initial_ce_quantity', 0)
+                initial_pe_qty = trade.get('initial_pe_quantity', 0)
+                
+                # --- FIX: Add a fallback to the main quantity fields if initial quantities are missing ---
+                if initial_ce_qty == 0 and initial_pe_qty == 0:
+                    initial_ce_qty = trade.get('ce_quantity', 0)
+                    initial_pe_qty = trade.get('pe_quantity', 0)
+                # --- END FIX ---
+
+                # Ensure num_straddle_units is at least 1 to avoid division by zero if quantities are somehow 0
+                # for a trade that should have had positions.
+                num_straddle_units = (initial_ce_qty + initial_pe_qty) / 2.0
+                if num_straddle_units <= 0:
+                    num_straddle_units = 1 # Prevent division by zero for trades with no initial quantity data
+                pnl_per_straddle_calculated = realized_pnl / num_straddle_units
+
+                merged_trade = {
+                    **trade,
+                    'live_pnl': realized_pnl,  # Use stored PnL
+                    'unrealized_pnl': 0.0,
+                    'realized_pnl': realized_pnl,
+                    # The UI expects 'pnl_per_lot', so we map our per-straddle calculation to this key.
+                    'pnl_per_lot': pnl_per_straddle_calculated,
+                    'live_net_delta': 0, # It's closed, so delta is 0
+                    'net_gamma': 0,
+                    'net_theta': 0,
+                    'net_vega': 0,
+                    'live_positions': [], # No live positions
+                    'pts_out': 0,
+                    'points_allowed': 0,
+                    'monitors': None, # No active monitors
+                    'events': trade.get('events', []) # Keep existing events if any
+                }
+                response_straddles.append(merged_trade)
+                continue
+
+            # Get the live snapshot for this trade, which is the single source of truth
+            snapshot = state.trade_snapshots.get(trade_uid, {})
+
+            # --- AGGREGATION FOR SUMMARY VIEW ---
+            # Instead of using stale DB data, we derive the summary from the live snapshot.
+            live_positions = snapshot.get('live_positions', [])
+            summary_ce_qty = 0
+            summary_pe_qty = 0
+            unique_strikes = set()
+
+            if live_positions:
+                for pos in live_positions:
+                    # The snapshot 'quantity' is the net open quantity for that instrument.
+                    unique_strikes.add(pos['strike'])
+
+                    # Correctly calculate net short quantity. SELL is positive (short), BUY is negative (long).
+                    # Making the check case-insensitive and safer with .get() for added robustness.
+                    action = str(pos.get('action', '')).upper()
+                    signed_qty = pos.get('quantity', 0) if action == 'SELL' else -pos.get('quantity', 0)
+
+                    if str(pos.get('option_type', '')).upper() == 'CE':
+                        summary_ce_qty += signed_qty
+                    elif str(pos.get('option_type', '')).upper() == 'PE':
+                        summary_pe_qty += signed_qty
+            
+            # Determine a representative strike for display in the summary table.
+            if len(unique_strikes) > 1:
+                # For multi-strike positions (e.g., after a roll), show a range.
+                display_strike = f"{min(unique_strikes)}-{max(unique_strikes)}"
+            elif len(unique_strikes) == 1:
+                display_strike = str(list(unique_strikes)[0])
+            else:
+                # Fallback to the original strike if no live positions are found.
+                display_strike = trade.get('strike')
+            
+            # --- FIX: Sanitize float('inf') for JSON compatibility ---
+            points_allowed_from_snapshot = snapshot.get('points_allowed')
+            sanitized_points_allowed = None if points_allowed_from_snapshot == float('inf') else points_allowed_from_snapshot
+            # --- END FIX ---
+
+            merged_trade = {
+                **trade,
+                'strike': display_strike,
+                'ce_quantity': summary_ce_qty,
+                'pe_quantity': summary_pe_qty,  
+                'live_pnl': snapshot.get('total_pnl', 0.0),
+                'realized_pnl': snapshot.get('realized_pnl', 0.0),
+                'unrealized_pnl': snapshot.get('unrealized_pnl', 0.0),
+                'pnl_per_lot': snapshot.get('pnl_per_straddle', 0.0), # Use the new per-straddle value
+                'live_net_delta': snapshot.get('net_delta'),
+                'net_gamma': snapshot.get('net_gamma'),
+                'net_theta': snapshot.get('net_theta'),
+                'net_vega': snapshot.get('net_vega'),
+                'live_positions': snapshot.get('live_positions', []),
+                'pts_out': snapshot.get('pts_out'),
+                'points_allowed': sanitized_points_allowed,
+                'roll_trigger_price': snapshot.get('roll_trigger_price'),
+            }
+
+            # Add monitor and event bus data
+            manager = get_trade_manager(trade_uid)
+            event_bus = get_event_bus()
+
+            if manager:
+                live_config = trade.get('config', {})
+                merged_trade['monitors'] = {
+                    'sl': {
+                        'running': manager.sl_monitor.running,
+                        'interval': manager.sl_monitor.sl_monitor_interval,
+                        'sl_bps': manager.sl_monitor.sl_bps,
+                        'sl_points': manager.sl_monitor.sl_points,
+                        'start_time': live_config.get('sl_start_time') or "Trade Start",
+                    },
+                    'hedge': {
+                        'running': manager.hedge_monitor.running,
+                        'interval': manager.hedge_monitor.hedge_monitor_interval,
+                        'hedge_div': manager.hedge_monitor.hedge_div,
+                        'straddle_div': manager.hedge_monitor.straddle_div,
+                        'start_time': live_config.get('hedge_start_time') or "Trade Start",
+                    },
+                    'roll': {
+                        'running': manager.roll_monitor.running,
+                        'interval': manager.roll_monitor.roll_monitor_interval,
+                        'roll_straddle_div': manager.roll_monitor.roll_straddle_div,
+                        'start_time': live_config.get('roll_start_time') or "Trade Start",
+                    },
+                    'square_off': {
+                        'running': manager.square_off_monitor.running,
+                        'exit_time': manager.square_off_monitor.exit_time_str or "Not Set"
+                    }
+                }
+
+            if event_bus:
+                trade_events = event_bus.get_trade_events(trade_uid)
+                merged_trade['events'] = [
+                    {'timestamp': evt.timestamp.strftime('%H:%M:%S'), 'type': evt.event_type, 'priority': EventPriority(evt.priority).name}
+                    for evt in reversed(trade_events[-5:])  # latest 5
+                ]
+            
+            response_straddles.append(merged_trade)
+
+        return {
+            'success': True,
+            'count': len(response_straddles),
+            'straddles': response_straddles
+        }
+    except Exception as e:
+        logger.error(f"Get straddles error: {e}", exc_info=True)
+        return {'success': False, 'error': str(e)}
+
+
+@router.get("/straddles/active")
+async def api_get_active_straddles():
+    """Get active straddles"""
+    try:
+        straddles = state.db.get_active_straddles()
+        return {
+            'success': True,
+            'count': len(straddles),
+            'straddles': straddles
+        }
+    except Exception as e:
+        logger.error(f"Get active straddles error: {e}")
+        return {'success': False, 'error': str(e)}
+
+
+@router.get("/pnl")
+async def api_get_pnl():
+    """Get live PnL"""
+    try:
+        pnl = get_live_pnl_data()
+        return {
+            'success': True,
+            'data': pnl,
+            'timestamp': datetime.now().isoformat()
+        }
+    except Exception as e:
+        logger.error(f"Get PnL error: {e}")
+        return {'success': False, 'error': str(e)}
+
+
+@router.post("/straddle/square-off/{trade_uid}", tags=["Straddle Actions"])
+async def api_square_off_straddle(trade_uid: str):
+    """Manual square-off"""
+    try:
+        event_bus = get_event_bus()
+        if not event_bus:
+            raise HTTPException(status_code=503, detail="Event bus not available.")
+
+        trade = state.db.get_straddle_by_id(trade_uid)
+        if not trade:
+            raise HTTPException(status_code=404, detail=f"Trade {trade_uid} not found.")
+
+        # Allow square-off for most non-closed statuses
+        trade_status = trade.get('status')
+        if trade_status.startswith('CLOSED'):
+             raise HTTPException(status_code=400, detail=f"Trade {trade_uid} is already closed.")
+
+        logger.info(f"ðŸ“¥ API: Manual SQUARE-OFF request for {trade_uid}")
+
+        await event_bus.emit(
+            event_type="square_off_needed",
+            trade_uid=trade_uid,
+            priority=EventPriority.SQUARE_OFF,
+            data={'manual_trigger': True, 'reason': 'Manual square-off from API'}
+        )
+
+        return {
+            'success': True,
+            'message': f'Manual square-off for {trade_uid} has been queued.'
+        }
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Square-off API error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/straddle/partial-square-off/{trade_uid}", tags=["Straddle Actions"])
+async def api_partial_square_off_straddle(trade_uid: str, request: PartialSquareOffRequest):
+    """Manual partial square-off of a percentage of the current position."""
+    try:
+        event_bus = get_event_bus()
+        if not event_bus:
+            raise HTTPException(status_code=503, detail="Event bus not available.")
+
+        # Check if trade is active
+        trade = state.db.get_straddle_by_id(trade_uid)
+        if not trade or trade.get('status') != 'ACTIVE':
+            raise HTTPException(status_code=404, detail=f"Trade {trade_uid} not found or not active.")
+
+        logger.info(f"ðŸ“¥ API: Partial square-off request for {trade_uid} ({request.percentage}%)")
+
+        # Emit event to the bus
+        await event_bus.emit(
+            event_type="partial_square_off_needed",
+            trade_uid=trade_uid,
+            priority=EventPriority.SQUARE_OFF, # Same priority as full square-off
+            data={'percentage': request.percentage}
+        )
+
+        return {
+            'success': True,
+            'message': f'Partial square-off request for {request.percentage}% of {trade_uid} has been queued.'
+        }
+            
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Partial square-off API error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/straddle/manual-hedge/{trade_uid}", tags=["Straddle Actions"])
+async def api_manual_hedge(trade_uid: str):
+    """Manually triggers a hedge action by directly queueing an event."""
+    try:
+        event_bus = get_event_bus()
+        if not event_bus:
+            raise HTTPException(status_code=503, detail="Event bus not available.")
+
+        trade = state.db.get_straddle_by_id(trade_uid)
+        if not trade:
+            raise HTTPException(status_code=404, detail=f"Trade {trade_uid} not found.")
+        
+        trade_status = trade.get('status')
+        if trade_status not in ['ACTIVE', 'PARTIAL-SQF']:
+            raise HTTPException(status_code=400, detail=f"Trade {trade_uid} is not in a hedgeable state (status: {trade_status}).")
+
+        logger.info(f"ðŸ“¥ API: Manual HEDGE EXECUTION request for {trade_uid}")
+
+        # Create a fresh snapshot to get the current delta
+        snapshot = await _trigger_and_get_snapshot(trade_uid)
+        if not snapshot:
+            raise HTTPException(status_code=500, detail=f"Could not get fresh snapshot for {trade_uid} after triggering.")
+
+        net_delta = snapshot.get('net_delta', 0.0)
+
+        if abs(net_delta) < 1.0:
+            return {
+                'success': True,
+                'message': f'Manual hedge for {trade_uid} skipped: Net delta ({net_delta:.2f}) is negligible.'
+            }
+
+        target_delta_reduction = -net_delta
+        
+        hedge_params = {
+            "net_delta": net_delta,
+            "target_delta_reduction": target_delta_reduction,
+            "trigger_time": get_ist_now(),
+            "manual_trigger": True,
+            "atm_strike": snapshot.get('strike')
+        }
+        
+        await event_bus.emit(
+            event_type="hedge_needed",
+            trade_uid=trade_uid,
+            priority=EventPriority.HEDGE,
+            data=hedge_params
+        )
+
+        return {
+            'success': True,
+            'message': f'Manual hedge for {trade_uid} has been queued. Target Delta Reduction: {target_delta_reduction:.2f}'
+        }
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Manual hedge API error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/straddle/manual-roll/{trade_uid}", tags=["Straddle Actions"])
+async def api_manual_roll(trade_uid: str):
+    """Manually triggers a roll action by directly queueing an event."""
+    try:
+        event_bus = get_event_bus()
+        if not event_bus:
+            raise HTTPException(status_code=503, detail="Event bus not available.")
+
+        trade = state.db.get_straddle_by_id(trade_uid)
+        if not trade or trade.get('status') != 'ACTIVE':
+            raise HTTPException(status_code=400, detail=f"Trade {trade_uid} is not active.")
+
+        logger.info(f"ðŸ“¥ API: Manual ROLL EXECUTION request for {trade_uid}")
+
+        # Emit the event directly to the bus. The handler will do the work.
+        await event_bus.emit(
+            event_type="roll_needed",
+            trade_uid=trade_uid,
+            priority=EventPriority.ROLL,
+            data={'manual_trigger': True}
+        )
+
+        return {
+            'success': True,
+            'message': f'Manual roll for {trade_uid} has been queued.'
+        }
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Manual roll API error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/straddle/manual-verify/{trade_uid}", tags=["Straddle Actions"])
+async def api_manual_verify(trade_uid: str):
+    """Manually triggers a full verification and sync for a given trade."""
+    try:
+        logger.info(f"ðŸ“¥ API: Manual verification request for {trade_uid}")
+        result = await manual_sync_trade_orders(trade_uid)
+        
+        if result and result.get('success'):
+            return {
+                'success': True,
+                'message': result.get('message', 'Manual verification completed.')
+            }
+        else:
+            error_msg = result.get('error', 'Manual verification failed.')
+            raise HTTPException(status_code=500, detail=error_msg)
+
+    except Exception as e:
+        logger.error(f"Manual verification API error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/diagnostics/parity-check", tags=["Diagnostics"])
+async def api_check_parity():
+    """
+    Compares the broker's order book with the local database for ALL detected trades.
+    Returns a report of discrepancies between DB quantity and Broker Net quantity.
+    """
+    logger.info("ðŸ” DIAGNOSTICS: Starting full parity check...")
+    executor = get_order_executor()
+    if not executor or not executor.xt_i:
+        raise HTTPException(status_code=503, detail="Order Executor/XTS Client not initialized")
+
+    loop = asyncio.get_event_loop()
+
+    # 1. Fetch Broker Order Book
+    try:
+        if executor.client_id:
+            response = await loop.run_in_executor(None, lambda: executor.xt_i.get_order_book(clientID=executor.client_id))
+        else:
+            response = await loop.run_in_executor(None, executor.xt_i.get_order_book)
+    except Exception as e:
+        logger.error(f"Failed to fetch order book: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+    if not response or response.get('type') != 'success':
+        raise HTTPException(status_code=500, detail=f"Broker error: {response}")
+
+    broker_orders = response.get('result', [])
+    logger.info(f"ðŸ” Fetched {len(broker_orders)} orders from broker.")
+
+    # 2. Fetch Local DB Data
+    db_straddles_all = await loop.run_in_executor(None, state.db.get_todays_straddles)
+    db_straddles_map = {s['trade_uid']: s for s in db_straddles_all}
+
+    # 3. Group Broker Orders by Trade UID
+    broker_map = defaultdict(lambda: {'orders': []})
+    
+    # Regex matches standard UIDs: prefix(2) + 12 digits + suffix(1) (e.g., ny240724100000a)
+    uid_pattern = re.compile(r'((?:ny|sx|bn|fn|mc)\d{12}[a-z])')
+
+    for order in broker_orders:
+        ouid = order.get('OrderUniqueIdentifier', '')
+        trade_uid = None
+
+        # Extract UID from OrderUniqueIdentifier
+        if ouid:
+            match = uid_pattern.search(ouid)
+            if match:
+                trade_uid = match.group(1)
+        
+        # If valid trade_uid found, add to map
+        if trade_uid:
+            broker_map[trade_uid]['orders'].append(order)
+
+    # 4. Compare
+    discrepancies = []
+    all_uids = set(broker_map.keys()) | set(db_straddles_map.keys())
+    
+    for uid in all_uids:
+        b_data = broker_map.get(uid, {'orders': []})
+        d_data = db_straddles_map.get(uid, {})
+
+        # -- DB State --
+        d_ce_qty = d_data.get('ce_quantity', 0)
+        d_pe_qty = d_data.get('pe_quantity', 0)
+        d_status = d_data.get('status', 'NOT_IN_DB')
+        ce_token = int(d_data.get('ce_token') or 0)
+        pe_token = int(d_data.get('pe_token') or 0)
+
+        # -- Broker State (Calculate Net Open) --
+        net_ce = 0
+        net_pe = 0
+        
+        for order in b_data['orders']:
+            status = str(order.get('OrderStatus', '')).upper()
+            if status not in ['FILLED', 'COMPLETE', 'TRADED', 'EXECUTED']:
+                continue
+            
+            qty = int(order.get('CumulativeQuantity') or order.get('FilledQty') or 0)
+            side = str(order.get('OrderSide', '')).upper()
+            token = int(order.get('ExchangeInstrumentID') or 0)
+
+            # Sign: SELL adds to Short Position (+), BUY removes from Short Position (-)
+            signed_qty = qty if side == 'SELL' else -qty
+
+            if token == ce_token and ce_token != 0:
+                net_ce += signed_qty
+            elif token == pe_token and pe_token != 0:
+                net_pe += signed_qty
+            # Note: We ignore tokens that don't match current DB tokens (e.g. previous rolls)
+            # strictly for the purpose of checking current open position parity.
+
+        diff_ce = d_ce_qty - net_ce
+        diff_pe = d_pe_qty - net_pe
+
+        # If there is a mismatch, record it
+        if diff_ce != 0 or diff_pe != 0:
+            discrepancies.append({
+                'trade_uid': uid,
+                'status': d_status,
+                'db_ce': d_ce_qty,
+                'broker_ce': net_ce,
+                'diff_ce': diff_ce,
+                'db_pe': d_pe_qty,
+                'broker_pe': net_pe,
+                'diff_pe': diff_pe
+            })
+
+    return {
+        'success': True,
+        'total_trades_checked': len(all_uids),
+        'discrepancies': discrepancies
+    }
+
+@router.post("/straddle/cancel-action/{trade_uid}", tags=["Straddle Actions"])
+async def api_cancel_action(trade_uid: str):
+    """Sets a flag to cancel an ongoing long-running action for a trade."""
+    try:
+        trade = state.db.get_straddle_by_id(trade_uid)
+        if not trade:
+            raise HTTPException(status_code=404, detail=f"Trade {trade_uid} not found.")
+
+        # Set the cancellation flag. The running task will check this flag.
+        if not hasattr(state, 'cancellation_flags'):
+            state.cancellation_flags = {}
+        state.cancellation_flags[trade_uid] = True
+
+        logger.warning(f"ðŸ›‘ API: User requested to CANCEL ongoing action for {trade_uid}")
+
+        return {
+            'success': True,
+            'message': f'Cancellation request for {trade_uid} has been sent. The task will stop at the next checkpoint.'
+        }
+    except HTTPException as e:
+        raise e
+    except Exception as e:
+        logger.error(f"Cancel action API error: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+async def get_positions() -> list:
+    """Helper to get broker positions asynchronously."""
+    client = getattr(state, 'xt_i', None)
+    if not client:
+        raise Exception("Interactive client not initialized")
+
+    loop = asyncio.get_event_loop()
+    # Run the synchronous SDK call in a thread pool to avoid blocking
+    response = await loop.run_in_executor(None, client.get_position_daywise)
+
+    if response and response.get('type') == 'success':
+        result = response.get('result', {})
+        if isinstance(result, dict):
+            return result.get('positionList', []) or result.get('PositionList', [])
+        elif isinstance(result, list):
+            return result
+    logger.error(f"Failed to get positions: {response}")
+    return []
+
+@router.get("/positions")
+async def api_get_positions():
+    """Get broker positions"""
+    try:
+        positions = await get_positions()
+        return {
+            'success': True,
+            'count': len(positions),
+            'positions': positions
+        }
+    except Exception as e:
+        logger.error(f"Get positions error: {e}")
+        return {'success': False, 'error': str(e)}
+

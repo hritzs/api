@@ -1,0 +1,115 @@
+
+============================================================
+  RECONCILER — started at 2026-05-04 09:14:23
+============================================================
+
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260504.log
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 🚀 STARTING ORDER RECONCILIATION SERVICE (PROCESS 3)
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ Database initialized
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ DB, executor, OrderSHM initialized
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 📢 ZMQ PUB bound to tcp://*:5564
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 📬 ZMQ PULL bound to tcp://*:5565
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ✅ ORDER RECONCILER READY
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO]    PUB  port (fills signal): 5564
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO]    PULL port (job inbox):     5565
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO]    HEALTH REQ port:           5568
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ▶ [reconciliation_loop] Starting
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 🔄 Reconciliation loop started (2s interval)
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ▶ [job_receiver] Starting
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 📬 Job receiver listening on port 5565
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ▶ [health_loop] Starting
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ▶ [health_check_handler] Starting
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 🩺 Health check responder listening on tcp://*:5568
+[2026-05-04 09:14:26] [OUT] 2026-05-04 09:14:26 [INFO] ✅ Reconciler: XTS Interactive instance ready
+[2026-05-04 09:14:54] [OUT] 2026-05-04 09:14:54 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:15:24] [OUT] 2026-05-04 09:15:24 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:15:54] [OUT] 2026-05-04 09:15:54 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:16:03] [OUT] 2026-05-04 09:16:03 [INFO] 🛑 Reconciliation loop cancelled
+[2026-05-04 09:16:03] [OUT] 2026-05-04 09:16:03 [WARNING] ⚠ [reconciliation_loop] Exited without error — restarting in 1.0s
+[2026-05-04 09:16:03] [OUT] 2026-05-04 09:16:03 [INFO] 📬 Job receiver cancelled
+[2026-05-04 09:16:03] [OUT] 2026-05-04 09:16:03 [WARNING] ⚠ [job_receiver] Exited without error — restarting in 1.0s
+
+[2026-05-04 09:16:05] [SYSTEM] Process terminated.
+
+============================================================
+  RECONCILER — started at 2026-05-04 09:16:12
+============================================================
+
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260504.log
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 🚀 STARTING ORDER RECONCILIATION SERVICE (PROCESS 3)
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ✅ Database initialized
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ✅ DB, executor, OrderSHM initialized
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 📢 ZMQ PUB bound to tcp://*:5564
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 📬 ZMQ PULL bound to tcp://*:5565
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ✅ ORDER RECONCILER READY
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO]    PUB  port (fills signal): 5564
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO]    PULL port (job inbox):     5565
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO]    HEALTH REQ port:           5568
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ================================================================================
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ▶ [reconciliation_loop] Starting
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 🔄 Reconciliation loop started (2s interval)
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] ▶ [job_receiver] Starting
+[2026-05-04 09:16:12] [OUT] 2026-05-04 09:16:12 [INFO] 📬 Job receiver listening on port 5565
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ▶ [health_loop] Starting
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ▶ [health_check_handler] Starting
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 🩺 Health check responder listening on tcp://*:5568
+[2026-05-04 09:16:15] [OUT] 2026-05-04 09:16:15 [INFO] ✅ Reconciler: XTS Interactive instance ready
+[2026-05-04 09:16:43] [OUT] 2026-05-04 09:16:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:17:13] [OUT] 2026-05-04 09:17:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:17:43] [OUT] 2026-05-04 09:17:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:18:13] [OUT] 2026-05-04 09:18:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:18:43] [OUT] 2026-05-04 09:18:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:19:13] [OUT] 2026-05-04 09:19:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:19:43] [OUT] 2026-05-04 09:19:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:20:13] [OUT] 2026-05-04 09:20:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:20:43] [OUT] 2026-05-04 09:20:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:21:13] [OUT] 2026-05-04 09:21:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:21:43] [OUT] 2026-05-04 09:21:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:22:13] [OUT] 2026-05-04 09:22:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:22:43] [OUT] 2026-05-04 09:22:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:23:13] [OUT] 2026-05-04 09:23:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:23:43] [OUT] 2026-05-04 09:23:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:24:13] [OUT] 2026-05-04 09:24:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:24:43] [OUT] 2026-05-04 09:24:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:25:13] [OUT] 2026-05-04 09:25:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:25:43] [OUT] 2026-05-04 09:25:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:26:13] [OUT] 2026-05-04 09:26:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:26:43] [OUT] 2026-05-04 09:26:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:27:13] [OUT] 2026-05-04 09:27:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:27:43] [OUT] 2026-05-04 09:27:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:28:13] [OUT] 2026-05-04 09:28:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:28:43] [OUT] 2026-05-04 09:28:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:29:13] [OUT] 2026-05-04 09:29:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:29:43] [OUT] 2026-05-04 09:29:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:30:13] [OUT] 2026-05-04 09:30:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:30:43] [OUT] 2026-05-04 09:30:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:31:13] [OUT] 2026-05-04 09:31:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:31:43] [OUT] 2026-05-04 09:31:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:32:13] [OUT] 2026-05-04 09:32:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:32:43] [OUT] 2026-05-04 09:32:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:33:13] [OUT] 2026-05-04 09:33:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:33:43] [OUT] 2026-05-04 09:33:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:34:13] [OUT] 2026-05-04 09:34:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:34:43] [OUT] 2026-05-04 09:34:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:35:13] [OUT] 2026-05-04 09:35:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-04 09:35:17] [OUT] 2026-05-04 09:35:17 [INFO] 🛑 Reconciliation loop cancelled
+[2026-05-04 09:35:17] [OUT] 2026-05-04 09:35:17 [WARNING] ⚠ [reconciliation_loop] Exited without error — restarting in 1.0s
+[2026-05-04 09:35:17] [OUT] 2026-05-04 09:35:17 [INFO] 📬 Job receiver cancelled
+[2026-05-04 09:35:17] [OUT] 2026-05-04 09:35:17 [WARNING] ⚠ [job_receiver] Exited without error — restarting in 1.0s
+[2026-05-04 09:35:17] [OUT] 2026-05-04 09:35:17 [INFO] ⏹ [health_loop] Cancelled — stopping
+[2026-05-04 09:35:17] [OUT] 2026-05-04 09:35:17 [INFO] ⏹ [health_check_handler] Cancelled — stopping
+
+[2026-05-04 09:35:20] [SYSTEM] Process terminated.

@@ -1,0 +1,656 @@
+
+============================================================
+  RECONCILER — started at 2026-05-12 09:06:28
+============================================================
+
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ================================================================================
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260512.log
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ================================================================================
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ================================================================================
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 🚀 STARTING ORDER RECONCILIATION SERVICE (PROCESS 3)
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ================================================================================
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ✅ Database initialized
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ✅ DB, executor, OrderSHM initialized
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 📢 ZMQ PUB bound to tcp://*:5564
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 📬 ZMQ PULL bound to tcp://*:5565
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ================================================================================
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ✅ ORDER RECONCILER READY
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO]    PUB  port (fills signal): 5564
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO]    PULL port (job inbox):     5565
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO]    HEALTH REQ port:           5568
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ================================================================================
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ▶ [reconciliation_loop] Starting
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 🔄 Reconciliation loop started (2s interval)
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ▶ [job_receiver] Starting
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 📬 Job receiver listening on port 5565
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ▶ [health_loop] Starting
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] ▶ [health_check_handler] Starting
+[2026-05-12 09:06:29] [OUT] 2026-05-12 09:06:29 [INFO] 🩺 Health check responder listening on tcp://*:5568
+[2026-05-12 09:06:31] [OUT] 2026-05-12 09:06:31 [INFO] ✅ Reconciler: XTS Interactive instance ready
+[2026-05-12 09:06:59] [OUT] 2026-05-12 09:06:59 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:07:29] [OUT] 2026-05-12 09:07:29 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:07:59] [OUT] 2026-05-12 09:07:59 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:08:29] [OUT] 2026-05-12 09:08:29 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:08:59] [OUT] 2026-05-12 09:08:59 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:09:29] [OUT] 2026-05-12 09:09:29 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:09:59] [OUT] 2026-05-12 09:09:59 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:10:29] [OUT] 2026-05-12 09:10:29 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:10:59] [OUT] 2026-05-12 09:10:59 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:11:29] [OUT] 2026-05-12 09:11:29 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:11:43] [OUT] 2026-05-12 09:11:43 [INFO] 🛑 Reconciliation loop cancelled
+
+[2026-05-12 09:11:46] [SYSTEM] Process terminated.
+
+============================================================
+  RECONCILER — started at 2026-05-12 09:14:06
+============================================================
+
+[2026-05-12 09:14:06] [OUT] 2026-05-12 09:14:06 [INFO] ================================================================================
+[2026-05-12 09:14:06] [OUT] 2026-05-12 09:14:06 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260512.log
+[2026-05-12 09:14:06] [OUT] 2026-05-12 09:14:06 [INFO] ================================================================================
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ================================================================================
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 🚀 STARTING ORDER RECONCILIATION SERVICE (PROCESS 3)
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ================================================================================
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ✅ Database initialized
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ✅ DB, executor, OrderSHM initialized
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 📢 ZMQ PUB bound to tcp://*:5564
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 📬 ZMQ PULL bound to tcp://*:5565
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ================================================================================
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ✅ ORDER RECONCILER READY
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO]    PUB  port (fills signal): 5564
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO]    PULL port (job inbox):     5565
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO]    HEALTH REQ port:           5568
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ================================================================================
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ▶ [reconciliation_loop] Starting
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 🔄 Reconciliation loop started (2s interval)
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ▶ [job_receiver] Starting
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 📬 Job receiver listening on port 5565
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ▶ [health_loop] Starting
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] ▶ [health_check_handler] Starting
+[2026-05-12 09:14:07] [OUT] 2026-05-12 09:14:07 [INFO] 🩺 Health check responder listening on tcp://*:5568
+[2026-05-12 09:14:09] [OUT] 2026-05-12 09:14:09 [INFO] ✅ Reconciler: XTS Interactive instance ready
+[2026-05-12 09:14:37] [OUT] 2026-05-12 09:14:37 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:15:07] [OUT] 2026-05-12 09:15:07 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:15:08] [OUT] 2026-05-12 09:15:08 [INFO] 🛑 Reconciliation loop cancelled
+[2026-05-12 09:15:08] [OUT] 2026-05-12 09:15:08 [WARNING] ⚠ [reconciliation_loop] Exited without error — restarting in 1.0s
+[2026-05-12 09:15:08] [OUT] 2026-05-12 09:15:08 [INFO] 📬 Job receiver cancelled
+[2026-05-12 09:15:08] [OUT] 2026-05-12 09:15:08 [WARNING] ⚠ [job_receiver] Exited without error — restarting in 1.0s
+[2026-05-12 09:15:08] [OUT] 2026-05-12 09:15:08 [INFO] ⏹ [health_loop] Cancelled — stopping
+[2026-05-12 09:15:08] [OUT] 2026-05-12 09:15:08 [INFO] ⏹ [health_check_handler] Cancelled — stopping
+
+[2026-05-12 09:15:11] [SYSTEM] Process terminated.
+
+============================================================
+  RECONCILER — started at 2026-05-12 09:15:18
+============================================================
+
+[2026-05-12 09:15:18] [OUT] 2026-05-12 09:15:18 [INFO] ================================================================================
+[2026-05-12 09:15:18] [OUT] 2026-05-12 09:15:18 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260512.log
+[2026-05-12 09:15:18] [OUT] 2026-05-12 09:15:18 [INFO] ================================================================================
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ================================================================================
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 🚀 STARTING ORDER RECONCILIATION SERVICE (PROCESS 3)
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ================================================================================
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ✅ Database initialized
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ✅ DB, executor, OrderSHM initialized
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 📢 ZMQ PUB bound to tcp://*:5564
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 📬 ZMQ PULL bound to tcp://*:5565
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ================================================================================
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ✅ ORDER RECONCILER READY
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO]    PUB  port (fills signal): 5564
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO]    PULL port (job inbox):     5565
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO]    HEALTH REQ port:           5568
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ================================================================================
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ▶ [reconciliation_loop] Starting
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 🔄 Reconciliation loop started (2s interval)
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ▶ [job_receiver] Starting
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 📬 Job receiver listening on port 5565
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ▶ [health_loop] Starting
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] ▶ [health_check_handler] Starting
+[2026-05-12 09:15:19] [OUT] 2026-05-12 09:15:19 [INFO] 🩺 Health check responder listening on tcp://*:5568
+[2026-05-12 09:15:21] [OUT] 2026-05-12 09:15:21 [INFO] ✅ Reconciler: XTS Interactive instance ready
+[2026-05-12 09:15:49] [OUT] 2026-05-12 09:15:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:16:19] [OUT] 2026-05-12 09:16:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:16:49] [OUT] 2026-05-12 09:16:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:17:19] [OUT] 2026-05-12 09:17:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:17:49] [OUT] 2026-05-12 09:17:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:18:19] [OUT] 2026-05-12 09:18:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:18:49] [OUT] 2026-05-12 09:18:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:19:19] [OUT] 2026-05-12 09:19:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:19:49] [OUT] 2026-05-12 09:19:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:20:19] [OUT] 2026-05-12 09:20:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:20:49] [OUT] 2026-05-12 09:20:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:21:19] [OUT] 2026-05-12 09:21:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:21:49] [OUT] 2026-05-12 09:21:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:22:19] [OUT] 2026-05-12 09:22:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:22:49] [OUT] 2026-05-12 09:22:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:23:19] [OUT] 2026-05-12 09:23:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:23:49] [OUT] 2026-05-12 09:23:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:24:19] [OUT] 2026-05-12 09:24:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:24:49] [OUT] 2026-05-12 09:24:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:25:19] [OUT] 2026-05-12 09:25:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:25:49] [OUT] 2026-05-12 09:25:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:26:19] [OUT] 2026-05-12 09:26:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:26:49] [OUT] 2026-05-12 09:26:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:27:19] [OUT] 2026-05-12 09:27:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:27:49] [OUT] 2026-05-12 09:27:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:28:19] [OUT] 2026-05-12 09:28:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:28:49] [OUT] 2026-05-12 09:28:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:29:19] [OUT] 2026-05-12 09:29:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:29:49] [OUT] 2026-05-12 09:29:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:30:19] [OUT] 2026-05-12 09:30:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:30:49] [OUT] 2026-05-12 09:30:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:31:19] [OUT] 2026-05-12 09:31:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:31:49] [OUT] 2026-05-12 09:31:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:32:19] [OUT] 2026-05-12 09:32:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:32:49] [OUT] 2026-05-12 09:32:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:33:19] [OUT] 2026-05-12 09:33:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:33:49] [OUT] 2026-05-12 09:33:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:34:19] [OUT] 2026-05-12 09:34:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:34:49] [OUT] 2026-05-12 09:34:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:35:19] [OUT] 2026-05-12 09:35:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:35:49] [OUT] 2026-05-12 09:35:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:36:19] [OUT] 2026-05-12 09:36:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:36:49] [OUT] 2026-05-12 09:36:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:37:19] [OUT] 2026-05-12 09:37:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:37:49] [OUT] 2026-05-12 09:37:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:38:19] [OUT] 2026-05-12 09:38:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:38:49] [OUT] 2026-05-12 09:38:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:39:19] [OUT] 2026-05-12 09:39:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:39:49] [OUT] 2026-05-12 09:39:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:40:19] [OUT] 2026-05-12 09:40:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:40:49] [OUT] 2026-05-12 09:40:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:41:19] [OUT] 2026-05-12 09:41:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:41:49] [OUT] 2026-05-12 09:41:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:42:19] [OUT] 2026-05-12 09:42:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:42:49] [OUT] 2026-05-12 09:42:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:43:19] [OUT] 2026-05-12 09:43:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:43:49] [OUT] 2026-05-12 09:43:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:44:19] [OUT] 2026-05-12 09:44:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:44:49] [OUT] 2026-05-12 09:44:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:45:19] [OUT] 2026-05-12 09:45:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:45:49] [OUT] 2026-05-12 09:45:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:46:19] [OUT] 2026-05-12 09:46:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:46:49] [OUT] 2026-05-12 09:46:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:47:19] [OUT] 2026-05-12 09:47:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:47:49] [OUT] 2026-05-12 09:47:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:48:19] [OUT] 2026-05-12 09:48:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:48:49] [OUT] 2026-05-12 09:48:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:49:19] [OUT] 2026-05-12 09:49:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:49:49] [OUT] 2026-05-12 09:49:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:50:19] [OUT] 2026-05-12 09:50:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:50:49] [OUT] 2026-05-12 09:50:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:51:19] [OUT] 2026-05-12 09:51:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:51:49] [OUT] 2026-05-12 09:51:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:52:19] [OUT] 2026-05-12 09:52:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:52:49] [OUT] 2026-05-12 09:52:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:53:19] [OUT] 2026-05-12 09:53:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:53:49] [OUT] 2026-05-12 09:53:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:54:19] [OUT] 2026-05-12 09:54:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:54:49] [OUT] 2026-05-12 09:54:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:55:19] [OUT] 2026-05-12 09:55:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:55:49] [OUT] 2026-05-12 09:55:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:56:19] [OUT] 2026-05-12 09:56:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:56:49] [OUT] 2026-05-12 09:56:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:57:19] [OUT] 2026-05-12 09:57:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:57:49] [OUT] 2026-05-12 09:57:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:58:19] [OUT] 2026-05-12 09:58:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:58:49] [OUT] 2026-05-12 09:58:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:59:19] [OUT] 2026-05-12 09:59:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 09:59:49] [OUT] 2026-05-12 09:59:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:00:19] [OUT] 2026-05-12 10:00:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:00:49] [OUT] 2026-05-12 10:00:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:01:19] [OUT] 2026-05-12 10:01:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:01:49] [OUT] 2026-05-12 10:01:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:02:19] [OUT] 2026-05-12 10:02:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:02:49] [OUT] 2026-05-12 10:02:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:03:19] [OUT] 2026-05-12 10:03:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:03:49] [OUT] 2026-05-12 10:03:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:04:19] [OUT] 2026-05-12 10:04:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:04:49] [OUT] 2026-05-12 10:04:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:05:19] [OUT] 2026-05-12 10:05:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:05:49] [OUT] 2026-05-12 10:05:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:06:19] [OUT] 2026-05-12 10:06:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:06:49] [OUT] 2026-05-12 10:06:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:07:19] [OUT] 2026-05-12 10:07:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:07:49] [OUT] 2026-05-12 10:07:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:08:19] [OUT] 2026-05-12 10:08:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:08:49] [OUT] 2026-05-12 10:08:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:09:19] [OUT] 2026-05-12 10:09:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:09:49] [OUT] 2026-05-12 10:09:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:10:19] [OUT] 2026-05-12 10:10:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:10:49] [OUT] 2026-05-12 10:10:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:11:19] [OUT] 2026-05-12 10:11:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:11:49] [OUT] 2026-05-12 10:11:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:12:19] [OUT] 2026-05-12 10:12:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:12:49] [OUT] 2026-05-12 10:12:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:13:19] [OUT] 2026-05-12 10:13:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:13:49] [OUT] 2026-05-12 10:13:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:14:19] [OUT] 2026-05-12 10:14:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:14:49] [OUT] 2026-05-12 10:14:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:15:19] [OUT] 2026-05-12 10:15:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:15:49] [OUT] 2026-05-12 10:15:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:16:19] [OUT] 2026-05-12 10:16:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:16:49] [OUT] 2026-05-12 10:16:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:17:19] [OUT] 2026-05-12 10:17:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:17:49] [OUT] 2026-05-12 10:17:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:18:19] [OUT] 2026-05-12 10:18:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:18:49] [OUT] 2026-05-12 10:18:49 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:19:19] [OUT] 2026-05-12 10:19:19 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:19:32] [OUT] 2026-05-12 10:19:32 [INFO] 🛑 Reconciliation loop cancelled
+[2026-05-12 10:19:32] [OUT] 2026-05-12 10:19:32 [WARNING] ⚠ [reconciliation_loop] Exited without error — restarting in 1.0s
+[2026-05-12 10:19:32] [OUT] 2026-05-12 10:19:32 [INFO] 📬 Job receiver cancelled
+[2026-05-12 10:19:32] [OUT] 2026-05-12 10:19:32 [WARNING] ⚠ [job_receiver] Exited without error — restarting in 1.0s
+[2026-05-12 10:19:32] [OUT] 2026-05-12 10:19:32 [INFO] ⏹ [health_loop] Cancelled — stopping
+
+[2026-05-12 10:19:34] [SYSTEM] Process terminated.
+
+============================================================
+  RECONCILER — started at 2026-05-12 10:19:43
+============================================================
+
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ================================================================================
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260512.log
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ================================================================================
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ================================================================================
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 🚀 STARTING ORDER RECONCILIATION SERVICE (PROCESS 3)
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ================================================================================
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ✅ Database initialized
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ✅ DB, executor, OrderSHM initialized
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 📢 ZMQ PUB bound to tcp://*:5564
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 📬 ZMQ PULL bound to tcp://*:5565
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ================================================================================
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ✅ ORDER RECONCILER READY
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO]    PUB  port (fills signal): 5564
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO]    PULL port (job inbox):     5565
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO]    HEALTH REQ port:           5568
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ================================================================================
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ▶ [reconciliation_loop] Starting
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 🔄 Reconciliation loop started (2s interval)
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ▶ [job_receiver] Starting
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 📬 Job receiver listening on port 5565
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ▶ [health_loop] Starting
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] ▶ [health_check_handler] Starting
+[2026-05-12 10:19:43] [OUT] 2026-05-12 10:19:43 [INFO] 🩺 Health check responder listening on tcp://*:5568
+[2026-05-12 10:19:45] [OUT] 2026-05-12 10:19:45 [INFO] ✅ Reconciler: XTS Interactive instance ready
+[2026-05-12 10:20:13] [OUT] 2026-05-12 10:20:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:20:43] [OUT] 2026-05-12 10:20:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:21:13] [OUT] 2026-05-12 10:21:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:21:43] [OUT] 2026-05-12 10:21:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:22:13] [OUT] 2026-05-12 10:22:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:22:43] [OUT] 2026-05-12 10:22:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:23:13] [OUT] 2026-05-12 10:23:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:23:43] [OUT] 2026-05-12 10:23:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:24:13] [OUT] 2026-05-12 10:24:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:24:43] [OUT] 2026-05-12 10:24:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:25:13] [OUT] 2026-05-12 10:25:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:25:43] [OUT] 2026-05-12 10:25:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:26:13] [OUT] 2026-05-12 10:26:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:26:43] [OUT] 2026-05-12 10:26:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:27:13] [OUT] 2026-05-12 10:27:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:27:43] [OUT] 2026-05-12 10:27:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:28:13] [OUT] 2026-05-12 10:28:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:28:43] [OUT] 2026-05-12 10:28:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:29:13] [OUT] 2026-05-12 10:29:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:29:43] [OUT] 2026-05-12 10:29:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:30:13] [OUT] 2026-05-12 10:30:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:30:43] [OUT] 2026-05-12 10:30:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:31:13] [OUT] 2026-05-12 10:31:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:31:43] [OUT] 2026-05-12 10:31:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:32:13] [OUT] 2026-05-12 10:32:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:32:43] [OUT] 2026-05-12 10:32:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:33:13] [OUT] 2026-05-12 10:33:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:33:43] [OUT] 2026-05-12 10:33:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:34:13] [OUT] 2026-05-12 10:34:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:34:43] [OUT] 2026-05-12 10:34:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:35:13] [OUT] 2026-05-12 10:35:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:35:43] [OUT] 2026-05-12 10:35:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:36:13] [OUT] 2026-05-12 10:36:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:36:43] [OUT] 2026-05-12 10:36:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:37:13] [OUT] 2026-05-12 10:37:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:37:43] [OUT] 2026-05-12 10:37:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:38:13] [OUT] 2026-05-12 10:38:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:38:43] [OUT] 2026-05-12 10:38:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:39:13] [OUT] 2026-05-12 10:39:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:39:43] [OUT] 2026-05-12 10:39:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:40:13] [OUT] 2026-05-12 10:40:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:40:43] [OUT] 2026-05-12 10:40:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:41:13] [OUT] 2026-05-12 10:41:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:41:43] [OUT] 2026-05-12 10:41:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:42:13] [OUT] 2026-05-12 10:42:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:42:43] [OUT] 2026-05-12 10:42:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:43:13] [OUT] 2026-05-12 10:43:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:43:43] [OUT] 2026-05-12 10:43:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:44:13] [OUT] 2026-05-12 10:44:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:44:43] [OUT] 2026-05-12 10:44:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:45:13] [OUT] 2026-05-12 10:45:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:45:43] [OUT] 2026-05-12 10:45:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:46:13] [OUT] 2026-05-12 10:46:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:46:43] [OUT] 2026-05-12 10:46:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:47:13] [OUT] 2026-05-12 10:47:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:47:43] [OUT] 2026-05-12 10:47:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:48:13] [OUT] 2026-05-12 10:48:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:48:43] [OUT] 2026-05-12 10:48:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:49:13] [OUT] 2026-05-12 10:49:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:49:43] [OUT] 2026-05-12 10:49:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:50:13] [OUT] 2026-05-12 10:50:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:50:43] [OUT] 2026-05-12 10:50:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:51:13] [OUT] 2026-05-12 10:51:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:51:43] [OUT] 2026-05-12 10:51:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:52:13] [OUT] 2026-05-12 10:52:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:52:43] [OUT] 2026-05-12 10:52:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:53:13] [OUT] 2026-05-12 10:53:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:53:43] [OUT] 2026-05-12 10:53:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:54:13] [OUT] 2026-05-12 10:54:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:54:43] [OUT] 2026-05-12 10:54:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:55:13] [OUT] 2026-05-12 10:55:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:55:43] [OUT] 2026-05-12 10:55:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:56:13] [OUT] 2026-05-12 10:56:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:56:43] [OUT] 2026-05-12 10:56:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:57:13] [OUT] 2026-05-12 10:57:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:57:43] [OUT] 2026-05-12 10:57:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:58:13] [OUT] 2026-05-12 10:58:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:58:43] [OUT] 2026-05-12 10:58:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:59:13] [OUT] 2026-05-12 10:59:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 10:59:43] [OUT] 2026-05-12 10:59:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:00:13] [OUT] 2026-05-12 11:00:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:00:43] [OUT] 2026-05-12 11:00:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:01:13] [OUT] 2026-05-12 11:01:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:01:43] [OUT] 2026-05-12 11:01:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:02:13] [OUT] 2026-05-12 11:02:13 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:02:43] [OUT] 2026-05-12 11:02:43 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:03:14] [OUT] 2026-05-12 11:03:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:03:44] [OUT] 2026-05-12 11:03:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:04:14] [OUT] 2026-05-12 11:04:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:04:44] [OUT] 2026-05-12 11:04:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:05:14] [OUT] 2026-05-12 11:05:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:05:44] [OUT] 2026-05-12 11:05:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:06:14] [OUT] 2026-05-12 11:06:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:06:44] [OUT] 2026-05-12 11:06:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:07:14] [OUT] 2026-05-12 11:07:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:07:44] [OUT] 2026-05-12 11:07:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:08:14] [OUT] 2026-05-12 11:08:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:08:44] [OUT] 2026-05-12 11:08:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:09:14] [OUT] 2026-05-12 11:09:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:09:44] [OUT] 2026-05-12 11:09:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:10:14] [OUT] 2026-05-12 11:10:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:10:44] [OUT] 2026-05-12 11:10:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:11:14] [OUT] 2026-05-12 11:11:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:11:44] [OUT] 2026-05-12 11:11:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:12:14] [OUT] 2026-05-12 11:12:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:12:44] [OUT] 2026-05-12 11:12:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:13:14] [OUT] 2026-05-12 11:13:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:13:44] [OUT] 2026-05-12 11:13:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:14:14] [OUT] 2026-05-12 11:14:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:14:44] [OUT] 2026-05-12 11:14:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:15:14] [OUT] 2026-05-12 11:15:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:15:44] [OUT] 2026-05-12 11:15:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:16:14] [OUT] 2026-05-12 11:16:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:16:44] [OUT] 2026-05-12 11:16:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:17:14] [OUT] 2026-05-12 11:17:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:17:44] [OUT] 2026-05-12 11:17:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:18:14] [OUT] 2026-05-12 11:18:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:18:44] [OUT] 2026-05-12 11:18:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:19:14] [OUT] 2026-05-12 11:19:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:19:44] [OUT] 2026-05-12 11:19:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:20:14] [OUT] 2026-05-12 11:20:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:20:44] [OUT] 2026-05-12 11:20:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:21:14] [OUT] 2026-05-12 11:21:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:21:44] [OUT] 2026-05-12 11:21:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:22:14] [OUT] 2026-05-12 11:22:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:22:44] [OUT] 2026-05-12 11:22:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:23:14] [OUT] 2026-05-12 11:23:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:23:44] [OUT] 2026-05-12 11:23:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:24:14] [OUT] 2026-05-12 11:24:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:24:44] [OUT] 2026-05-12 11:24:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:25:14] [OUT] 2026-05-12 11:25:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:25:44] [OUT] 2026-05-12 11:25:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:26:14] [OUT] 2026-05-12 11:26:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:26:44] [OUT] 2026-05-12 11:26:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:27:14] [OUT] 2026-05-12 11:27:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:27:44] [OUT] 2026-05-12 11:27:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:28:14] [OUT] 2026-05-12 11:28:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:28:44] [OUT] 2026-05-12 11:28:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:29:14] [OUT] 2026-05-12 11:29:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:29:44] [OUT] 2026-05-12 11:29:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:30:14] [OUT] 2026-05-12 11:30:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:30:44] [OUT] 2026-05-12 11:30:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:31:14] [OUT] 2026-05-12 11:31:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:31:44] [OUT] 2026-05-12 11:31:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:32:14] [OUT] 2026-05-12 11:32:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:32:44] [OUT] 2026-05-12 11:32:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:33:14] [OUT] 2026-05-12 11:33:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:33:44] [OUT] 2026-05-12 11:33:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:34:14] [OUT] 2026-05-12 11:34:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:34:44] [OUT] 2026-05-12 11:34:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:35:14] [OUT] 2026-05-12 11:35:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:35:44] [OUT] 2026-05-12 11:35:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:36:14] [OUT] 2026-05-12 11:36:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:36:44] [OUT] 2026-05-12 11:36:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:37:14] [OUT] 2026-05-12 11:37:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:37:44] [OUT] 2026-05-12 11:37:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:38:14] [OUT] 2026-05-12 11:38:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:38:44] [OUT] 2026-05-12 11:38:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:39:14] [OUT] 2026-05-12 11:39:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:39:44] [OUT] 2026-05-12 11:39:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:40:14] [OUT] 2026-05-12 11:40:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:40:44] [OUT] 2026-05-12 11:40:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:41:14] [OUT] 2026-05-12 11:41:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:41:44] [OUT] 2026-05-12 11:41:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:42:14] [OUT] 2026-05-12 11:42:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:42:44] [OUT] 2026-05-12 11:42:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:43:14] [OUT] 2026-05-12 11:43:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:43:44] [OUT] 2026-05-12 11:43:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:44:14] [OUT] 2026-05-12 11:44:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:44:44] [OUT] 2026-05-12 11:44:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:45:14] [OUT] 2026-05-12 11:45:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:45:44] [OUT] 2026-05-12 11:45:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:46:14] [OUT] 2026-05-12 11:46:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:46:44] [OUT] 2026-05-12 11:46:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:47:14] [OUT] 2026-05-12 11:47:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:47:44] [OUT] 2026-05-12 11:47:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:48:14] [OUT] 2026-05-12 11:48:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:48:44] [OUT] 2026-05-12 11:48:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:49:14] [OUT] 2026-05-12 11:49:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:49:44] [OUT] 2026-05-12 11:49:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:50:14] [OUT] 2026-05-12 11:50:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:50:44] [OUT] 2026-05-12 11:50:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:51:14] [OUT] 2026-05-12 11:51:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:51:44] [OUT] 2026-05-12 11:51:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:52:14] [OUT] 2026-05-12 11:52:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:52:44] [OUT] 2026-05-12 11:52:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:53:14] [OUT] 2026-05-12 11:53:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:53:44] [OUT] 2026-05-12 11:53:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:54:14] [OUT] 2026-05-12 11:54:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:54:44] [OUT] 2026-05-12 11:54:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:55:14] [OUT] 2026-05-12 11:55:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:55:44] [OUT] 2026-05-12 11:55:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:56:14] [OUT] 2026-05-12 11:56:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:56:44] [OUT] 2026-05-12 11:56:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:57:14] [OUT] 2026-05-12 11:57:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:57:44] [OUT] 2026-05-12 11:57:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:58:14] [OUT] 2026-05-12 11:58:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:58:44] [OUT] 2026-05-12 11:58:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:59:14] [OUT] 2026-05-12 11:59:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 11:59:44] [OUT] 2026-05-12 11:59:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:00:14] [OUT] 2026-05-12 12:00:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:00:44] [OUT] 2026-05-12 12:00:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:01:14] [OUT] 2026-05-12 12:01:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:01:44] [OUT] 2026-05-12 12:01:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:02:14] [OUT] 2026-05-12 12:02:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:02:44] [OUT] 2026-05-12 12:02:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:03:14] [OUT] 2026-05-12 12:03:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:03:44] [OUT] 2026-05-12 12:03:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:04:14] [OUT] 2026-05-12 12:04:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:04:44] [OUT] 2026-05-12 12:04:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:05:14] [OUT] 2026-05-12 12:05:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:05:44] [OUT] 2026-05-12 12:05:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:06:14] [OUT] 2026-05-12 12:06:14 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:06:44] [OUT] 2026-05-12 12:06:44 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:07:15] [OUT] 2026-05-12 12:07:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:07:45] [OUT] 2026-05-12 12:07:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:08:15] [OUT] 2026-05-12 12:08:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:08:45] [OUT] 2026-05-12 12:08:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:09:15] [OUT] 2026-05-12 12:09:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:09:45] [OUT] 2026-05-12 12:09:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:10:15] [OUT] 2026-05-12 12:10:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:10:45] [OUT] 2026-05-12 12:10:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:11:15] [OUT] 2026-05-12 12:11:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:11:45] [OUT] 2026-05-12 12:11:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:12:15] [OUT] 2026-05-12 12:12:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:12:45] [OUT] 2026-05-12 12:12:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:13:15] [OUT] 2026-05-12 12:13:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:13:45] [OUT] 2026-05-12 12:13:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:14:15] [OUT] 2026-05-12 12:14:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:14:45] [OUT] 2026-05-12 12:14:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:15:15] [OUT] 2026-05-12 12:15:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:15:45] [OUT] 2026-05-12 12:15:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:16:15] [OUT] 2026-05-12 12:16:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:16:45] [OUT] 2026-05-12 12:16:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:17:15] [OUT] 2026-05-12 12:17:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:17:45] [OUT] 2026-05-12 12:17:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:18:15] [OUT] 2026-05-12 12:18:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:18:45] [OUT] 2026-05-12 12:18:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:19:15] [OUT] 2026-05-12 12:19:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:19:45] [OUT] 2026-05-12 12:19:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:20:15] [OUT] 2026-05-12 12:20:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:20:45] [OUT] 2026-05-12 12:20:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:21:15] [OUT] 2026-05-12 12:21:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:21:45] [OUT] 2026-05-12 12:21:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:22:15] [OUT] 2026-05-12 12:22:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:22:45] [OUT] 2026-05-12 12:22:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:23:15] [OUT] 2026-05-12 12:23:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:23:45] [OUT] 2026-05-12 12:23:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:24:15] [OUT] 2026-05-12 12:24:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:24:45] [OUT] 2026-05-12 12:24:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:25:15] [OUT] 2026-05-12 12:25:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:25:45] [OUT] 2026-05-12 12:25:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:26:15] [OUT] 2026-05-12 12:26:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:26:45] [OUT] 2026-05-12 12:26:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:27:15] [OUT] 2026-05-12 12:27:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:27:45] [OUT] 2026-05-12 12:27:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:28:15] [OUT] 2026-05-12 12:28:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:28:45] [OUT] 2026-05-12 12:28:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:29:15] [OUT] 2026-05-12 12:29:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:29:45] [OUT] 2026-05-12 12:29:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:30:15] [OUT] 2026-05-12 12:30:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:30:45] [OUT] 2026-05-12 12:30:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:31:15] [OUT] 2026-05-12 12:31:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:31:45] [OUT] 2026-05-12 12:31:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:32:15] [OUT] 2026-05-12 12:32:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:32:45] [OUT] 2026-05-12 12:32:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:33:15] [OUT] 2026-05-12 12:33:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:33:45] [OUT] 2026-05-12 12:33:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:34:15] [OUT] 2026-05-12 12:34:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:34:45] [OUT] 2026-05-12 12:34:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:35:15] [OUT] 2026-05-12 12:35:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:35:45] [OUT] 2026-05-12 12:35:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:36:15] [OUT] 2026-05-12 12:36:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:36:45] [OUT] 2026-05-12 12:36:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:37:15] [OUT] 2026-05-12 12:37:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:37:45] [OUT] 2026-05-12 12:37:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:38:15] [OUT] 2026-05-12 12:38:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:38:45] [OUT] 2026-05-12 12:38:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:39:15] [OUT] 2026-05-12 12:39:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:39:45] [OUT] 2026-05-12 12:39:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:40:15] [OUT] 2026-05-12 12:40:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:40:45] [OUT] 2026-05-12 12:40:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:41:15] [OUT] 2026-05-12 12:41:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:41:45] [OUT] 2026-05-12 12:41:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:42:15] [OUT] 2026-05-12 12:42:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:42:45] [OUT] 2026-05-12 12:42:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:43:15] [OUT] 2026-05-12 12:43:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:43:45] [OUT] 2026-05-12 12:43:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:44:15] [OUT] 2026-05-12 12:44:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:44:45] [OUT] 2026-05-12 12:44:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:45:15] [OUT] 2026-05-12 12:45:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:45:45] [OUT] 2026-05-12 12:45:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:46:15] [OUT] 2026-05-12 12:46:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:46:45] [OUT] 2026-05-12 12:46:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:47:15] [OUT] 2026-05-12 12:47:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:47:45] [OUT] 2026-05-12 12:47:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:48:15] [OUT] 2026-05-12 12:48:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:48:45] [OUT] 2026-05-12 12:48:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:49:15] [OUT] 2026-05-12 12:49:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:49:45] [OUT] 2026-05-12 12:49:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:50:15] [OUT] 2026-05-12 12:50:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:50:45] [OUT] 2026-05-12 12:50:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:51:15] [OUT] 2026-05-12 12:51:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:51:45] [OUT] 2026-05-12 12:51:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:52:15] [OUT] 2026-05-12 12:52:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:52:45] [OUT] 2026-05-12 12:52:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:53:15] [OUT] 2026-05-12 12:53:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:53:45] [OUT] 2026-05-12 12:53:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:54:15] [OUT] 2026-05-12 12:54:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:54:45] [OUT] 2026-05-12 12:54:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:55:15] [OUT] 2026-05-12 12:55:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:55:45] [OUT] 2026-05-12 12:55:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:56:15] [OUT] 2026-05-12 12:56:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:56:45] [OUT] 2026-05-12 12:56:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:57:15] [OUT] 2026-05-12 12:57:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:57:45] [OUT] 2026-05-12 12:57:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:58:15] [OUT] 2026-05-12 12:58:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:58:45] [OUT] 2026-05-12 12:58:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:59:15] [OUT] 2026-05-12 12:59:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 12:59:45] [OUT] 2026-05-12 12:59:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:00:15] [OUT] 2026-05-12 13:00:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:00:45] [OUT] 2026-05-12 13:00:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:01:15] [OUT] 2026-05-12 13:01:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:01:45] [OUT] 2026-05-12 13:01:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:02:15] [OUT] 2026-05-12 13:02:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:02:45] [OUT] 2026-05-12 13:02:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:03:15] [OUT] 2026-05-12 13:03:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:03:45] [OUT] 2026-05-12 13:03:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:04:15] [OUT] 2026-05-12 13:04:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:04:45] [OUT] 2026-05-12 13:04:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:05:15] [OUT] 2026-05-12 13:05:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:05:45] [OUT] 2026-05-12 13:05:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:06:15] [OUT] 2026-05-12 13:06:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:06:45] [OUT] 2026-05-12 13:06:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:07:15] [OUT] 2026-05-12 13:07:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:07:45] [OUT] 2026-05-12 13:07:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:08:15] [OUT] 2026-05-12 13:08:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:08:45] [OUT] 2026-05-12 13:08:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:09:15] [OUT] 2026-05-12 13:09:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:09:45] [OUT] 2026-05-12 13:09:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:10:15] [OUT] 2026-05-12 13:10:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:10:45] [OUT] 2026-05-12 13:10:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:11:15] [OUT] 2026-05-12 13:11:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:11:45] [OUT] 2026-05-12 13:11:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:12:15] [OUT] 2026-05-12 13:12:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:12:45] [OUT] 2026-05-12 13:12:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:13:15] [OUT] 2026-05-12 13:13:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:13:45] [OUT] 2026-05-12 13:13:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:14:15] [OUT] 2026-05-12 13:14:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:14:45] [OUT] 2026-05-12 13:14:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:15:15] [OUT] 2026-05-12 13:15:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:15:45] [OUT] 2026-05-12 13:15:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:16:15] [OUT] 2026-05-12 13:16:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:16:45] [OUT] 2026-05-12 13:16:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:17:15] [OUT] 2026-05-12 13:17:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:17:45] [OUT] 2026-05-12 13:17:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:18:15] [OUT] 2026-05-12 13:18:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:18:45] [OUT] 2026-05-12 13:18:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:19:15] [OUT] 2026-05-12 13:19:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:19:45] [OUT] 2026-05-12 13:19:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:20:15] [OUT] 2026-05-12 13:20:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:20:45] [OUT] 2026-05-12 13:20:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:21:15] [OUT] 2026-05-12 13:21:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:21:45] [OUT] 2026-05-12 13:21:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:22:15] [OUT] 2026-05-12 13:22:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:22:45] [OUT] 2026-05-12 13:22:45 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:23:15] [OUT] 2026-05-12 13:23:15 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:23:46] [OUT] 2026-05-12 13:23:46 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:24:16] [OUT] 2026-05-12 13:24:16 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:24:46] [OUT] 2026-05-12 13:24:46 [INFO] 💚 order_reconciler alive | orders=0 | verified=0 | pending=0
+[2026-05-12 13:24:52] [OUT] 2026-05-12 13:24:52 [INFO] 🛑 Reconciliation loop cancelled
+[2026-05-12 13:24:52] [OUT] 2026-05-12 13:24:52 [WARNING] ⚠ [reconciliation_loop] Exited without error — restarting in 1.0s
+[2026-05-12 13:24:52] [OUT] 2026-05-12 13:24:52 [INFO] 📬 Job receiver cancelled
+[2026-05-12 13:24:52] [OUT] 2026-05-12 13:24:52 [WARNING] ⚠ [job_receiver] Exited without error — restarting in 1.0s
+[2026-05-12 13:24:52] [OUT] 2026-05-12 13:24:52 [INFO] ⏹ [health_loop] Cancelled — stopping
+[2026-05-12 13:24:52] [OUT] 2026-05-12 13:24:52 [INFO] ⏹ [health_check_handler] Cancelled — stopping
+
+[2026-05-12 13:24:54] [SYSTEM] Process terminated.

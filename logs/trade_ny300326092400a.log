@@ -1,0 +1,160 @@
+2026-03-30 09:23:37 [INFO] 🚀 Process for trade ny300326092400a started.
+2026-03-30 09:23:37 [INFO] ✅ Database initialized
+2026-03-30 09:23:37 [INFO] ✅ EventBus initialized
+2026-03-30 09:23:37 [INFO] 📋 Priority: HEDGE(1) > SL(2) > SQF(3) > ROLL(4) > MON(5)
+2026-03-30 09:23:37 [INFO] ✅ Global EventBus set
+2026-03-30 09:23:37 [INFO] ✅ Local event bus initialized for ny300326092400a
+2026-03-30 09:23:37 [INFO] ✅ Handler registered: hedge_needed
+2026-03-30 09:23:37 [INFO] ✅ Handler registered: sl_triggered
+2026-03-30 09:23:37 [INFO] ✅ Handler registered: square_off_needed
+2026-03-30 09:23:37 [INFO] ✅ Handler registered: time_to_square_off
+2026-03-30 09:23:37 [INFO] ✅ Handler registered: partial_square_off_needed
+2026-03-30 09:23:37 [INFO] ✅ Handler registered: roll_needed
+2026-03-30 09:23:37 [INFO] ✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll
+2026-03-30 09:23:37 [INFO] Worker cache seeded with 105 orders for ny300326092400a.
+2026-03-30 09:23:37 [INFO] ✅ Market Data Client initialized.
+2026-03-30 09:23:37 [INFO] ✅ SLMonitor initialized: ny300326092400a
+2026-03-30 09:23:37 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 09:24:00
+2026-03-30 09:23:37 [INFO] ✅ HedgeMonitor initialized: ny300326092400a
+2026-03-30 09:23:37 [INFO]    Interval: 60.0s | Start: 09:24:00
+2026-03-30 09:23:37 [INFO] ✅ RollMonitor initialized: ny300326092400a
+2026-03-30 09:23:37 [INFO]    Interval: 60.0s | Start: 09:24:00 | Div: 2.0
+2026-03-30 09:23:37 [INFO] ✅ SquareOffMonitor initialized for ny300326092400a at 15:27:00
+2026-03-30 09:23:37 [INFO] ✅ StraddlePriceMonitor initialized: ny300326092400a | Interval: 10.0s
+2026-03-30 09:23:37 [INFO] ✅ All monitors initialized for ny300326092400a
+2026-03-30 09:23:37 [INFO] ✅ TradeManager created: ny300326092400a
+2026-03-30 09:23:37 [INFO] 📊 Starting all monitors for trade: ny300326092400a
+2026-03-30 09:23:37 [INFO] 🛡️ SLMonitor enabled: ny300326092400a | First check in 22s
+2026-03-30 09:23:37 [INFO] ✅ HedgeMonitor enabled for ny300326092400a | First check in 22s
+2026-03-30 09:23:37 [INFO] 🔄 RollMonitor enabled: ny300326092400a | First check in 22s
+2026-03-30 09:23:37 [INFO] ⏹️ SquareOffMonitor enabled: ny300326092400a | Exit at 15:27:00
+2026-03-30 09:23:37 [INFO] 🎯 StraddlePriceMonitor enabled: ny300326092400a | Initial HWM: 506.18
+2026-03-30 09:23:37 [INFO] 📨 Command received: UPDATE_CONFIG for ny300326092400a
+2026-03-30 09:23:37 [INFO] [ny300326092400a] Updating configuration: {'symbol': 'NIFTY', 'size': 500, 'entry_time': '09:24:00', 'exit_time': '15:27:00', 'sl_bps': 14, 'hedge_div': 57, 'straddle_div': 4, 'roll_straddle_div': 0.2, 'hedge_monitor_interval': 60.0, 'sl_monitor_interval': 60.0, 'roll_monitor_interval': 60.0, 'roll_flag_check_interval': 60.0, 'hedge_frac': 1.0, 'straddle_price_drop_trigger': 0.0, 'straddle_price_monitor_interval': 10.0, 'hedge_start_time': '09:24:00', 'sl_start_time': '09:24:00', 'roll_start_time': '09:24:00', 'order_lots_per_call': 10, 'buy_buffer': 2, 'sell_buffer': 2}
+2026-03-30 09:23:37 [INFO] 🛑 Stopping all monitors for trade: ny300326092400a
+2026-03-30 09:23:37 [INFO] 🛑 SLMonitor disabled: ny300326092400a
+2026-03-30 09:23:37 [INFO] 🛑 HedgeMonitor disabled for ny300326092400a.
+2026-03-30 09:23:37 [INFO] 🛑 RollMonitor disabled: ny300326092400a
+2026-03-30 09:23:37 [INFO] 🛑 SquareOffMonitor disabled for ny300326092400a.
+2026-03-30 09:23:37 [INFO] 🛑 StraddlePriceMonitor disabled: ny300326092400a
+2026-03-30 09:23:37 [INFO] 🚌 EventBus processing started
+2026-03-30 09:23:37 [INFO] 🚀 Listening to Market Data Service stream on tcp://localhost:5561...
+2026-03-30 09:23:37 [INFO] 💾 Straddle saved: ny300326092400a
+2026-03-30 09:23:37 [INFO] [ny300326092400a] Updated config saved to DB.
+2026-03-30 09:23:37 [INFO] ✅ SLMonitor initialized: ny300326092400a
+2026-03-30 09:23:37 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 09:24:00
+2026-03-30 09:23:37 [INFO] ✅ HedgeMonitor initialized: ny300326092400a
+2026-03-30 09:23:37 [INFO]    Interval: 60.0s | Start: 09:24:00
+2026-03-30 09:23:37 [INFO] ✅ RollMonitor initialized: ny300326092400a
+2026-03-30 09:23:37 [INFO]    Interval: 60.0s | Start: 09:24:00 | Div: 0.2
+2026-03-30 09:23:37 [INFO] ✅ SquareOffMonitor initialized for ny300326092400a at 15:27:00
+2026-03-30 09:23:37 [INFO] ✅ StraddlePriceMonitor initialized: ny300326092400a | Interval: 10.0s
+2026-03-30 09:23:37 [INFO] ✅ All monitors initialized for ny300326092400a
+2026-03-30 09:23:37 [INFO] 📊 Starting all monitors for trade: ny300326092400a
+2026-03-30 09:23:37 [INFO] 🛡️ SLMonitor enabled: ny300326092400a | First check in 22s
+2026-03-30 09:23:37 [INFO] ✅ HedgeMonitor enabled for ny300326092400a | First check in 22s
+2026-03-30 09:23:37 [INFO] 🔄 RollMonitor enabled: ny300326092400a | First check in 22s
+2026-03-30 09:23:37 [INFO] ⏹️ SquareOffMonitor enabled: ny300326092400a | Exit at 15:27:00
+2026-03-30 09:23:37 [INFO] 🎯 StraddlePriceMonitor enabled: ny300326092400a | Initial HWM: 506.18
+2026-03-30 09:23:37 [INFO] ✅ [ny300326092400a] Monitors restarted with new config.
+2026-03-30 09:23:38 [INFO] Received and updated option chain for SENSEX via ZMQ.
+2026-03-30 09:23:38 [INFO] Received and updated option chain for BANKEX via ZMQ.
+2026-03-30 09:23:48 [INFO] Received and updated option chain for NIFTY via ZMQ.
+2026-03-30 09:23:48 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-03-30 09:23:49 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-03-30 09:23:49 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-03-30 09:23:49 [INFO] Received and updated option chain for SENSEX via ZMQ.
+2026-03-30 09:23:49 [INFO] Received and updated option chain for BANKEX via ZMQ.
+2026-03-30 09:24:00 [INFO] Received and updated option chain for NIFTY via ZMQ.
+2026-03-30 09:24:00 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-03-30 09:24:00 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-03-30 09:24:00 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-03-30 09:24:00 [INFO] 🛡️ SL Check at 09:24:00 for ny300326092400a
+2026-03-30 09:24:00 [INFO] --- Positions used for SL Check (ny300326092400a) ---
+2026-03-30 09:24:00 [INFO]   - SELL 35945 CE 23100 | Entry: 245.02 | LTP: 242.80 | PnL: ₹79794.00
+2026-03-30 09:24:00 [INFO]   - SELL 31850 PE 23100 | Entry: 261.06 | LTP: 263.00 | PnL: ₹-61652.50
+2026-03-30 09:24:00 [INFO] -----------------------------------------------------
+2026-03-30 09:24:00 [INFO] 🛡️  SL Params for ny300326092400a:
+2026-03-30 09:24:00 [INFO]    - PnL/Straddle: ₹0.54
+2026-03-30 09:24:00 [INFO]    - SL Threshold/Straddle: ₹-32.30
+2026-03-30 09:24:00 [INFO] 🛡️ SL Check OK: PnL is above threshold.
+2026-03-30 09:24:00 [INFO] 🛡️  Hedge Check for ny300326092400a: Pts Out: 36.51, Allowed: 126.45
+2026-03-30 09:24:00 [INFO] 🔄 Roll Check at 09:24:00 for ny300326092400a
+2026-03-30 09:24:00 [INFO] --- Positions used for Roll Check (ny300326092400a) ---
+2026-03-30 09:24:00 [INFO]   - SELL 35945 CE 23100 | LTP: 242.80
+2026-03-30 09:24:00 [INFO]   - SELL 31850 PE 23100 | LTP: 263.00
+2026-03-30 09:24:00 [INFO] -----------------------------------------------------
+2026-03-30 09:24:00 [INFO] 🔄 Roll Params for ny300326092400a:
+2026-03-30 09:24:00 [INFO]    - Spot Price: 23073.50
+2026-03-30 09:24:00 [INFO]    - Entry Strike: 23100.00
+2026-03-30 09:24:00 [INFO]    - Strike Distance: 26.50
+2026-03-30 09:24:00 [INFO]    - Roll Threshold: 2525.25 (Condition: Distance > Threshold)
+2026-03-30 09:24:00 [INFO] 🔄 Roll Check OK: Conditions not met.
+2026-03-30 09:24:01 [INFO] Received and updated option chain for SENSEX via ZMQ.
+2026-03-30 09:24:01 [INFO] Received and updated option chain for BANKEX via ZMQ.
+2026-03-30 09:24:11 [INFO] Received and updated option chain for NIFTY via ZMQ.
+2026-03-30 09:24:11 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-03-30 09:24:12 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-03-30 09:24:12 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-03-30 09:24:12 [INFO] Received and updated option chain for SENSEX via ZMQ.
+2026-03-30 09:24:12 [INFO] Received and updated option chain for BANKEX via ZMQ.
+2026-03-30 09:24:14 [INFO] 🛑 Shutting down trade process for ny300326092400a.
+2026-03-30 09:24:14 [INFO] 🛑 Stopping all monitors for trade: ny300326092400a
+2026-03-30 09:24:14 [INFO] 🛑 SLMonitor disabled: ny300326092400a
+2026-03-30 09:24:14 [INFO] 🛑 HedgeMonitor disabled for ny300326092400a.
+2026-03-30 09:24:14 [INFO] 🛑 RollMonitor disabled: ny300326092400a
+2026-03-30 09:24:14 [INFO] 🛑 SquareOffMonitor disabled for ny300326092400a.
+2026-03-30 09:24:14 [INFO] 🛑 StraddlePriceMonitor disabled: ny300326092400a
+2026-03-30 09:27:56 [INFO] 🚀 Process for trade ny300326092400a started.
+2026-03-30 09:27:56 [INFO] ✅ Database initialized
+2026-03-30 09:27:56 [INFO] ✅ EventBus initialized
+2026-03-30 09:27:56 [INFO] 📋 Priority: HEDGE(1) > SL(2) > SQF(3) > ROLL(4) > MON(5)
+2026-03-30 09:27:56 [INFO] ✅ Global EventBus set
+2026-03-30 09:27:56 [INFO] ✅ Local event bus initialized for ny300326092400a
+2026-03-30 09:27:56 [INFO] ✅ Handler registered: hedge_needed
+2026-03-30 09:27:56 [INFO] ✅ Handler registered: sl_triggered
+2026-03-30 09:27:56 [INFO] ✅ Handler registered: square_off_needed
+2026-03-30 09:27:56 [INFO] ✅ Handler registered: time_to_square_off
+2026-03-30 09:27:56 [INFO] ✅ Handler registered: partial_square_off_needed
+2026-03-30 09:27:56 [INFO] ✅ Handler registered: roll_needed
+2026-03-30 09:27:56 [INFO] ✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll
+2026-03-30 09:27:56 [INFO] ✅ Market Data Client initialized.
+2026-03-30 09:27:56 [INFO] ✅ SLMonitor initialized: ny300326092400a
+2026-03-30 09:27:56 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 09:24:00
+2026-03-30 09:27:56 [INFO] ✅ HedgeMonitor initialized: ny300326092400a
+2026-03-30 09:27:56 [INFO]    Interval: 60.0s | Start: 09:24:00
+2026-03-30 09:27:56 [INFO] ✅ RollMonitor initialized: ny300326092400a
+2026-03-30 09:27:56 [INFO]    Interval: 60.0s | Start: 09:24:00 | Div: 0.2
+2026-03-30 09:27:56 [INFO] ✅ SquareOffMonitor initialized for ny300326092400a at 15:27:00
+2026-03-30 09:27:56 [INFO] ✅ StraddlePriceMonitor initialized: ny300326092400a | Interval: 10.0s
+2026-03-30 09:27:56 [INFO] ✅ All monitors initialized for ny300326092400a
+2026-03-30 09:27:56 [INFO] ✅ TradeManager created: ny300326092400a
+2026-03-30 09:27:56 [INFO] 📊 Starting all monitors for trade: ny300326092400a
+2026-03-30 09:27:56 [INFO] 🛡️ SLMonitor enabled: ny300326092400a | First check in 3s
+2026-03-30 09:27:56 [INFO] ✅ HedgeMonitor enabled for ny300326092400a | First check in 3s
+2026-03-30 09:27:56 [INFO] 🔄 RollMonitor enabled: ny300326092400a | First check in 3s
+2026-03-30 09:27:56 [INFO] ⏹️ SquareOffMonitor enabled: ny300326092400a | Exit at 15:27:00
+2026-03-30 09:27:56 [INFO] 🎯 StraddlePriceMonitor enabled: ny300326092400a | Initial HWM: 506.18
+2026-03-30 09:27:56 [INFO] 🚌 EventBus processing started
+2026-03-30 09:27:56 [INFO] 🚀 Listening to Market Data Service stream on tcp://localhost:5561...
+2026-03-30 09:27:57 [INFO] 🛑 StraddlePriceMonitor disabled: ny300326092400a
+2026-03-30 09:27:57 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-03-30 09:27:59 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-03-30 09:28:00 [INFO] 🛡️ SL Check at 09:28:00 for ny300326092400a
+2026-03-30 09:28:00 [INFO] --- Positions used for SL Check (ny300326092400a) ---
+2026-03-30 09:28:00 [INFO]   - SELL 34060 CE 23100 | Entry: 245.02 | LTP: 241.95 | PnL: ₹104560.50
+2026-03-30 09:28:00 [INFO]   - SELL 33735 PE 23100 | Entry: 260.97 | LTP: 261.85 | PnL: ₹-29721.25
+2026-03-30 09:28:00 [INFO] -----------------------------------------------------
+2026-03-30 09:28:00 [WARNING] SLMonitor: Trade ny300326092400a not active. Stopping.
+2026-03-30 09:28:00 [INFO] 🛑 SLMonitor disabled: ny300326092400a
+2026-03-30 09:28:00 [INFO] 🛡️  Hedge Check for ny300326092400a: Pts Out: 7.44, Allowed: 125.95
+2026-03-30 09:28:00 [INFO] 🔄 Roll Check at 09:28:00 for ny300326092400a
+2026-03-30 09:28:00 [INFO] ✅ Trade not active, stopping roll monitor
+2026-03-30 09:28:00 [INFO] 🛑 RollMonitor disabled: ny300326092400a
+2026-03-30 09:28:01 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-03-30 09:28:02 [INFO] Trade ny300326092400a closed (CLOSED_SQF). Shutting down.
+2026-03-30 09:28:02 [INFO] 🛑 Shutting down trade process for ny300326092400a.
+2026-03-30 09:28:02 [INFO] 🛑 Stopping all monitors for trade: ny300326092400a
+2026-03-30 09:28:02 [INFO] 🛑 HedgeMonitor disabled for ny300326092400a.
+2026-03-30 09:28:02 [INFO] 🛑 SquareOffMonitor disabled for ny300326092400a.
+2026-03-30 09:28:02 [INFO] 🛑 StraddlePriceMonitor disabled: ny300326092400a

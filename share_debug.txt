@@ -1,0 +1,4628 @@
+﻿============================================================
+FILE: market_data\chain_provider.py
+============================================================
+"""
+Option Chain Provider - CLIENT
+This module now acts as a client to the dedicated Market Data Microservice.
+It fetches data via HTTP requests.
+"""
+from typing import Dict, Optional, List
+from utils.logger import logger
+from models.state import state  # Keep state for local caching
+from . import data_client       # Import the module to avoid circular dependency issues
+import config
+
+
+# Symbol configurations (only gap is hardcoded, rest is dynamic)
+SYMBOL_CONFIG: Dict[str, Dict] = {
+    'NIFTY': {
+        'segment': 2,            # NSE F&O
+        'cash_index_segment': 1, # NSECM
+        'gap': 50,
+        'min_roll_threshold': 30,
+        'max_order_qty': 1800,
+        'min_future_price': 10000
+    },
+    'BANKNIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'gap': 100,
+        'min_roll_threshold': 60,
+        'max_order_qty': 900,
+        'min_future_price': 20000
+    },
+    'FINNIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'gap': 50,
+        'min_roll_threshold': 30,
+        'max_order_qty': 1800,
+        'min_future_price': 10000
+    },
+    'MIDCPNIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'gap': 25,
+        'min_roll_threshold': 20,
+        'max_order_qty': 4200,
+        'min_future_price': 5000
+    },
+    'SENSEX': {
+        'segment': 12,            # BSE F&O
+        'cash_index_segment': 11, # BSECM
+        'gap': 100,
+        'min_roll_threshold': 65,
+        'max_order_qty': 5000,
+        'min_future_price': 50000
+    },
+    'BANKEX': {
+        'segment': 12,
+        'cash_index_segment': 11,
+        'gap': 100,
+        'min_roll_threshold': 60,
+        'max_order_qty': 4000,
+        'min_future_price': 20000
+    },
+}
+
+
+async def get_ltp(token: int, exchange_segment: int = config.EXCHANGE_NSEFO, ignore_cache: bool = False) -> float:
+    """Get LTP from the main application's synchronized price cache."""
+    try:
+        token = int(token)
+        if not ignore_cache:
+            cached = state.get_price(token)
+            if cached is not None and cached > 0:
+                return cached
+
+        logger.debug(f"ðŸ’° LTP for {token} not found in local cache, fetching from microservice...")
+        return await data_client.get_ltp_from_service(token, exchange_segment)
+
+    except Exception as e:
+        logger.error(f"Get LTP error for token {token}: {e}")
+        return 0.0
+
+
+async def get_market_depth(token: int, exchange_segment: int = config.EXCHANGE_NSEFO) -> Optional[Dict]:
+    """Fetches market depth for a given token from the Market Data Microservice."""
+    return await data_client.get_market_depth_from_service(token)
+
+
+async def get_bulk_market_depth(instruments: List[Dict]) -> Dict[int, Dict]:
+    """Fetches market depth for multiple tokens from the Market Data Microservice."""
+    return await data_client.get_bulk_market_depth_from_service(instruments)
+
+
+async def get_bulk_ltp(tokens: List[int], exchange_segment: int) -> Dict[int, float]:
+    """Fetches LTPs for multiple tokens from the Market Data Microservice."""
+    return await data_client.get_bulk_ltp_from_service(tokens)
+
+
+def _spot_details_from_chain(cached_chain: Dict) -> Dict:
+    """
+    Build a spot_details dict from a cached chain.
+    Centralised here so both the fresh-cache path and the stale-fallback
+    path return exactly the same keys â€” including cash_segment.
+    """
+    sym = cached_chain.get("symbol", "")
+    sym_cfg = SYMBOL_CONFIG.get(sym, {})
+    return {
+        "fut_ltp":          cached_chain.get("fut_ltp"),
+        "atm":              cached_chain.get("atm"),
+        "lot_size":         cached_chain.get("lot_size"),
+        "expiry_date":      cached_chain.get("expiry"),
+        "dte":              cached_chain.get("dte"),
+        "exchange_segment": cached_chain.get("exchange_segment"),
+        "base_symbol":      sym,
+        "fut_token":        cached_chain.get("fut_token"),
+        # âœ… pass cash_segment through â€” needed by _build_new_chain on server
+        "cash_segment":     cached_chain.get("cash_segment") or sym_cfg.get("cash_index_segment"),
+        "gap":              sym_cfg.get("gap"),
+    }
+
+
+async def get_spot_details(symbol: str, target_expiry: str = None, use_cache_only: bool = False) -> Optional[Dict]:
+    """
+    Fetches spot details. It first tries to derive them from the local option chain cache.
+    If that fails, it calls the Market Data Service as a fallback.
+    """
+    symbol_upper = symbol.upper()
+    try:
+        # 1. Try to get details from the local option chain cache first.
+        cached_chain = state.get_option_chain(symbol_upper)
+        if cached_chain and not state.is_option_chain_stale(symbol_upper, max_age=15):
+            spot_details = _spot_details_from_chain(cached_chain)
+            if all(v is not None for v in spot_details.values()):
+                logger.debug(f"Serving spot details for {symbol_upper} from local cache.")
+                return spot_details
+
+        # 2. If local cache is insufficient, fetch from the microservice.
+        logger.debug(f"Local cache insufficient for spot details for {symbol_upper}. Fetching from service...")
+        spot_data = await data_client.get_spot_details_from_service(symbol)
+        if spot_data:
+            fut_ltp   = spot_data.get('fut_ltp', 0)
+            min_price = SYMBOL_CONFIG.get(symbol_upper, {}).get('min_future_price', 0)
+            if min_price > 0 and fut_ltp < min_price:
+                logger.warning(f"âš ï¸ Discarding invalid spot details for {symbol_upper}: LTP {fut_ltp} < {min_price}")
+                return None
+            return spot_data
+
+        # 3. Last resort â€” stale cached chain.
+        if cached_chain:
+            logger.warning(f"Falling back to stale cached spot details for {symbol_upper}.")
+            return _spot_details_from_chain(cached_chain)
+
+        return None
+
+    except Exception as e:
+        logger.error(f"âŒ Error in async get_spot_details client: {e}", exc_info=True)
+        return None
+
+
+async def get_option_chain(symbol: str, strike_range: int = 5, target_expiry: str = None) -> Optional[Dict]:
+    """
+    Fetches the option chain. It prioritizes the local cache, which is kept warm
+    by a background sync task. It only fetches directly from the microservice as a fallback.
+    """
+    symbol_upper = symbol.upper()
+    try:
+        # For rolls, force a fresh build from the service.
+        if target_expiry:
+            logger.info(f"Forcing fresh chain fetch for {symbol_upper} due to target_expiry: {target_expiry}")
+            chain_data = await data_client.get_option_chain_from_service(symbol)
+            if chain_data:
+                state.update_option_chain(symbol_upper, chain_data)
+            return chain_data
+
+        # 1. Check local cache first.
+        cached_chain = state.get_option_chain(symbol_upper)
+        if cached_chain and not state.is_option_chain_stale(symbol_upper, max_age=15):
+            logger.debug(f"Serving option chain for {symbol_upper} from local cache.")
+            return cached_chain
+
+        # 2. Cache is stale or empty â€” fetch from microservice.
+        logger.debug(f"Local cache for {symbol_upper} is stale or empty. Fetching from Market Data Microservice...")
+        chain_data = await data_client.get_option_chain_from_service(symbol)
+        if chain_data:
+            fut_ltp   = chain_data.get('fut_ltp', 0)
+            min_price = SYMBOL_CONFIG.get(symbol_upper, {}).get('min_future_price', 0)
+            if min_price > 0 and fut_ltp < min_price:
+                logger.warning(f"âš ï¸ Discarding invalid option chain for {symbol_upper}: Spot {fut_ltp} < {min_price}")
+                return None  # Do not update cache
+            state.update_option_chain(symbol_upper, chain_data)
+            logger.debug(f"Successfully updated local option chain cache for {symbol}.")
+
+        # Fall back to stale cache if fetch failed.
+        return chain_data or cached_chain
+
+    except Exception as e:
+        logger.error(f"âŒ Error in get_option_chain client: {e}", exc_info=True)
+        return None
+
+============================================================
+FILE: market_data\socket_client.py
+============================================================
+"""
+XTS Market Data Socket.IO Client - Production Ready
+Compatible with python-socketio v5.x
+"""
+
+import configparser
+import os
+import logging
+import json
+from datetime import datetime
+import socketio
+from typing import Optional, Callable, Any, List, Dict
+
+
+class MDSocket_io:
+    """XTS Market Data Socket.IO Client"""
+    
+    def __init__(self, token: str, userID: str):
+        """
+        Initialize XTS Market Data Socket
+        
+        Args:
+            token: Authentication token from market data login
+            userID: User ID from market data login
+        """
+        self.token = token
+        self.userID = userID
+        
+        # Create Socket.IO client
+        self.sid = socketio.Client(
+            logger=False,
+            engineio_logger=False,
+            reconnection=True,
+            reconnection_attempts=5,
+            reconnection_delay=2,
+            reconnection_delay_max=10
+        )
+        
+        # Event emitter reference
+        self.eventlistener = self.sid
+        
+        # External callbacks - Override these from dashboard
+        self.on_connect = None
+        self.on_disconnect = None
+        self.on_error = None
+        self.on_message1512_json_full = None
+        self.on_message1512_json_partial = None
+        
+        # Load configuration
+        self._load_config()
+        
+        # Build connection URL
+        self._build_connection_url()
+        
+        # Register event handlers
+        self._register_event_handlers()
+        
+        logging.info(f"ðŸ”Œ XTS Socket initialized")
+    
+    def _load_config(self):
+        """Load config.ini for XTS endpoints"""
+        try:
+            currDirMain = os.getcwd()
+            configParser = configparser.ConfigParser()
+            configFilePath = os.path.join(currDirMain, 'config.ini')
+            configParser.read(configFilePath)
+            
+            self.port = configParser.get('root_url', 'root')
+            self.broadcastMode = configParser.get('root_url', 'broadcastMode')
+            
+        except Exception as e:
+            logging.error(f"Config error: {e}")
+            # Fallback defaults
+            self.port = "https://developers.symphonyfintech.in"
+            self.broadcastMode = "Full"
+    
+    def _build_connection_url(self):
+        """Build XTS Socket.IO connection URL"""
+        publishFormat = 'JSON'
+        self.connection_url = (
+            f"{self.port}/?token={self.token}"
+            f"&userID={self.userID}"
+            f"&publishFormat={publishFormat}"
+            f"&broadcastMode={self.broadcastMode}"
+        )
+    
+    def _register_event_handlers(self):
+        """Register all Socket.IO event handlers"""
+        # Connection events
+        self.sid.on('connect', self._on_connect)
+        self.sid.on('disconnect', self._on_disconnect)
+        self.sid.on('connect_error', self._on_connect_error)
+        
+        # Market data events (1512 = LTP)
+        self.sid.on('1512-json-full', self._on_message1512_json_full)
+        self.sid.on('1512-json-partial', self._on_message1512_json_partial)
+        
+        # Other market data events (for completeness)
+        self.sid.on('1501-json-full', self._on_message1501_json_full)
+        self.sid.on('1501-json-partial', self._on_message1501_json_partial)
+        self.sid.on('1502-json-full', self._on_message1502_json_full)
+        self.sid.on('1502-json-partial', self._on_message1502_json_partial)
+        self.sid.on('1505-json-full', self._on_message1505_json_full)
+        self.sid.on('1505-json-partial', self._on_message1505_json_partial)
+        self.sid.on('1510-json-full', self._on_message1510_json_full)
+        self.sid.on('1510-json-partial', self._on_message1510_json_partial)
+    
+    def connect(self, headers: dict = None, transports: str = 'websocket', 
+                namespaces: list = None, socketio_path: str = '/apimarketdata/socket.io',
+                verify: bool = True):
+        """
+        Connect to XTS Market Data Socket
+        
+        Args:
+            headers: Additional HTTP headers
+            transports: Transport method ('websocket' or 'polling')
+            namespaces: Socket.IO namespaces
+            socketio_path: Socket.IO path on server
+            verify: SSL verification
+        """
+        try:
+            logging.info("ðŸš€ Connecting to XTS Market Data Socket...")
+            logging.info(f"ðŸ“‹ URL: {self.connection_url[:80]}...")
+            logging.info(f"ðŸ“‹ Path: {socketio_path}")
+            
+            # Connect to socket
+            self.sid.connect(
+                self.connection_url,
+                headers=headers or {},
+                transports=transports,
+                namespaces=namespaces,
+                socketio_path=socketio_path,
+                wait_timeout=20
+            )
+            
+            logging.info("âœ… Attempting connection...")
+            
+            # Wait for messages (blocking call)
+            self.sid.wait()
+            
+        except KeyboardInterrupt:
+            logging.info("ðŸ›‘ Connection interrupted by user")
+            self.disconnect()
+        except Exception as e:
+            logging.error(f"âŒ Socket connect error: {e}")
+            raise
+    
+    def _on_connect(self):
+        """Internal connect handler"""
+        logging.info("âœ… XTS Market Data Socket CONNECTED")
+        if self.on_connect:
+            self.on_connect()
+    
+    def _on_disconnect(self):
+        """Internal disconnect handler"""
+        logging.warning("ðŸ”Œ XTS Market Data Socket DISCONNECTED")
+        if self.on_disconnect:
+            self.on_disconnect()
+    
+    def _on_connect_error(self, error):
+        """Internal connect error handler"""
+        logging.error(f"âŒ XTS Socket Connection Error: {error}")
+        if self.on_error:
+            self.on_error(error)
+    
+    # 1512 LTP HANDLERS (Most Important)
+    def _on_message1512_json_full(self, data):
+        """Handle 1512 Full LTP Message"""
+        try:
+            # Parse if string
+            if isinstance(data, str):
+                data = json.loads(data)
+            
+            logging.debug(f"ðŸ”” 1512 FULL: Token={data.get('ExchangeInstrumentID')}, LTP={data.get('LastTradedPrice')}")
+            
+            if self.on_message1512_json_full:
+                self.on_message1512_json_full(data)
+        except Exception as e:
+            logging.error(f"1512 full handler error: {e}")
+    
+    def _on_message1512_json_partial(self, data):
+        """Handle 1512 Partial LTP Message"""
+        try:
+            # Parse if string
+            if isinstance(data, str):
+                data = json.loads(data)
+            
+            logging.debug(f"ðŸ”” 1512 PARTIAL: Token={data.get('ExchangeInstrumentID')}, LTP={data.get('LastTradedPrice')}")
+            
+            if self.on_message1512_json_partial:
+                self.on_message1512_json_partial(data)
+        except Exception as e:
+            logging.error(f"1512 partial handler error: {e}")
+    
+    # Other handlers (basic implementation)
+    def _on_message1501_json_full(self, data):
+        logging.debug("1501 FULL received")
+    
+    def _on_message1501_json_partial(self, data):
+        logging.debug("1501 PARTIAL received")
+    
+    def _on_message1502_json_full(self, data):
+        logging.debug("1502 FULL received")
+    
+    def _on_message1502_json_partial(self, data):
+        logging.debug("1502 PARTIAL received")
+    
+    def _on_message1505_json_full(self, data):
+        logging.debug("1505 FULL received")
+    
+    def _on_message1505_json_partial(self, data):
+        logging.debug("1505 PARTIAL received")
+    
+    def _on_message1510_json_full(self, data):
+        logging.debug("1510 FULL received")
+    
+    def _on_message1510_json_partial(self, data):
+        logging.debug("1510 PARTIAL received")
+    
+    def send_subscription(self, instruments: List[Dict], message_type: int = 1512) -> Dict:
+        """
+        Send subscription request via Socket.IO
+        
+        Args:
+            instruments: List of instruments to subscribe
+                Format: [{'exchangeSegment': 2, 'exchangeInstrumentID': 12345}, ...]
+            message_type: XTS message code (1512 for LTP)
+        
+        Returns:
+            Status dictionary
+        """
+        try:
+            if not self.sid.connected:
+                logging.warning("âš ï¸ Socket not connected, cannot subscribe")
+                return {'type': 'error', 'description': 'Socket not connected'}
+            
+            # XTS expects this format for socket subscription
+            subscription_payload = {
+                'instruments': instruments,
+                'xtsMessageCode': message_type
+            }
+            
+            # Emit 'join' event (XTS Socket.IO convention)
+            self.sid.emit('join', subscription_payload)
+            
+            logging.info(f"ðŸ“¡ Socket subscription sent: {len(instruments)} instruments (code={message_type})")
+            return {'type': 'success', 'count': len(instruments)}
+            
+        except Exception as e:
+            logging.error(f"âŒ Socket subscription error: {e}")
+            return {'type': 'error', 'description': str(e)}
+    
+    def send_unsubscription(self, instruments: List[Dict], message_type: int = 1512) -> Dict:
+        """
+        Unsubscribe from instruments via Socket.IO
+        
+        Args:
+            instruments: List of instruments to unsubscribe
+            message_type: XTS message code
+        
+        Returns:
+            Status dictionary
+        """
+        try:
+            if not self.sid.connected:
+                return {'type': 'error', 'description': 'Socket not connected'}
+            
+            unsubscription_payload = {
+                'instruments': instruments,
+                'xtsMessageCode': message_type
+            }
+            
+            # Emit 'leave' event (XTS Socket.IO convention)
+            self.sid.emit('leave', unsubscription_payload)
+            
+            logging.info(f"ðŸ“¡ Socket unsubscription sent: {len(instruments)} instruments")
+            return {'type': 'success', 'count': len(instruments)}
+            
+        except Exception as e:
+            logging.error(f"âŒ Socket unsubscription error: {e}")
+            return {'type': 'error', 'description': str(e)}
+    
+    def disconnect(self):
+        """Graceful disconnect"""
+        try:
+            if self.sid.connected:
+                self.sid.disconnect()
+                logging.info("ðŸ”Œ Socket disconnected gracefully")
+        except Exception as e:
+            logging.warning(f"Disconnect warning: {e}")
+    
+    def get_emitter(self):
+        """Get event emitter for advanced usage"""
+        return self.eventlistener
+
+
+# ==============================================================================
+# TEST FUNCTION
+# ==============================================================================
+
+def test_connection():
+    """Test Socket.IO connection"""
+    import time
+    
+    # Your test credentials
+    TOKEN = "your_token_here"
+    USERID = "your_userid_here"
+    
+    # Create socket
+    md_socket = MDSocket_io(TOKEN, USERID)
+    
+    # Counters
+    message_count = {'count': 0}
+    
+    def on_connect():
+        print("âœ… TEST: Socket Connected!")
+        
+        # Subscribe to test instrument
+        instruments = [
+            {'exchangeSegment': 2, 'exchangeInstrumentID': 58725}  # Example: NIFTY FUT
+        ]
+        result = md_socket.send_subscription(instruments, 1512)
+        print(f"ðŸ“¡ Subscription result: {result}")
+    
+    def on_1512_full(data):
+        message_count['count'] += 1
+        token = data.get('ExchangeInstrumentID')
+        ltp = data.get('LastTradedPrice', 0)
+        print(f"ðŸ”” #{message_count['count']} | 1512 FULL: Token={token}, LTP=â‚¹{ltp}")
+    
+    def on_1512_partial(data):
+        message_count['count'] += 1
+        token = data.get('ExchangeInstrumentID')
+        ltp = data.get('LastTradedPrice', 0)
+        print(f"ðŸ”” #{message_count['count']} | 1512 PARTIAL: Token={token}, LTP=â‚¹{ltp}")
+    
+    def on_disconnect():
+        print("ðŸ”Œ TEST: Socket Disconnected")
+    
+    def on_error(error):
+        print(f"âŒ TEST: Socket Error: {error}")
+    
+    # Set handlers
+    md_socket.on_connect = on_connect
+    md_socket.on_message1512_json_full = on_1512_full
+    md_socket.on_message1512_json_partial = on_1512_partial
+    md_socket.on_disconnect = on_disconnect
+    md_socket.on_error = on_error
+    
+    # Connect & test
+    try:
+        print("ðŸš€ Starting test...")
+        md_socket.connect()
+    except KeyboardInterrupt:
+        print("\nðŸ›‘ Test stopped by user")
+    except Exception as e:
+        print(f"âŒ Test failed: {e}")
+    finally:
+        md_socket.disconnect()
+        print(f"ðŸ“Š Total messages received: {message_count['count']}")
+
+
+if __name__ == "__main__":
+    # Run test
+    print("=" * 60)
+    print("XTS Market Data Socket.IO Test")
+    print("=" * 60)
+    test_connection()
+
+============================================================
+FILE: market_data\tasks.py
+============================================================
+"""
+market_data/tasks.py â€” Background tasks for the Market Data Microservice
+
+Contains:
+  - Option chain cache updater
+  - REST polling fallback
+  - Greeks calculator
+  - XTS socket status monitor
+  - Snapshot builder + loop (create_trade_snapshots_loop)
+  - Verification helpers
+  - WebSocket broadcast helpers
+  - Cleanup / misc loops
+"""
+import asyncio
+import math
+import httpx
+from typing import Set, List, Dict, Optional
+from datetime import datetime
+from dataclasses import dataclass
+
+from utils.logger import logger
+from models.state import state
+from utils.greeks import calculate_all_greeks, calculate_greeks_from_iv
+from utils.helpers import calculate_dte, get_ist_now
+
+# --- FIX: Consolidate imports to use the service-side implementation from trading.chain_provider ---
+# This ensures the service uses a single, consistent SYMBOL_CONFIG.
+from trading.chain_provider import (
+    get_option_chain as build_get_option_chain,
+    SYMBOL_CONFIG,
+    get_bulk_ltp,
+    get_ltp
+)
+
+_websocket_clients: Set = set()
+
+
+# ============================================================================
+# DATACLASSES
+# ============================================================================
+
+@dataclass
+class PositionGreeks:
+    token: int
+    strike: int
+    option_type: str
+    quantity: int       # signed: +ve BUY, -ve SELL
+    ltp: float
+    delta: float
+    gamma: float
+    theta: float
+    vega: float
+    iv: float           # always stored as % (e.g. 25.36)
+
+    @property
+    def net_delta(self) -> float:
+        return self.delta * self.quantity
+
+    @property
+    def net_gamma(self) -> float:
+        return self.gamma * self.quantity
+
+    @property
+    def net_theta(self) -> float:
+        return self.theta * self.quantity
+
+    @property
+    def net_vega(self) -> float:
+        return self.vega * self.quantity
+
+
+@dataclass
+class TradeGreeks:
+    trade_uid: str
+    positions: List[PositionGreeks]
+
+    @property
+    def total_delta(self) -> float:
+        return sum(p.net_delta for p in self.positions)
+
+    @property
+    def total_gamma(self) -> float:
+        return sum(p.net_gamma for p in self.positions)
+
+    @property
+    def total_theta(self) -> float:
+        return sum(p.net_theta for p in self.positions)
+
+    @property
+    def total_vega(self) -> float:
+        return sum(p.net_vega for p in self.positions)
+
+    @property
+    def avg_iv(self) -> float:
+        if not self.positions:
+            return 0.0
+        return sum(p.iv for p in self.positions) / len(self.positions)
+
+
+# ============================================================================
+# WEBSOCKET HELPERS
+# ============================================================================
+
+def set_websocket_clients(clients: Set):
+    global _websocket_clients
+    _websocket_clients = clients
+
+
+async def broadcast_message(message: dict):
+    if not _websocket_clients:
+        return
+    disconnected = set()
+    for client in list(_websocket_clients):
+        try:
+            await asyncio.wait_for(client.send_json(message), timeout=2.0)
+        except Exception as e:
+            logger.warning(f"WS broadcast failed: {type(e).__name__} - {e}")
+            disconnected.add(client)
+    for client in disconnected:
+        _websocket_clients.discard(client)
+
+
+async def broadcast_log(level: str, message: str):
+    await broadcast_message({
+        'type': 'log_message',
+        'data': {
+            'level': level.upper(),
+            'message': message,
+            'timestamp': get_ist_now().isoformat()
+        }
+    })
+
+
+async def websocket_keepalive_loop():
+    logger.info("ðŸ’“ WebSocket keep-alive loop started")
+    try:
+        while True:
+            await asyncio.sleep(30)
+            await broadcast_message({"type": "ping", "timestamp": get_ist_now().timestamp()})
+    except asyncio.CancelledError:
+        logger.info("ðŸ’“ WebSocket keep-alive loop stopped")
+
+
+# ============================================================================
+# MARKET DATA BACKGROUND LOOPS
+# ============================================================================
+
+async def update_option_chain_cache_loop(interval_seconds: float = 30.0):
+    """
+    Periodically rebuilds option chains for all watched symbols and stores them
+    in state.option_chains (shared memory proxy or local dict).
+    """
+    logger.info(f"ðŸ”— Option chain cache loop started (interval={interval_seconds}s)")
+    try:
+        while True:
+            all_successful = True
+            try:
+                # Use the consistent SYMBOL_CONFIG imported from trading.chain_provider
+                symbols_to_update = list(SYMBOL_CONFIG.keys())
+                for symbol in symbols_to_update:
+                    try:
+                        # FIX: Call the internal chain builder directly, not via network.
+                        # The build_get_option_chain function is synchronous, so run it in an executor.
+                        loop = asyncio.get_event_loop()
+                        chain = await loop.run_in_executor(None, build_get_option_chain, symbol)
+                        if chain:
+                            state.option_chains[symbol] = chain
+                            logger.debug(f"   ðŸ”„ Chain refreshed for {symbol}")
+                        else:
+                            all_successful = False
+                    except Exception as e:
+                        logger.warning(f"   âš ï¸ Chain refresh failed for {symbol}: {e}")
+                        all_successful = False
+            except Exception as e:
+                logger.error(f"âŒ Option chain cache loop error: {e}", exc_info=True)
+                all_successful = False
+            
+            # Ultra-fast 1s retry if chains are missing (e.g., waiting for exact market open at 09:15:00)
+            sleep_time = interval_seconds if all_successful else 1.0
+            await asyncio.sleep(sleep_time)
+    except asyncio.CancelledError:
+        logger.info("ðŸ”— Option chain cache loop stopped")
+
+
+async def rest_polling_loop(interval_seconds: float = 1.0):
+    """
+    Fallback price polling via REST when the XTS socket is disconnected.
+    Only fires when state.data_source == 'REST_POLL'.
+    """
+    logger.info("ðŸ”„ REST polling fallback loop started")
+    try:
+        while True:
+            try:
+                if getattr(state, 'data_source', 'WEBSOCKET') == 'REST_POLL':
+                    subscribed_tokens = list(getattr(state, 'subscribed_tokens', set()))
+                    if subscribed_tokens:
+                        # get_bulk_ltp is a helper from market_data/__init__.py
+                        prices = await get_bulk_ltp(subscribed_tokens)
+                        if prices:
+                            for token, ltp in prices.items():
+                                if hasattr(state, 'shared_data') and state.shared_data:
+                                    state.shared_data.update_price(int(token), float(ltp))
+                            logger.debug(
+                                f"ðŸ”„ REST poll: updated {len(prices)} prices"
+                            )
+            except Exception as e:
+                logger.warning(f"âš ï¸ REST polling error: {e}")
+            await asyncio.sleep(interval_seconds)
+    except asyncio.CancelledError:
+        logger.info("ðŸ”„ REST polling fallback loop stopped")
+
+
+async def calculate_greeks_loop(interval_seconds: float = 5.0):
+    """
+    Periodically recalculates Greeks for all strikes in the cached chains
+    and writes them back into state.option_chains so snapshots and the
+    UI always have fresh Greek values.
+    """
+    logger.info(f"ðŸ§® Greeks calculator loop started (interval={interval_seconds}s)")
+    try:
+        while True:
+            try:
+                for symbol, chain in list(state.option_chains.items()):
+                    if not isinstance(chain, dict):
+                        continue
+
+                    # --- FIX: Update fut_ltp with the latest price from the state cache ---
+                    # This ensures the 'Spot' price is updated frequently, not just on chain rebuild.
+                    fut_token = chain.get('fut_token')
+                    if fut_token:
+                        live_fut_price = state.get_price(int(fut_token))
+                        if live_fut_price and live_fut_price > 0:
+                            chain['fut_ltp'] = live_fut_price
+                    # --- END FIX ---
+
+                    fut_ltp = chain.get('fut_ltp', 0)
+                    dte     = chain.get('dte', 0)
+                    if fut_ltp <= 0 or dte < 0:
+                        continue
+
+                    # --- Calculate Synthetic Future Price for the chain ---
+                    synthetic_spot = fut_ltp # Fallback to cash price
+                    try:
+                        atm_strike = chain.get('atm')
+                        gap = chain.get('gap', 50)
+                        if atm_strike and gap > 0:
+                            atm_row = next((r for r in chain.get('chain', []) if r.get('strike') == atm_strike), None)
+                            if atm_row:
+                                ce_tok = int(atm_row.get('ce_token') or 0)
+                                pe_tok = int(atm_row.get('pe_token') or 0)
+                                if ce_tok > 0 and pe_tok > 0:
+                                    ce_p = state.get_price(ce_tok) or atm_row.get('ce_ltp', 0)
+                                    pe_p = state.get_price(pe_tok) or atm_row.get('pe_ltp', 0)
+                                    if ce_p > 0 and pe_p > 0:
+                                        # S = K + C - P (Put-Call Parity for European options on non-dividend paying asset/index)
+                                        calculated_synthetic = atm_strike + ce_p - pe_p
+                                        # Sanity check: synthetic spot should be reasonably close to the ATM strike.
+                                        if abs(calculated_synthetic - atm_strike) <= (gap * 2): # Allow 2 strikes deviation
+                                            synthetic_spot = calculated_synthetic
+                                        else:
+                                            logger.debug(f"[{symbol}] Synthetic spot {calculated_synthetic:.2f} is too far from ATM {atm_strike}. Using cash price {fut_ltp:.2f}.")
+                        chain['synthetic_spot'] = synthetic_spot
+                    except Exception as syn_e:
+                        logger.warning(f"Error calculating synthetic spot for {symbol}: {syn_e}")
+                        chain['synthetic_spot'] = fut_ltp
+
+                    rows = chain.get('chain', [])
+                    for row in rows:
+                        strike = row.get('strike', 0)
+                        for side, otype, tok_key, iv_key in [
+                            ('ce', 'call', 'ce_token', 'ce_iv'),
+                            ('pe', 'put', 'pe_token', 'pe_iv'),
+                        ]:
+                            tok = row.get(f'{side}_token')
+                            if not tok:
+                                continue
+                            ltp = (
+                                state.get_price(int(tok))
+                                or row.get(f'{side}_ltp', 0)
+                            )
+                            if ltp and ltp > 0:
+                                # Use synthetic_spot for greeks calculation for better accuracy
+                                greeks = calculate_all_greeks(
+                                    otype, strike, synthetic_spot, dte, ltp, 0.0
+                                )
+                                row[f'{side}_delta'] = greeks.get('delta', 0.0)
+                                row[f'{side}_gamma'] = greeks.get('gamma', 0.0)
+                                row[f'{side}_theta'] = greeks.get('theta', 0.0)
+                                row[f'{side}_vega']  = greeks.get('vega', 0.0)
+                                raw_iv = greeks.get('iv', 0)
+                                if raw_iv > 0:
+                                    row[iv_key] = _normalise_iv(raw_iv)
+                            row[f'{side}_ltp'] = ltp or row.get(f'{side}_ltp', 0)
+            except Exception as e:
+                logger.error(f"âŒ Greeks loop error: {e}", exc_info=True)
+            await asyncio.sleep(interval_seconds)
+    except asyncio.CancelledError:
+        logger.info("ðŸ§® Greeks calculator loop stopped")
+
+
+async def monitor_xts_socket_status():
+    """Broadcasts XTS socket connected/disconnected events to the main app."""
+    logger.info("ðŸš¦ XTS Socket Status Monitor started")
+    last_status = None
+    last_data_source = None
+    while True:
+        try:
+            await asyncio.sleep(2)
+            current_status = state.socket_connected
+            current_data_source = getattr(state, 'data_source', 'UNKNOWN')
+            if current_status != last_status or current_data_source != last_data_source:
+                await broadcast_message({
+                    'type': 'xts_socket_status',
+                    'data': {
+                        'connected':   current_status,
+                        'dataSource':  current_data_source,
+                    }
+                })
+                last_status = current_status
+                last_data_source = current_data_source
+        except asyncio.CancelledError:
+            logger.info("ðŸš¦ XTS Socket Status Monitor stopped")
+            break
+        except Exception as e:
+            logger.error(f"Socket monitor error: {e}")
+
+
+# ============================================================================
+# VERIFICATION
+# ============================================================================
+
+async def verify_orders_task(order_ids: List[str], batch_name: str = "BATCH") -> Dict:
+    try:
+        if not order_ids:
+            return {'verified_success': [], 'verified_failed': []}
+        executor = get_order_executor()
+        if not executor:
+            logger.error(f"âŒ OrderExecutor not available for {batch_name}")
+            return {'verified_success': [], 'verified_failed': []}
+
+        await broadcast_log('INFO', f"[{batch_name}] Verifying {len(order_ids)} orders...")
+        result = await executor.verify_orders_bulk(order_ids)
+
+        verified_success = result.get('verified_success', [])
+        verified_failed  = result.get('verified_failed', [])
+
+        if not verified_success and not verified_failed and order_ids:
+            verified_failed = [
+                {'order_id': oid, 'status': 'VERIFICATION_PENDING',
+                 'reason': 'Empty order book response'}
+                for oid in order_ids
+            ]
+
+        log_msg = (
+            f"[{batch_name}] Verification Complete: "
+            f"{len(verified_success)} OK, {len(verified_failed)} Failed."
+        )
+        logger.info("=" * 100)
+        logger.info(f"âœ… [{batch_name}] VERIFICATION COMPLETE â€” "
+                    f"{len(verified_success)}/{len(order_ids)} verified")
+        logger.info("=" * 100)
+        await broadcast_log('SUCCESS' if not verified_failed else 'WARNING', log_msg)
+
+        if verified_success or verified_failed:
+            if not hasattr(state, 'verification_results'):
+                state.verification_results = {}
+            state.verification_results[batch_name] = {
+                'batch_name': batch_name,
+                'timestamp':  get_ist_now().isoformat(),
+                'verified':   verified_success,
+                'failed':     verified_failed,
+                'total':      len(order_ids)
+            }
+            await broadcast_message({
+                'type': 'verification_complete',
+                'data': {
+                    'batch_name':     batch_name,
+                    'verified_count': len(verified_success),
+                    'failed_count':   len(verified_failed),
+                    'total':          len(order_ids)
+                },
+                'timestamp': get_ist_now().isoformat()
+            })
+        return result
+
+    except Exception as e:
+        logger.error(f"âŒ Verification task failed for {batch_name}: {e}")
+        import traceback; logger.error(traceback.format_exc())
+        return {'verified_success': [], 'verified_failed': []}
+
+
+def start_verification_task(
+    order_ids: List[str], batch_name: str = "BATCH"
+) -> Optional[asyncio.Task]:
+    try:
+        loop = asyncio.get_event_loop()
+        task = loop.create_task(verify_orders_task(order_ids, batch_name))
+        if not hasattr(state, 'verification_tasks'):
+            state.verification_tasks = {}
+        state.verification_tasks[batch_name] = task
+
+        def on_complete(future):
+            try:
+                result = future.result()
+                v = len(result.get('verified_success', []))
+                f = len(result.get('verified_failed', []))
+                logger.info(f"âœ… Verification done for {batch_name}: {v} ok, {f} failed.")
+                if hasattr(state, 'verification_tasks') and batch_name in state.verification_tasks:
+                    del state.verification_tasks[batch_name]
+            except Exception as e:
+                logger.error(f"âŒ Verification callback error for {batch_name}: {e}")
+
+        task.add_done_callback(on_complete)
+        return task
+    except Exception as e:
+        logger.error(f"âŒ Failed to start verification task: {e}")
+        return None
+
+
+def get_verification_status(batch_name: str) -> Optional[Dict]:
+    if hasattr(state, 'verification_results'):
+        return state.verification_results.get(batch_name)
+    return None
+
+
+def is_verification_running(batch_name: str) -> bool:
+    if hasattr(state, 'verification_tasks'):
+        task = state.verification_tasks.get(batch_name)
+        return task is not None and not task.done()
+    return False
+
+
+async def wait_for_verification(
+    batch_name: str, timeout: float = 30.0
+) -> Optional[Dict]:
+    try:
+        if not hasattr(state, 'verification_tasks'):
+            return None
+        task = state.verification_tasks.get(batch_name)
+        if not task:
+            return get_verification_status(batch_name)
+        return await asyncio.wait_for(task, timeout=timeout)
+    except asyncio.TimeoutError:
+        logger.warning(f"âš ï¸ Verification timeout for {batch_name}")
+        return None
+    except Exception as e:
+        logger.error(f"âŒ Error waiting for verification: {e}")
+        return None
+
+
+# ============================================================================
+# MISC BACKGROUND LOOPS
+# ============================================================================
+
+def get_live_pnl_data() -> dict:
+    try:
+        if not state.db:
+            return {}
+        straddles = state.db.get_active_straddles()
+        if not straddles:
+            return {'total_pnl': 0.0, 'realized_pnl': 0.0,
+                    'unrealized_pnl': 0.0, 'active_trades': 0}
+        return calculate_aggregate_pnl(straddles, state.prices)
+    except Exception as e:
+        logger.error(f"âŒ Live PnL calculation error: {e}")
+        return {'total_pnl': 0.0, 'realized_pnl': 0.0,
+                'unrealized_pnl': 0.0, 'active_trades': 0}
+
+
+async def update_order_book_loop():
+    logger.info("ðŸ“‹ Order book sync monitor started")
+    try:
+        while True:
+            try:
+                await asyncio.sleep(30)
+                async with httpx.AsyncClient() as client:
+                    await client.get("http://localhost:8002/orderbook", timeout=1.0)
+            except asyncio.CancelledError:
+                break
+            except Exception:
+                pass
+    except asyncio.CancelledError:
+        pass
+
+
+async def cleanup_old_data():
+    logger.info("ðŸ§¹ Cleanup task started (runs every 6h)")
+    try:
+        while True:
+            try:
+                await asyncio.sleep(21600)   # 6 hours
+                if state.db:
+                    state.db.cleanup_old_orders(days=30)
+                    logger.info("âœ… Database cleanup complete")
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                logger.error(f"âŒ Cleanup error: {e}")
+                await asyncio.sleep(3600)
+    except asyncio.CancelledError:
+        pass
+
+
+# ============================================================================
+# IV NORMALISATION â€” called ONCE, never twice
+# ============================================================================
+
+def _normalise_iv(iv_value: float) -> float:
+    """
+    calculate_all_greeks() returns IV as decimal (e.g. 0.2536).
+    Converts to % (25.36) exactly once.
+    Values already >= 2.0 are assumed to be in % form already.
+    """
+    if iv_value <= 0:
+        return 0.0
+    return round(iv_value * 100.0, 4) if iv_value < 2.0 else round(iv_value, 4)
+
+
+# ============================================================================
+# CORE SNAPSHOT BUILDER
+# ============================================================================
+
+async def _create_snapshot_for_trade(
+    trade: dict,
+    spot_details_map: dict,
+    trade_data_override: dict = None,
+    log_level: str = 'DEBUG'
+):
+    """Build a full snapshot for one trade and store in state.trade_snapshots."""
+    trade_uid = trade.get('trade_uid')
+    if not trade_uid:
+        return
+
+    try:
+        loop = asyncio.get_event_loop()
+
+        # â”€â”€ 1. Resolve full trade data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        db_trade_data = await loop.run_in_executor(
+            None, state.db.get_straddle_by_id, trade_uid
+        )
+
+        if trade_data_override:
+            full_trade_data = trade_data_override
+            if hasattr(state, 'trade_data_cache'):
+                state.trade_data_cache[trade_uid] = {
+                    'data':      trade_data_override,
+                    'timestamp': datetime.now().timestamp()
+                }
+        else:
+            full_trade_data = db_trade_data
+            # Restore realized PnL if DB lagged and dropped it
+            if hasattr(state, 'trade_data_cache'):
+                cached_entry = state.trade_data_cache.get(trade_uid)
+                if cached_entry and full_trade_data:
+                    cached_trade = cached_entry.get('data')
+                    if cached_trade:
+                        cached_pnl = cached_trade.get('realized_pnl', 0.0)
+                        db_pnl     = full_trade_data.get('realized_pnl', 0.0)
+                        if cached_pnl != 0 and db_pnl == 0:
+                            logger.warning(
+                                f"âš ï¸ Restoring realized_pnl={cached_pnl} from cache for {trade_uid}"
+                            )
+                            full_trade_data['realized_pnl'] = cached_pnl
+                            if cached_trade.get('psqf_percentage'):
+                                full_trade_data['psqf_percentage'] = cached_trade['psqf_percentage']
+                            loop.run_in_executor(
+                                None, state.db.insert_straddle, full_trade_data.copy()
+                            )
+
+        if not full_trade_data:
+            full_trade_data = trade
+        if 'straddle_id' not in full_trade_data:
+            full_trade_data['straddle_id'] = trade_uid
+
+        # â”€â”€ 2. Resolve symbol / segment / chain â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        symbol_upper = full_trade_data.get('symbol', 'NIFTY').upper()
+        base_symbol  = next(
+            (k for k in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True)
+             if k in symbol_upper), None
+        )
+        option_chain       = spot_details_map.get(symbol_upper)
+        derived_segment    = SYMBOL_CONFIG.get(base_symbol, {}).get('segment') if base_symbol else None
+        correct_exchange_segment = derived_segment or full_trade_data.get('exchange_segment', 2)
+
+        # â”€â”€ 3. Resolve lot_size â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        lot_size = full_trade_data.get('lot_size')
+        if not lot_size or lot_size <= 0:
+            if option_chain and option_chain.get('lot_size'):
+                lot_size = option_chain['lot_size']
+                loop.run_in_executor(
+                    None,
+                    lambda: (
+                        state.db.update_straddle_field(trade_uid, 'lot_size', lot_size)
+                        if hasattr(state.db, 'update_straddle_field') else None
+                    )
+                )
+                logger.info(f"ðŸ’¾ Derived & persisted lot_size={lot_size} for {trade_uid}")
+            else:
+                lot_size = 65
+                logger.error(
+                    f"Cannot determine lot_size for {trade_uid}. Using fallback {lot_size}."
+                )
+
+        # â”€â”€ 4. Guard: chain must be ready â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if not option_chain or not option_chain.get('fut_ltp'):
+            logger.warning(f"ðŸ“¸ Snapshot aborted for {trade_uid}: chain not ready.")
+            return
+
+        # â”€â”€ 5. Live synthetic spot (Put-Call Parity) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # The synthetic spot is now pre-calculated in the greeks_loop and stored in the chain.
+        # We just need to retrieve it.
+        cash_spot = option_chain.get('fut_ltp', 0.0)
+        # Use the pre-calculated synthetic spot from the chain, with cash_spot as a fallback.
+        # This `live_spot_price` will be used for all subsequent Greek calculations in this snapshot.
+        live_spot_price = option_chain.get('synthetic_spot', cash_spot)
+
+        # â”€â”€ 6. Position & PnL reconstruction â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        total_pnl             = 0.0
+        total_realized_pnl    = 0.0
+        total_unrealized_pnl  = 0.0
+        live_positions:         List[dict]       = []
+        positions_for_greeks:   List[dict]       = []
+        trade_orders:           List[dict]       = []
+        pnl_and_position_details: Dict[int, dict] = {}
+        trade_greeks: Optional[TradeGreeks]      = None
+        price_map:    Dict[int, float]           = {}
+
+        try:
+            all_db_orders = await loop.run_in_executor(
+                None, state.db.get_orders_by_trade_id, trade_uid
+            )
+            trade_orders = [
+                o for o in all_db_orders
+                if str(
+                    o.get('order_status', '') or o.get('OrderStatus', '')
+                ).upper() in ['FILLED', 'COMPLETE', 'TRADED', 'EXECUTED']
+            ]
+
+            # Keep only orders that belong strictly to this trade_uid
+            filtered = []
+            for order in trade_orders:
+                ouid = (
+                    order.get('OrderUniqueIdentifier')
+                    or order.get('order_unique_id')
+                )
+                if ouid and trade_uid in ouid:
+                    filtered.append(order)
+                elif not ouid:
+                    logger.warning(
+                        f"Skipping order {order.get('AppOrderID')} â€” "
+                        f"no OrderUniqueIdentifier"
+                    )
+            trade_orders = filtered
+
+            # Merge temp cache (fills not yet in DB)
+            if hasattr(state, 'temp_order_cache') and state.temp_order_cache:
+                cached_fills = state.temp_order_cache.get(trade_uid, [])
+                if cached_fills:
+                    db_ids = {
+                        str(
+                            o.get('AppOrderID')
+                            or o.get('app_order_id')
+                            or o.get('apporderid')
+                        )
+                        for o in trade_orders
+                    }
+                    added = 0
+                    for fill in cached_fills:
+                        fid = str(
+                            fill.get('AppOrderID')
+                            or fill.get('app_order_id')
+                            or fill.get('apporderid')
+                        )
+                        if fid and fid not in db_ids:
+                            trade_orders.append(fill)
+                            added += 1
+                    if added:
+                        logger.info(
+                            f"Merged {added} orders from temp cache for {trade_uid}"
+                        )
+                    # Prune cache entries already confirmed in DB
+                    db_all_ids = {
+                        str(
+                            o.get('AppOrderID')
+                            or o.get('app_order_id')
+                            or o.get('apporderid')
+                        )
+                        for o in all_db_orders
+                    }
+                    state.temp_order_cache[trade_uid] = [
+                        f for f in cached_fills
+                        if str(
+                            f.get('AppOrderID')
+                            or f.get('app_order_id')
+                            or f.get('apporderid')
+                        ) not in db_all_ids
+                    ]
+
+            logger.debug(f"ðŸ“‹ {len(trade_orders)} filled orders for {trade_uid}")
+
+            if trade_orders:
+                all_tokens: Set[int] = set()
+                agg: Dict[int, dict] = {}
+
+                for order in trade_orders:
+                    tv = (
+                        order.get('exchange_instrument_id')
+                        or order.get('ExchangeInstrumentID')
+                    )
+                    if not tv:
+                        continue
+                    token = int(tv)
+                    qty   = int(
+                        order.get('cumulative_quantity')
+                        or order.get('CumulativeQuantity', 0)
+                    )
+                    price = float(
+                        order.get('order_avg_price')
+                        or order.get('OrderAverageTradedPrice', 0)
+                    )
+                    side  = str(
+                        order.get('order_side')
+                        or order.get('OrderSide', '')
+                    ).upper()
+                    all_tokens.add(token)
+                    if token not in agg:
+                        agg[token] = {
+                            'buy_qty': 0, 'buy_value': 0.0,
+                            'sell_qty': 0, 'sell_value': 0.0
+                        }
+                    if side == 'BUY':
+                        agg[token]['buy_qty']   += qty
+                        agg[token]['buy_value'] += qty * price
+                    elif side == 'SELL':
+                        agg[token]['sell_qty']   += qty
+                        agg[token]['sell_value'] += qty * price
+
+                # Single bulk LTP fetch (used for both PnL and live_positions)
+                if all_tokens:
+                    price_map = await get_bulk_ltp(
+                        list(all_tokens), correct_exchange_segment
+                    )
+                    missing = [t for t in all_tokens if price_map.get(t, 0) <= 0]
+                    if missing:
+                        logger.warning(f"LTP missing for tokens {missing}")
+
+                # PnL pool
+                total_pnl_pool = 0.0
+                for token in all_tokens:
+                    a       = agg[token]
+                    net_qty = a['sell_qty'] - a['buy_qty']
+                    ltp     = price_map.get(token, 0.0)
+                    mtm     = net_qty * ltp if ltp > 0 else 0.0
+                    total_pnl_pool += (a['sell_value'] - a['buy_value']) - mtm
+
+                total_realized_pnl   = full_trade_data.get('realized_pnl', 0.0)
+                total_unrealized_pnl = total_pnl_pool - total_realized_pnl
+
+                # Build live_positions
+                for token in all_tokens:
+                    a           = agg[token]
+                    net_open_qty = a['sell_qty'] - a['buy_qty']
+                    ltp         = price_map.get(token, 0.0)
+                    entry_price = 0.0
+                    leg_mtm     = 0.0
+
+                    if net_open_qty != 0:
+                        if net_open_qty > 0:    # net short
+                            entry_price = (
+                                a['sell_value'] / a['sell_qty']
+                                if a['sell_qty'] > 0 else 0.0
+                            )
+                            if ltp > 0:
+                                leg_mtm = (entry_price - ltp) * net_open_qty
+                        else:                    # net long
+                            entry_price = (
+                                a['buy_value'] / a['buy_qty']
+                                if a['buy_qty'] > 0 else 0.0
+                            )
+                            if ltp > 0:
+                                leg_mtm = (ltp - entry_price) * abs(net_open_qty)
+
+                    strike, option_type = None, None
+                    if option_chain and option_chain.get('chain'):
+                        for row in option_chain['chain']:
+                            if row.get('ce_token') == token:
+                                strike, option_type = row['strike'], 'CE'
+                                break
+                            if row.get('pe_token') == token:
+                                strike, option_type = row['strike'], 'PE'
+                                break
+
+                    pnl_and_position_details[token] = {
+                        'net_open_qty': net_open_qty,
+                        'entry_price':  entry_price,
+                        'ltp':          ltp,
+                        'leg_mtm_pnl':  leg_mtm,
+                        'strike':       strike,
+                        'option_type':  option_type,
+                        'token_pnl': (
+                            (a['sell_value'] - a['buy_value'])
+                            - (net_open_qty * ltp)
+                        )
+                    }
+
+                    if net_open_qty != 0 and strike is not None:
+                        action = 'SELL' if net_open_qty > 0 else 'BUY'
+                        positions_for_greeks.append({
+                            'token': token, 'strike': strike,
+                            'option_type': option_type,
+                            'quantity': abs(net_open_qty),
+                            'action':  'BUY' if net_open_qty < 0 else 'SELL',
+                            'symbol':  symbol_upper
+                        })
+                        live_positions.append({
+                            'token':       token,
+                            'strike':      strike,
+                            'option_type': option_type,
+                            'quantity':    abs(net_open_qty),
+                            'action':      action,
+                            'entry_price': entry_price,
+                            'ltp':         ltp,
+                            'pnl':         leg_mtm,
+                            'iv': 0.0, 'delta': 0.0,
+                            'gamma': 0.0, 'theta': 0.0, 'vega': 0.0
+                        })
+
+                # Greeks â€” on-the-fly with live spot, IV normalised via _normalise_iv
+                chain_rows = option_chain.get('chain', [])
+                iv_lookup: Dict[int, float] = {}
+                for row in chain_rows:
+                    if row.get('ce_token'):
+                        iv_lookup[int(row['ce_token'])] = float(row.get('ce_iv') or 0)
+                    if row.get('pe_token'):
+                        iv_lookup[int(row['pe_token'])] = float(row.get('pe_iv') or 0)
+
+                dte     = option_chain.get('dte', 0)
+                pg_list: List[PositionGreeks] = []
+
+                for pos in positions_for_greeks:
+                    token          = int(pos['token'])
+                    cached_iv_pct  = iv_lookup.get(token, 0.0)
+                    live_ltp       = (
+                        price_map.get(token, 0.0)
+                        or state.get_price(token)
+                        or 0.0
+                    )
+                    greeks: dict = {}
+
+                    if live_ltp > 0:
+                        greeks = calculate_all_greeks(
+                            pos['option_type'].lower(),
+                            pos['strike'], live_spot_price, dte, live_ltp, 0.0
+                        )
+
+                    raw_iv = greeks.get('iv', 0)
+                    if raw_iv > 0:
+                        greeks['iv'] = _normalise_iv(raw_iv)
+                    elif cached_iv_pct > 0:
+                        greeks = calculate_greeks_from_iv(
+                            pos['option_type'].lower(), pos['strike'],
+                            live_spot_price, dte, cached_iv_pct / 100.0, 0.0
+                        )
+                        greeks['iv'] = cached_iv_pct
+                    else:
+                        greeks = {
+                            'delta': 0.0, 'gamma': 0.0,
+                            'theta': 0.0, 'vega': 0.0, 'iv': 0.0
+                        }
+
+                    signed_qty = (
+                        pos['quantity'] if pos['action'] == 'BUY'
+                        else -pos['quantity']
+                    )
+                    pg = PositionGreeks(
+                        token=token, strike=pos['strike'],
+                        option_type=pos['option_type'],
+                        quantity=signed_qty, ltp=live_ltp,
+                        delta=greeks.get('delta', 0.0),
+                        gamma=greeks.get('gamma', 0.0),
+                        theta=greeks.get('theta', 0.0),
+                        vega=greeks.get('vega', 0.0),
+                        iv=greeks.get('iv', 0.0)
+                    )
+                    pg_list.append(pg)
+
+                    # Enrich live_positions
+                    for lp in live_positions:
+                        if lp['token'] == token:
+                            lp['iv']    = greeks.get('iv', 0.0)
+                            lp['delta'] = pg.net_delta
+                            lp['gamma'] = pg.net_gamma
+                            lp['theta'] = pg.net_theta
+                            lp['vega']  = pg.net_vega
+
+                trade_greeks = TradeGreeks(trade_uid=trade_uid, positions=pg_list)
+
+            else:
+                logger.warning(f"No filled orders for {trade_uid}. Will use fallback.")
+
+        except Exception as e:
+            logger.error(
+                f"Position/PnL reconstruction error for {trade_uid}: {e}",
+                exc_info=True
+            )
+
+        total_pnl = total_realized_pnl + total_unrealized_pnl
+
+        # â”€â”€ 7. Fallback path (no orders in DB at all) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        if not trade_orders:
+            logger.warning(f"Using fallback (no orders) for {trade_uid}")
+            ce_token = (
+                int(full_trade_data["ce_token"])
+                if full_trade_data.get("ce_token") else None
+            )
+            pe_token = (
+                int(full_trade_data["pe_token"])
+                if full_trade_data.get("pe_token") else None
+            )
+            chain_rows    = option_chain.get('chain', [])
+            greeks_lookup: Dict = {}
+            for row in chain_rows:
+                for side_key, otype in [('ce_token', 'CE'), ('pe_token', 'PE')]:
+                    tok = row.get(side_key)
+                    if tok:
+                        sp = side_key[:2]
+                        greeks_lookup[tok] = {
+                            'iv':    float(row.get(f'{sp}_iv')    or 0),
+                            'delta': float(row.get(f'{sp}_delta') or 0),
+                            'gamma': float(row.get(f'{sp}_gamma') or 0),
+                            'theta': float(row.get(f'{sp}_theta') or 0),
+                            'vega':  float(row.get(f'{sp}_vega')  or 0),
+                        }
+
+            for key, otype, qty_field, entry_field in [
+                (ce_token, 'CE', 'ce_quantity', 'ce_entry_price'),
+                (pe_token, 'PE', 'pe_quantity', 'pe_entry_price'),
+            ]:
+                if not key:
+                    continue
+                qty    = full_trade_data.get(qty_field, 0)
+                entry  = full_trade_data.get(entry_field, 0)
+                ltp_fb = state.get_price(key) or 0.0
+                pnl_fb = (
+                    (entry - ltp_fb) * qty
+                    if entry > 0 and ltp_fb > 0 else 0.0
+                )
+                total_pnl            += pnl_fb
+                total_unrealized_pnl += pnl_fb
+
+                g_data     = greeks_lookup.get(key, {})
+                signed_qty = -qty    # short position (SELL straddle)
+                pg = PositionGreeks(
+                    token=key, strike=full_trade_data['strike'],
+                    option_type=otype, quantity=signed_qty, ltp=ltp_fb,
+                    delta=g_data.get('delta', 0.0),
+                    gamma=g_data.get('gamma', 0.0),
+                    theta=g_data.get('theta', 0.0),
+                    vega=g_data.get('vega', 0.0),
+                    iv=g_data.get('iv', 0.0)
+                )
+                positions_for_greeks.append({
+                    'token': key, 'strike': full_trade_data['strike'],
+                    'option_type': otype, 'quantity': qty,
+                    'action': 'SELL', 'symbol': symbol_upper
+                })
+                live_positions.append({
+                    'token': key, 'strike': full_trade_data['strike'],
+                    'option_type': otype, 'quantity': qty, 'action': 'SELL',
+                    'entry_price': entry, 'ltp': ltp_fb, 'pnl': pnl_fb,
+                    'iv':    g_data.get('iv', 0.0),
+                    'delta': pg.net_delta,
+                    'gamma': pg.net_gamma,
+                    'theta': pg.net_theta,
+                    'vega':  pg.net_vega,
+                })
+                if trade_greeks is None:
+                    trade_greeks = TradeGreeks(
+                        trade_uid=trade_uid, positions=[pg]
+                    )
+                else:
+                    trade_greeks.positions.append(pg)
+
+        elif trade_greeks is None:
+            # Orders found but Greeks block threw â€” recalculate defensively
+            chain_rows = option_chain.get('chain', [])
+            iv_lookup  = {}
+            for row in chain_rows:
+                if row.get('ce_token'):
+                    iv_lookup[int(row['ce_token'])] = float(row.get('ce_iv') or 0)
+                if row.get('pe_token'):
+                    iv_lookup[int(row['pe_token'])] = float(row.get('pe_iv') or 0)
+            dte     = option_chain.get('dte', 0)
+            pg_list = []
+            for pos in positions_for_greeks:
+                token         = int(pos['token'])
+                cached_iv_pct = iv_lookup.get(token, 0.0)
+                live_ltp      = (
+                    price_map.get(token, 0.0)
+                    or state.get_price(token) or 0.0
+                )
+                greeks = {}
+                if live_ltp > 0:
+                    greeks = calculate_all_greeks(
+                        pos['option_type'].lower(),
+                        pos['strike'], live_spot_price, dte, live_ltp, 0.0
+                    )
+                raw_iv = greeks.get('iv', 0)
+                if raw_iv > 0:
+                    greeks['iv'] = _normalise_iv(raw_iv)
+                elif cached_iv_pct > 0:
+                    greeks = calculate_greeks_from_iv(
+                        pos['option_type'].lower(), pos['strike'],
+                        live_spot_price, dte, cached_iv_pct / 100.0, 0.0
+                    )
+                    greeks['iv'] = cached_iv_pct
+                else:
+                    greeks = {
+                        'delta': 0.0, 'gamma': 0.0,
+                        'theta': 0.0, 'vega': 0.0, 'iv': 0.0
+                    }
+                signed_qty = (
+                    pos['quantity'] if pos['action'] == 'BUY'
+                    else -pos['quantity']
+                )
+                pg = PositionGreeks(
+                    token=token, strike=pos['strike'],
+                    option_type=pos['option_type'],
+                    quantity=signed_qty, ltp=live_ltp,
+                    delta=greeks.get('delta', 0.0),
+                    gamma=greeks.get('gamma', 0.0),
+                    theta=greeks.get('theta', 0.0),
+                    vega=greeks.get('vega', 0.0),
+                    iv=greeks.get('iv', 0.0)
+                )
+                pg_list.append(pg)
+                for lp in live_positions:
+                    if lp['token'] == token:
+                        lp['iv']    = greeks.get('iv', 0.0)
+                        lp['delta'] = pg.net_delta
+                        lp['gamma'] = pg.net_gamma
+                        lp['theta'] = pg.net_theta
+                        lp['vega']  = pg.net_vega
+            trade_greeks = TradeGreeks(trade_uid=trade_uid, positions=pg_list)
+
+        if trade_greeks is None:
+            trade_greeks = TradeGreeks(trade_uid=trade_uid, positions=[])
+
+        net_delta = trade_greeks.total_delta
+        net_gamma = trade_greeks.total_gamma
+
+        # â”€â”€ 8. Live ATM IV â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        avg_iv = live_atm_iv = 0.0
+        current_atm_strike  = 0
+        try:
+            gap = option_chain.get('gap') or 50
+            current_atm_strike = int(round(live_spot_price / gap) * gap)
+            atm_row = next(
+                (r for r in option_chain.get('chain', [])
+                 if r.get('strike') == current_atm_strike), None
+            )
+            if atm_row:
+                ce_iv_c = float(atm_row.get('ce_iv') or 0)
+                pe_iv_c = float(atm_row.get('pe_iv') or 0)
+                valid = [x for x in [ce_iv_c, pe_iv_c] if x > 0]
+                if valid:
+                    live_atm_iv = sum(valid) / len(valid)
+                if live_atm_iv == 0:
+                    dte_atm  = option_chain.get('dte', 0)
+                    calc_ivs = []
+                    for tok_key, otype in [
+                        (int(atm_row.get('ce_token') or 0), 'call'),
+                        (int(atm_row.get('pe_token') or 0), 'put'),
+                    ]:
+                        if tok_key:
+                            ltp_a = (
+                                state.get_price(tok_key)
+                                or float(atm_row.get(f'{otype[:2]}_ltp') or 0)
+                            )
+                            if ltp_a > 0:
+                                g = calculate_all_greeks(
+                                    otype, current_atm_strike,
+                                    live_spot_price, dte_atm, ltp_a, 0.0
+                                )
+                                iv = g.get('iv', 0)
+                                if iv > 0:
+                                    calc_ivs.append(_normalise_iv(iv))
+                    if calc_ivs:
+                        live_atm_iv = sum(calc_ivs) / len(calc_ivs)
+        except Exception as e:
+            logger.error(f"ATM IV error for {trade_uid}: {e}")
+
+        avg_iv = live_atm_iv if live_atm_iv > 0 else trade_greeks.avg_iv
+
+        # â”€â”€ 9. Per-leg PnL / Greeks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        ce_token_int = (
+            int(full_trade_data['ce_token'])
+            if full_trade_data.get('ce_token') else None
+        )
+        pe_token_int = (
+            int(full_trade_data['pe_token'])
+            if full_trade_data.get('pe_token') else None
+        )
+        ce_pnl = pnl_and_position_details.get(ce_token_int, {}).get('token_pnl', 0.0)
+        pe_pnl = pnl_and_position_details.get(pe_token_int, {}).get('token_pnl', 0.0)
+        ce_iv = ce_delta = pe_iv = pe_delta = 0.0
+        for pg in trade_greeks.positions:
+            if pg.token == ce_token_int:
+                ce_iv, ce_delta = pg.iv, pg.net_delta
+            elif pg.token == pe_token_int:
+                pe_iv, pe_delta = pg.iv, pg.net_delta
+
+        # â”€â”€ 10. Hedge / Roll dynamic params â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        pts_out        = (
+            abs(net_delta) / abs(net_gamma) if abs(net_gamma) > 1e-6 else 0.0
+        )
+        config_data    = full_trade_data.get('config') or {}
+        points_allowed = float("inf")
+        roll_trigger_price = 0.0
+
+        try:
+            hedge_div      = config_data.get("hedge_div", 57)
+            straddle_div   = config_data.get("straddle_div", 4)
+            try:
+                roll_straddle_div = float(config_data.get('roll_straddle_div', 0.2))
+                if roll_straddle_div == 2.0: roll_straddle_div = 0.2
+            except (ValueError, TypeError):
+                roll_straddle_div = 0.2
+            atm_strike     = option_chain.get('atm')
+            atm_row        = next(
+                (r for r in option_chain['chain']
+                 if r['strike'] == atm_strike), None
+            )
+            if atm_row:
+                ce_ltp_atm = (
+                    state.get_price(atm_row.get('ce_token'))
+                    or atm_row.get('ce_ltp', 0.0)
+                )
+                pe_ltp_atm = (
+                    state.get_price(atm_row.get('pe_token'))
+                    or atm_row.get('pe_ltp', 0.0)
+                )
+                atm_straddle_live = ce_ltp_atm + pe_ltp_atm
+                avg_iv_dec        = avg_iv / 100.0
+                straddle_based = (
+                    (atm_straddle_live / straddle_div)
+                    if straddle_div > 0 and atm_straddle_live > 0
+                    else float("inf")
+                )
+                spot_iv_based = (
+                    (live_spot_price * avg_iv_dec) / hedge_div
+                    if hedge_div > 0 and avg_iv_dec > 0
+                    else float("inf")
+                )
+                points_allowed     = min(straddle_based, spot_iv_based)
+                roll_trigger_price = (
+                    atm_straddle_live / roll_straddle_div
+                    if roll_straddle_div > 0 else 0.0
+                )
+        except Exception as e:
+            logger.warning(f"Dynamic params error for {trade_uid}: {e}")
+
+        # â”€â”€ 11. PnL per straddle unit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        net_ce = sum(
+            p['quantity'] if p['action'] == 'SELL' else -p['quantity']
+            for p in live_positions if p['option_type'] == 'CE'
+        )
+        net_pe = sum(
+            p['quantity'] if p['action'] == 'SELL' else -p['quantity']
+            for p in live_positions if p['option_type'] == 'PE'
+        )
+        num_straddle_units = math.ceil((abs(net_ce) + abs(net_pe)) / 2.0)
+
+        if num_straddle_units < 1:
+            db_ce = full_trade_data.get('ce_quantity', 0)
+            db_pe = full_trade_data.get('pe_quantity', 0)
+            num_straddle_units = math.ceil((db_ce + db_pe) / 2.0)
+
+        pnl_per_straddle = (
+            total_unrealized_pnl / num_straddle_units
+            if num_straddle_units > 0 else 0.0
+        )
+
+        # â”€â”€ 12. SL threshold â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        sl_bps      = config_data.get('sl_bps', 14)
+        sl_points   = (
+            (live_spot_price * sl_bps) / 10000
+            if live_spot_price > 0 else 0.0
+        )
+        sl_threshold = -1 * sl_points * num_straddle_units
+
+        days_to_expiry = -1
+        try:
+            expiry_val = full_trade_data.get('expiry')
+            if expiry_val and expiry_val != 'N/A':
+                days_to_expiry = calculate_dte(expiry_val)
+        except Exception: # Catch any error from calculate_dte, like an invalid format
+            pass
+
+        # â”€â”€ 13. Assemble snapshot â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        snapshot_data = {
+            'timestamp':         get_ist_now().isoformat(),
+            'total_pnl':         total_pnl,
+            'realized_pnl':      total_realized_pnl,
+            'unrealized_pnl':    total_unrealized_pnl,
+            'pnl_per_straddle':  pnl_per_straddle,
+            'net_delta':         net_delta,
+            'net_gamma':         net_gamma,
+            'net_theta':         trade_greeks.total_theta,
+            'net_vega':          trade_greeks.total_vega,
+            'avg_iv':            avg_iv,
+            'ce_pnl':            ce_pnl,
+            'pe_pnl':            pe_pnl,
+            'ce_iv':             ce_iv,
+            'pe_iv':             pe_iv,
+            'ce_delta':          ce_delta,
+            'pe_delta':          pe_delta,
+            'pts_out':           pts_out,
+            'points_allowed':    points_allowed,
+            'roll_trigger_price': roll_trigger_price,
+            'sl_threshold':      sl_threshold,
+            'sl_points':         sl_points,
+            'days_to_expiry':    days_to_expiry,
+            'lot_size':          lot_size,            
+            'spot_price':        cash_spot, # The raw cash index price
+            'synthetic_spot':    live_spot_price, # The calculated synthetic price used for greeks
+            'total_contracts':   (
+                full_trade_data.get('ce_quantity', 0)
+                + full_trade_data.get('pe_quantity', 0)
+            ),
+            'live_positions':    live_positions,
+        }
+
+        if not hasattr(state, 'trade_snapshots'):
+            state.trade_snapshots = {}
+        state.trade_snapshots[trade_uid] = snapshot_data
+
+        # â”€â”€ 14. Log â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        pos_log = ""
+        for p in sorted(live_positions, key=lambda x: x['option_type'], reverse=True):
+            pos_log += (
+                f"\n   {p['action']} {p['quantity']} {symbol_upper} "
+                f"{p['strike']} {p['option_type']}"
+                f" | Entry:{p['entry_price']:.2f} LTP:{p['ltp']:.2f}"
+                f" PnL:â‚¹{p['pnl']:.2f}"
+                f" IV:{p.get('iv', 0):.2f}% Î”:{p.get('delta', 0):.2f}"
+            )
+        log_msg = (
+            f"ðŸ“¸ [{trade_uid}] Spot:{cash_spot:.2f} Syn.Fut:{live_spot_price:.2f} | "
+            f"PnL:â‚¹{total_pnl:.2f} "
+            f"(R:â‚¹{total_realized_pnl:.2f} U:â‚¹{total_unrealized_pnl:.2f}) | "
+            f"PnL/Straddle:â‚¹{pnl_per_straddle:.2f} | "
+            f"Î”:{net_delta:.2f} Î“:{net_gamma:.4f} "
+            f"Î˜:{trade_greeks.total_theta:.2f} V:{trade_greeks.total_vega:.2f} | "
+            f"IV:{avg_iv:.2f}% | "
+            f"PtsOut:{pts_out:.2f}/{points_allowed:.2f} | "
+            f"Roll:â‚¹{roll_trigger_price:.2f} | SL:â‚¹{sl_threshold:.2f} | "
+            f"DTE:{days_to_expiry}"
+            f"{pos_log}"
+        )
+        if log_level.upper() == 'INFO':
+            logger.info(log_msg)
+        else:
+            logger.debug(log_msg)
+
+    except Exception as e:
+        logger.exception(f"âŒ Snapshot failed for {trade_uid}: {e}")
+
+
+# ============================================================================
+# ON-DEMAND SNAPSHOT HELPERS
+# ============================================================================
+
+async def create_snapshot_for_trade(
+    trade_uid: str,
+    trade_data: dict = None,
+    log_level: str = 'DEBUG'
+):
+    """Creates and stores a snapshot for a single trade (on-demand or from loop)."""
+    if not hasattr(state, 'trade_snapshots'):
+        state.trade_snapshots = {}
+
+    loop  = asyncio.get_event_loop()
+    trade = trade_data or await loop.run_in_executor(
+        None, state.db.get_straddle_by_id, trade_uid
+    )
+    if not trade:
+        logger.warning(f"Cannot snapshot non-existent trade {trade_uid}")
+        return
+
+    symbol = trade.get('symbol', 'NIFTY').upper()
+    chain  = (
+        state.get_option_chain(symbol)
+        if hasattr(state, 'get_option_chain') else None
+    )
+    is_valid = (
+        isinstance(chain, dict)
+        and 'fut_ltp' in chain
+        and isinstance(chain.get('chain'), list)
+        and len(chain['chain']) > 0
+    )
+    if not is_valid:
+        loop = asyncio.get_event_loop()
+        chain = await loop.run_in_executor(None, build_get_option_chain, symbol)
+
+    spot_details_map = {symbol: chain} if chain else {}
+    await _create_snapshot_for_trade(
+        trade, spot_details_map,
+        trade_data_override=trade_data,
+        log_level=log_level
+    )
+
+
+async def trigger_snapshot_and_broadcast(
+    trade_uid: str,
+    trade_data: dict = None,
+    log_level: str = 'INFO'
+):
+    """On-demand: create snapshot then immediately push full update to UI."""
+    logger.info(f"âš¡ Immediate snapshot requested for {trade_uid}")
+    await create_snapshot_for_trade(trade_uid, trade_data, log_level=log_level)
+    await _assemble_and_broadcast_snapshot(trade_uid)
+
+
+async def _assemble_and_broadcast_snapshot(trade_uid: str):
+    """Build full straddle_full_update payload and broadcast."""
+    try:
+        from trading.trade_manager import get_trade_manager
+        from trading.event_bus import get_event_bus, EventPriority
+    except ImportError:
+        get_trade_manager = lambda _: None
+        get_event_bus     = lambda: None
+        EventPriority     = None
+
+    snapshot = (
+        state.trade_snapshots.get(trade_uid)
+        if hasattr(state, 'trade_snapshots') else None
+    )
+    if not snapshot:
+        return
+
+    loop  = asyncio.get_event_loop()
+    trade = await loop.run_in_executor(
+        None, state.db.get_straddle_by_id, trade_uid
+    )
+    if not trade:
+        return
+
+    manager        = get_trade_manager(trade_uid) if callable(get_trade_manager) else None
+    event_bus_inst = get_event_bus() if callable(get_event_bus) else None
+
+    pa = snapshot.get('points_allowed')
+    payload = {
+        'trade_uid':         trade_uid,
+        'symbol':            trade.get('symbol'),
+        'strike':            trade.get('strike'),
+        'status':            trade.get('status'),
+        'ce_quantity':       trade.get('ce_quantity', 0),
+        'pe_quantity':       trade.get('pe_quantity', 0),
+        'live_pnl':          snapshot.get('total_pnl'),
+        'realized_pnl':      snapshot.get('realized_pnl', 0.0),
+        'unrealized_pnl':    snapshot.get('unrealized_pnl', 0.0),
+        'live_net_delta':    snapshot.get('net_delta'),
+        'net_gamma':         snapshot.get('net_gamma'),
+        'net_theta':         snapshot.get('net_theta'),
+        'net_vega':          snapshot.get('net_vega'),
+        'avg_iv':            snapshot.get('avg_iv'),
+        'pts_out':           snapshot.get('pts_out'),
+        'points_allowed':    None if pa == float('inf') else pa,
+        'roll_trigger_price': snapshot.get('roll_trigger_price'),
+        'sl_threshold':      snapshot.get('sl_threshold'),
+        'synthetic_spot':    snapshot.get('synthetic_spot'),
+        'spot_price':        snapshot.get('spot_price'),
+        'entry_spot':        trade.get('entry_spot'),
+        'pnl_per_straddle':  snapshot.get('pnl_per_straddle'),
+        'live_positions':    snapshot.get('live_positions', []),
+    }
+
+    if manager:
+        live_config = trade.get('config', {})
+        payload['monitors'] = {
+            'sl': {
+                'running':   manager.sl_monitor.running,
+                'sl_bps':    manager.sl_monitor.sl_bps,
+                'sl_points': manager.sl_monitor.sl_points,
+                'interval':  manager.sl_monitor.sl_monitor_interval,
+                'start_time': live_config.get('sl_start_time') or 'Trade Start',
+            },
+            'hedge': {
+                'running':      manager.hedge_monitor.running,
+                'hedge_div':    manager.hedge_monitor.hedge_div,
+                'straddle_div': manager.hedge_monitor.straddle_div,
+                'interval':     manager.hedge_monitor.hedge_monitor_interval,
+                'start_time':   live_config.get('hedge_start_time') or 'Trade Start',
+            },
+            'roll': {
+                'running':          manager.roll_monitor.running,
+                'roll_straddle_div': manager.roll_monitor.roll_straddle_div,
+                'interval':         manager.roll_monitor.roll_monitor_interval,
+                'start_time':       live_config.get('roll_start_time') or 'Trade Start',
+            },
+            'square_off': {
+                'running':   manager.square_off_monitor.running,
+                'exit_time': manager.square_off_monitor.exit_time_str or 'Not Set',
+            },
+        }
+
+    if event_bus_inst and EventPriority:
+        events = event_bus_inst.get_trade_events(trade_uid)
+        payload['events'] = [
+            {
+                'timestamp': e.timestamp.strftime('%H:%M:%S'),
+                'type':      e.event_type,
+                'priority':  EventPriority(e.priority).name
+            }
+            for e in reversed(events[-5:])
+        ]
+
+    asyncio.create_task(
+        broadcast_message({'type': 'straddle_full_update', 'data': payload})
+    )
+
+
+# ============================================================================
+# MAIN SNAPSHOT LOOP
+# ============================================================================
+
+async def create_trade_snapshots_loop(interval_seconds: float = 0.5):
+    """
+    Every interval_seconds:
+      1. Drain snapshot_q from each live worker process
+      2. For active trades WITHOUT a worker process â†’ create snapshot directly
+      3. Push lightweight row-data to Snapshot Service (port 8003) or WS fallback
+      4. Broadcast full straddle_update (detail panel) for each trade
+    """
+    import config as _config
+    logger.info(f"ðŸ“¸ Snapshotter loop started (interval={interval_seconds}s)")
+
+    if not hasattr(state, 'trade_snapshots'):
+        state.trade_snapshots = {}
+
+    snapshot_service_url = (
+        f"http://localhost:"
+        f"{getattr(_config, 'SNAPSHOT_SERVICE_PORT', 8003)}"
+        f"/api/push-snapshots"
+    )
+
+    while True:
+        try:
+            # â”€â”€ Step 1: Drain worker process queues â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            trade_processes = getattr(state, 'trade_processes', {})
+            for trade_uid in list(trade_processes.keys()):
+                pinfo = trade_processes.get(trade_uid)
+                if not pinfo or not pinfo['process'].is_alive():
+                    logger.warning(
+                        f"Worker process for {trade_uid} is dead. Removing."
+                    )
+                    trade_processes.pop(trade_uid, None)
+                    continue
+                q      = pinfo['snapshot_q']
+                latest = None
+                try:
+                    while not q.empty():
+                        latest = q.get_nowait()
+                except Exception:
+                    pass
+                if latest is not None:
+                    if not hasattr(state, 'trade_snapshots'):
+                        state.trade_snapshots = {}
+                    state.trade_snapshots[trade_uid] = latest
+
+            # â”€â”€ Step 2: Direct snapshot for trades with no worker process â”€â”€â”€â”€â”€
+            if state.db:
+                all_active  = state.db.get_active_straddles() or []
+                worker_uids = set(trade_processes.keys())
+                for trade in all_active:
+                    tid = trade.get('trade_uid')
+                    if tid and tid not in worker_uids:
+                        try:
+                            await create_snapshot_for_trade(tid, log_level='DEBUG')
+                        except Exception as e:
+                            logger.error(f"Direct snapshot error for {tid}: {e}")
+
+            # â”€â”€ Step 3 + 4: Build updates and broadcast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            snapshots = getattr(state, 'trade_snapshots', {})
+            if not snapshots:
+                await asyncio.sleep(interval_seconds)
+                continue
+
+            lightweight_updates = []
+            for trade_uid, snap in list(snapshots.items()):
+                pa = snap.get('points_allowed')
+                lightweight_updates.append({
+                    'trade_uid':         trade_uid,
+                    'live_pnl':          snap.get('total_pnl'),
+                    'unrealized_pnl':    snap.get('unrealized_pnl'),
+                    'realized_pnl':      snap.get('realized_pnl', 0.0),
+                    'live_net_delta':    snap.get('net_delta'),
+                    'net_gamma':         snap.get('net_gamma'),
+                    'net_theta':         snap.get('net_theta'),
+                    'net_vega':          snap.get('net_vega'),
+                    'avg_iv':            snap.get('avg_iv'),
+                    'pts_out':           snap.get('pts_out'),
+                    'points_allowed':    None if pa == float('inf') else pa,
+                    'roll_trigger_price': snap.get('roll_trigger_price'),
+                    'sl_threshold':      snap.get('sl_threshold'),
+                    'synthetic_spot':    snap.get('synthetic_spot'),
+                    'spot_price':        snap.get('spot_price'),
+                    'pnl_per_straddle':  snap.get('pnl_per_straddle'),
+                    'position_ltps': {
+                        str(p['token']): p['ltp']
+                        for p in snap.get('live_positions', [])
+                    },
+                    'position_pnls': {
+                        str(p['token']): p['pnl']
+                        for p in snap.get('live_positions', [])
+                    },
+                    'position_ivs': {
+                        str(p['token']): p.get('iv', 0.0)
+                        for p in snap.get('live_positions', [])
+                    },
+                    'live_positions': snap.get('live_positions', []),
+                })
+
+            # Push to Snapshot Service (port 8003)
+            pushed = False
+            if lightweight_updates:
+                try:
+                    async with httpx.AsyncClient(timeout=0.2) as client:
+                        await client.post(
+                            snapshot_service_url,
+                            json={'updates': lightweight_updates}
+                        )
+                    pushed = True
+                except Exception:
+                    pass
+
+                # Fallback: direct WS broadcast if Snapshot Service unreachable
+                if not pushed:
+                    asyncio.create_task(broadcast_message({
+                        'type': 'pnl_batch_update',
+                        'data': lightweight_updates
+                    }))
+
+                # Always broadcast full straddle_update for detail panel
+                for upd in lightweight_updates:
+                    tid  = upd['trade_uid']
+                    snap = snapshots.get(tid, {})
+                    pa   = snap.get('points_allowed')
+                    asyncio.create_task(broadcast_message({
+                        'type': 'straddle_update',
+                        'data': {
+                            'trade_uid':         tid,
+                            'live_pnl':          snap.get('total_pnl'),
+                            'unrealized_pnl':    snap.get('unrealized_pnl'),
+                            'realized_pnl':      snap.get('realized_pnl', 0.0),
+                            'live_net_delta':    snap.get('net_delta'),
+                            'net_gamma':         snap.get('net_gamma'),
+                            'net_theta':         snap.get('net_theta'),
+                            'net_vega':          snap.get('net_vega'),
+                            'avg_iv':            snap.get('avg_iv'),
+                            'pts_out':           snap.get('pts_out'),
+                            'points_allowed':    None if pa == float('inf') else pa,
+                            'roll_trigger_price': snap.get('roll_trigger_price'),
+                            'sl_threshold':      snap.get('sl_threshold'),
+                            'synthetic_spot':    snap.get('synthetic_spot'),
+                            'spot_price':        snap.get('spot_price'),
+                            'pnl_per_straddle':  snap.get('pnl_per_straddle'),
+                            'live_positions':    snap.get('live_positions', []),
+                        }
+                    }))
+
+            await asyncio.sleep(interval_seconds)
+
+        except asyncio.CancelledError:
+            logger.info("ðŸ“¸ Snapshotter loop shutting down.")
+            break
+        except Exception as e:
+            logger.exception(f"âŒ Snapshotter loop error: {e}")
+            await asyncio.sleep(10)
+
+============================================================
+FILE: MarketDataSocketClient.py
+============================================================
+"""
+XTS Market Data Socket.IO Client - FIXED FOR COMPATIBILITY
+"""
+
+import configparser
+import os
+import logging
+import json
+from datetime import datetime
+import socketio
+from typing import Optional, Callable, Any, List, Dict
+
+class MDSocket_io:
+    """XTS Market Data Socket.IO Client - Compatible with all socketio versions"""
+    
+    def __init__(self, token: str, userID: str):
+        """
+        Initialize XTS Market Data Socket
+        """
+        self.token = token
+        self.userID = userID
+        
+        # âœ… FIXED: Simple initialization without version parameter
+        self.sid = socketio.Client(
+            logger=False,
+            engineio_logger=False,
+            reconnection=True,
+            reconnection_attempts=5,
+            reconnection_delay=2,
+            reconnection_delay_max=10
+        )
+        
+        # Event emitter reference
+        self.eventlistener = self.sid
+        
+        # âœ… EXTERNAL CALLBACKS - Override these from dashboard
+        self.on_connect = None
+        self.on_disconnect = None
+        self.on_error = None
+        self.on_message1512_json_full = None
+        self.on_message1512_json_partial = None
+        
+        # Load config
+        self._load_config()
+        
+        # Build connection URL
+        self._build_connection_url()
+        
+        # âœ… Register event handlers
+        self._register_event_handlers()
+        
+        logging.info(f"ðŸ”Œ XTS Socket initialized")
+    
+    def _load_config(self):
+        """Load config.ini"""
+        try:
+            currDirMain = os.getcwd()
+            configParser = configparser.ConfigParser()
+            configFilePath = os.path.join(currDirMain, 'config.ini')
+            configParser.read(configFilePath)
+            
+            self.port = configParser.get('root_url', 'root')
+            self.broadcastMode = configParser.get('root_url', 'broadcastMode')
+            
+        except Exception as e:
+            logging.error(f"Config error: {e}")
+            # Fallback defaults
+            self.port = "https://developers.symphonyfintech.in"
+            self.broadcastMode = "Full"
+    
+    def _build_connection_url(self):
+        """Build XTS connection URL"""
+        publishFormat = 'JSON'
+        self.connection_url = (
+            f"{self.port}/?token={self.token}"
+            f"&userID={self.userID}"
+            f"&publishFormat={publishFormat}"
+            f"&broadcastMode={self.broadcastMode}"
+        )
+    
+    def _register_event_handlers(self):
+        """Register all event handlers"""
+        # Connection events
+        self.sid.on('connect', self._on_connect)
+        self.sid.on('disconnect', self._on_disconnect)
+        self.sid.on('connect_error', self._on_connect_error)
+        
+        # Market data events (1512 = LTP)
+        self.sid.on('1512-json-full', self._on_message1512_json_full)
+        self.sid.on('1512-json-partial', self._on_message1512_json_partial)
+        
+        # Other market data events
+        self.sid.on('1501-json-full', self._on_message1501_json_full)
+        self.sid.on('1501-json-partial', self._on_message1501_json_partial)
+        self.sid.on('1502-json-full', self._on_message1502_json_full)
+        self.sid.on('1502-json-partial', self._on_message1502_json_partial)
+        self.sid.on('1505-json-full', self._on_message1505_json_full)
+        self.sid.on('1505-json-partial', self._on_message1505_json_partial)
+        self.sid.on('1510-json-full', self._on_message1510_json_full)
+        self.sid.on('1510-json-partial', self._on_message1510_json_partial)
+    
+    def connect(self, headers: dict = None, transports: str = 'websocket', 
+                namespaces: list = None, socketio_path: str = '/apimarketdata/socket.io',
+                verify: bool = True):
+        """Connect to XTS Market Data Socket"""
+        try:
+            logging.info("ðŸš€ Connecting to XTS Market Data Socket...")
+            logging.info(f"ðŸ“‹ URL: {self.connection_url[:80]}...")
+            logging.info(f"ðŸ“‹ Path: {socketio_path}")
+            
+            # âœ… FIXED: Simple connect call
+            self.sid.connect(
+                self.connection_url,
+                headers=headers or {},
+                transports=transports,
+                namespaces=namespaces,
+                socketio_path=socketio_path,
+                wait_timeout=20
+            )
+            
+            logging.info("âœ… Attempting connection...")
+            
+            # âœ… IMPORTANT: Wait for connection
+            self.sid.wait()
+            
+        except KeyboardInterrupt:
+            logging.info("ðŸ›‘ Connection interrupted by user")
+            self.disconnect()
+        except Exception as e:
+            logging.error(f"âŒ Socket connect error: {e}")
+            raise
+    
+    def _on_connect(self):
+        """Internal connect handler"""
+        logging.info("âœ… XTS Market Data Socket CONNECTED")
+        if self.on_connect:
+            self.on_connect()
+    
+    def _on_disconnect(self):
+        """Internal disconnect handler"""
+        logging.warning("ðŸ”Œ XTS Market Data Socket DISCONNECTED")
+        if self.on_disconnect:
+            self.on_disconnect()
+    
+    def _on_connect_error(self, error):
+        """Internal connect error handler"""
+        logging.error(f"âŒ XTS Socket Connection Error: {error}")
+        if self.on_error:
+            self.on_error(error)
+    
+    # âœ… 1512 LTP HANDLERS
+    def _on_message1512_json_full(self, data):
+        """Handle 1512 Full LTP Message"""
+        try:
+            # Parse if string
+            if isinstance(data, str):
+                data = json.loads(data)
+            
+            logging.debug(f"ðŸ”” 1512 FULL: Token={data.get('ExchangeInstrumentID')}, LTP={data.get('LastTradedPrice')}")
+            
+            if self.on_message1512_json_full:
+                self.on_message1512_json_full(data)
+        except Exception as e:
+            logging.error(f"1512 full handler error: {e}")
+    
+    def _on_message1512_json_partial(self, data):
+        """Handle 1512 Partial LTP Message"""
+        try:
+            # Parse if string
+            if isinstance(data, str):
+                data = json.loads(data)
+            
+            logging.debug(f"ðŸ”” 1512 PARTIAL: Token={data.get('ExchangeInstrumentID')}, LTP={data.get('LastTradedPrice')}")
+            
+            if self.on_message1512_json_partial:
+                self.on_message1512_json_partial(data)
+        except Exception as e:
+            logging.error(f"1512 partial handler error: {e}")
+    
+    # Other handlers (basic implementation)
+    def _on_message1501_json_full(self, data):
+        logging.debug("1501 FULL received")
+    
+    def _on_message1501_json_partial(self, data):
+        logging.debug("1501 PARTIAL received")
+    
+    def _on_message1502_json_full(self, data):
+        logging.debug("1502 FULL received")
+    
+    def _on_message1502_json_partial(self, data):
+        logging.debug("1502 PARTIAL received")
+    
+    def _on_message1505_json_full(self, data):
+        logging.debug("1505 FULL received")
+    
+    def _on_message1505_json_partial(self, data):
+        logging.debug("1505 PARTIAL received")
+    
+    def _on_message1510_json_full(self, data):
+        logging.debug("1510 FULL received")
+    
+    def _on_message1510_json_partial(self, data):
+        logging.debug("1510 PARTIAL received")
+    
+    def send_subscription(self, instruments: List[Dict], message_type: int = 1512) -> Dict:
+        """
+        Send subscription request via Socket.IO
+        NOTE: This uses Socket.IO emit, not REST API
+        """
+        try:
+            if not self.sid.connected:
+                logging.warning("âš ï¸ Socket not connected, cannot subscribe via socket")
+                return {'type': 'error', 'description': 'Socket not connected'}
+            
+            # âœ… XTS expects this format for socket subscription
+            subscription_payload = {
+                'instruments': instruments,
+                'xtsMessageCode': message_type
+            }
+            
+            # âœ… Emit 'join' event (XTS Socket.IO convention)
+            self.sid.emit('join', subscription_payload)
+            
+            logging.info(f"ðŸ“¡ Socket subscription sent: {len(instruments)} instruments (code={message_type})")
+            return {'type': 'success', 'count': len(instruments)}
+            
+        except Exception as e:
+            logging.error(f"âŒ Socket subscription error: {e}")
+            return {'type': 'error', 'description': str(e)}
+    
+    def send_unsubscription(self, instruments: List[Dict], message_type: int = 1512) -> Dict:
+        """Unsubscribe from instruments via Socket.IO"""
+        try:
+            if not self.sid.connected:
+                return {'type': 'error', 'description': 'Socket not connected'}
+            
+            unsubscription_payload = {
+                'instruments': instruments,
+                'xtsMessageCode': message_type
+            }
+            
+            # âœ… Emit 'leave' event (XTS Socket.IO convention)
+            self.sid.emit('leave', unsubscription_payload)
+            
+            logging.info(f"ðŸ“¡ Socket unsubscription sent: {len(instruments)} instruments")
+            return {'type': 'success', 'count': len(instruments)}
+            
+        except Exception as e:
+            logging.error(f"âŒ Socket unsubscription error: {e}")
+            return {'type': 'error', 'description': str(e)}
+    
+    def disconnect(self):
+        """Graceful disconnect"""
+        try:
+            if self.sid.connected:
+                self.sid.disconnect()
+                logging.info("ðŸ”Œ Socket disconnected gracefully")
+        except Exception as e:
+            logging.warning(f"Disconnect warning: {e}")
+    
+    def get_emitter(self):
+        """Get event emitter for advanced usage"""
+        return self.eventlistener
+
+
+# ==============================================================================
+# TEST FUNCTION
+# ==============================================================================
+
+def test_connection():
+    """Test Socket.IO connection"""
+    import time
+    
+    # Your test credentials
+    TOKEN = "your_token_here"
+    USERID = "your_userid_here"
+    
+    # Create socket
+    md_socket = MDSocket_io(TOKEN, USERID)
+    
+    # Counters
+    message_count = {'count': 0}
+    
+    def on_connect():
+        print("âœ… TEST: Socket Connected!")
+        
+        # Subscribe to test instrument
+        instruments = [
+            {'exchangeSegment': 2, 'exchangeInstrumentID': 58725}  # Example token
+        ]
+        result = md_socket.send_subscription(instruments, 1512)
+        print(f"ðŸ“¡ Subscription result: {result}")
+    
+    def on_1512_full(data):
+        message_count['count'] += 1
+        token = data.get('ExchangeInstrumentID')
+        ltp = data.get('LastTradedPrice', 0)
+        print(f"ðŸ”” #{message_count['count']} | 1512 FULL: Token={token}, LTP=â‚¹{ltp}")
+    
+    def on_1512_partial(data):
+        message_count['count'] += 1
+        token = data.get('ExchangeInstrumentID')
+        ltp = data.get('LastTradedPrice', 0)
+        print(f"ðŸ”” #{message_count['count']} | 1512 PARTIAL: Token={token}, LTP=â‚¹{ltp}")
+    
+    def on_disconnect():
+        print("ðŸ”Œ TEST: Socket Disconnected")
+    
+    def on_error(error):
+        print(f"âŒ TEST: Socket Error: {error}")
+    
+    # Set handlers
+    md_socket.on_connect = on_connect
+    md_socket.on_message1512_json_full = on_1512_full
+    md_socket.on_message1512_json_partial = on_1512_partial
+    md_socket.on_disconnect = on_disconnect
+    md_socket.on_error = on_error
+    
+    # Connect & test
+    try:
+        print("ðŸš€ Starting test...")
+        md_socket.connect()
+    except KeyboardInterrupt:
+        print("\nðŸ›‘ Test stopped by user")
+    except Exception as e:
+        print(f"âŒ Test failed: {e}")
+    finally:
+        md_socket.disconnect()
+        print(f"ðŸ“Š Total messages received: {message_count['count']}")
+
+
+if __name__ == "__main__":
+    # Run test
+    print("=" * 60)
+    print("XTS Market Data Socket.IO Test")
+    print("=" * 60)
+    test_connection()
+
+============================================================
+FILE: marketdata_service.py
+============================================================
+"""
+marketdata_service.py â€” Market Data Microservice (ZMQ-based, no FastAPI)
+
+Responsibilities:
+  - XTS Market Data API login + Socket.IO connection
+  - Processes tick data â†’ shared memory price array (PriceSHM)
+  - Builds and caches option chains with Greeks â†’ ChainSHM
+  - Publishes ZeroMQ tick signals on every chain update
+  - Broadcasts price batches via ZMQ PUB
+  - Broadcasts chain_header_update on every spot/syn_fut change
+  - REST fallback polling when socket disconnected
+
+ZMQ Ports (config.py):
+  ZMQ_MARKETDATA_REQ_PORT  (REQ/REP  â€” option chain, LTP, health queries)
+  ZMQ_MARKETDATA_PUB_PORT  (PUB/SUB  â€” price_update + chain_header_update broadcasts)
+  ZMQ_MARKETDATA_SUB_PORT  (PULL     â€” subscription commands, reserved)
+  ZMQ_TICK_PUB_PORT        (PUB/SUB  â€” tick signals â†’ run_dev)
+"""
+
+import asyncio
+import threading
+import time
+import json
+from concurrent.futures import ThreadPoolExecutor
+from typing import Dict
+
+import zmq
+import zmq.asyncio
+
+from utils.logger       import logger
+from models.state       import state
+from trading.chain_provider import (
+    set_xts_instances,
+    get_option_chain as build_get_option_chain,
+    get_spot_details,
+    SYMBOL_CONFIG,
+)
+from market_data.tasks import (
+    update_option_chain_cache_loop,
+    rest_polling_loop,
+    monitor_xts_socket_status,
+    calculate_greeks_loop,
+)
+from core.shared_memory import PriceSHM, ChainSHM
+from core.zmq_bus       import TickPublisher
+from core.resilient_task import resilient_task
+import config
+import cred
+from Connect               import XTSConnect
+from MarketDataSocketClient import MDSocket_io
+
+
+# â”€â”€ Module-level globals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+xt_m:            XTSConnect  = None
+md_socket:       MDSocket_io = None
+main_event_loop: asyncio.AbstractEventLoop = None
+
+
+# â”€â”€ Socket Callbacks (called from socket thread) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def on_socket_connect():
+    state.socket_connected = True
+    state.data_source = "WEBSOCKET"
+    logger.info("âœ… [MarketData] Socket CONNECTED â€” data source: WEBSOCKET")
+
+
+def on_socket_disconnect():
+    state.socket_connected = False
+    state.data_source = "REST_POLL"
+    logger.warning("ðŸ”Œ [MarketData] Socket DISCONNECTED â€” falling back to REST_POLL")
+
+
+def on_socket_error(error):
+    logger.error(f"âŒ [MarketData] Socket error: {error}")
+
+
+def _queue_tick_data(data: dict):
+    """Thread-safe: push tick from socket thread â†’ asyncio queue."""
+    try:
+        if not isinstance(data, dict):
+            return
+        token = data.get('ExchangeInstrumentID')
+        ltp = (
+            data.get('LastTradedPrice')
+            or data.get('Touchline', {}).get('LastTradedPrice')
+        )
+        if token and ltp and main_event_loop and not main_event_loop.is_closed():
+            if hasattr(state, 'market_data_queue') and state.market_data_queue:
+                asyncio.run_coroutine_threadsafe(
+                    state.market_data_queue.put(data),
+                    main_event_loop
+                )
+    except Exception as e:
+        logger.error(f"âŒ [MarketData] Error queuing tick: {e}")
+
+
+# â”€â”€ Message code 1512 â€” options / futures LTP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def on_message1512_json_full(data):
+    _queue_tick_data(data)
+
+def on_message1512_json_partial(data):
+    _queue_tick_data(data)
+
+
+# â”€â”€ Message code 1510 â€” cash index LTP (NIFTY, SENSEX, BANKNIFTY etc.) â”€â”€â”€â”€â”€â”€â”€â”€
+# XTS streams cash index ticks ONLY on 1510, never on 1512.
+# Without these handlers the Spot price never updates in real time.
+
+def on_message1510_json_full(data):
+    _queue_tick_data(data)
+
+def on_message1510_json_partial(data):
+    _queue_tick_data(data)
+
+
+# â”€â”€ Syn.Fut helper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def _recompute_syn_fut(ch: dict) -> float | None:
+    """
+    Compute synthetic future from ATM CE/PE prices via put-call parity:
+        Syn.Fut = ATM_Strike + CE_price - PE_price
+    Returns None if prices are unavailable or sanity check fails.
+    """
+    try:
+        atm = ch.get('atm')
+        gap = ch.get('gap', 50)
+        if not atm:
+            return None
+
+        atm_row = next(
+            (r for r in ch.get('chain', []) if r.get('strike') == atm),
+            None
+        )
+        if not atm_row:
+            return None
+
+        ce_tok = atm_row.get('ce_token')
+        pe_tok = atm_row.get('pe_token')
+        if not ce_tok or not pe_tok:
+            return None
+
+        # Prefer live SHM price, fall back to chain-cached LTP
+        price_shm = getattr(state, 'price_shm', None)
+        ce_p = (price_shm.get(int(ce_tok)) if price_shm else None) or atm_row.get('ce_ltp', 0.0)
+        pe_p = (price_shm.get(int(pe_tok)) if price_shm else None) or atm_row.get('pe_ltp', 0.0)
+
+        if not ce_p or not pe_p or ce_p <= 0 or pe_p <= 0:
+            return None
+
+        syn = float(atm) + float(ce_p) - float(pe_p)
+
+        # Sanity: must be within 2 strikes of ATM
+        if abs(syn - float(atm)) > gap * 2:
+            return None
+
+        return syn
+    except Exception:
+        return None
+
+
+# â”€â”€ Background Tasks â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+async def process_and_broadcast_market_data_queue():
+    """
+    Core tick processor:
+      1. Drain market_data_queue
+      2. Update PriceSHM
+      3. Batch price_update â†’ broadcast_queue every 200ms or 200 tokens
+      4. On cash-index tick (1510) â†’ update chain fut_ltp + recompute syn_fut
+                                   â†’ broadcast chain_header_update immediately
+      5. On ATM CE/PE tick (1512)  â†’ recompute syn_fut
+                                   â†’ broadcast chain_header_update immediately
+    """
+    logger.info("âš¡ Market Data Queue Processor started")
+    price_batch: Dict[int, float] = {}
+    last_broadcast_time = time.time()
+
+    while True:
+        try:
+            tick = await asyncio.wait_for(
+                state.market_data_queue.get(), timeout=0.5
+            )
+            token = tick.get('ExchangeInstrumentID')
+            ltp = (
+                tick.get('LastTradedPrice')
+                or tick.get('Touchline', {}).get('LastTradedPrice')
+            )
+
+            if token and ltp:
+                ltp_float = float(ltp)
+                token_int = int(token)
+
+                # â”€â”€ 1. Write to PriceSHM â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                if hasattr(state, 'price_shm') and state.price_shm:
+                    state.price_shm.update(token_int, ltp_float)
+                price_batch[token] = ltp_float
+
+                # â”€â”€ 2. Chain header updates â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+                chains = getattr(state, 'option_chains', {})
+                for sym, ch in list(chains.items()):
+                    if not ch:
+                        continue
+
+                    header_dirty = False
+
+                    # Case A: Cash index token ticked â†’ update Spot
+                    fut_tok = ch.get('fut_token')
+                    if fut_tok and token_int == int(fut_tok):
+                        ch['fut_ltp'] = ltp_float
+                        header_dirty = True
+
+                    # Case B: ATM CE or PE ticked â†’ update Syn.Fut
+                    atm = ch.get('atm')
+                    if atm:
+                        atm_row = next(
+                            (r for r in ch.get('chain', []) if r.get('strike') == atm),
+                            None
+                        )
+                        if atm_row:
+                            ce_tok = atm_row.get('ce_token')
+                            pe_tok = atm_row.get('pe_token')
+                            if (ce_tok and token_int == int(ce_tok)) or \
+                               (pe_tok and token_int == int(pe_tok)):
+                                header_dirty = True
+
+                    # Recompute + broadcast immediately if either changed
+                    if header_dirty:
+                        syn = _recompute_syn_fut(ch)
+                        if syn is not None:
+                            ch['synthetic_spot'] = syn
+
+                        spot_val = ch.get('fut_ltp', 0.0)
+                        syn_val  = ch.get('synthetic_spot', spot_val)
+
+                        await state.broadcast_queue.put({
+                            'type':    'chain_header_update',
+                            'symbol':  sym,
+                            'spot':    spot_val,
+                            'syn_fut': syn_val,
+                            'atm':     ch.get('atm'),
+                            'expiry':  ch.get('expiry', ''),
+                            'dte':     ch.get('dte', 0),
+                        })
+                        break  # One symbol per tick â€” avoids O(N) on every tick
+
+            state.market_data_queue.task_done()
+
+            # â”€â”€ 3. Batch price_update broadcast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            now = time.time()
+            if len(price_batch) >= 200 or (now - last_broadcast_time) > 0.2:
+                if price_batch:
+                    await state.broadcast_queue.put({
+                        'type': 'price_update',
+                        'data': price_batch.copy()
+                    })
+                    price_batch.clear()
+                    last_broadcast_time = now
+
+        except asyncio.TimeoutError:
+            if price_batch:
+                await state.broadcast_queue.put({
+                    'type': 'price_update',
+                    'data': price_batch.copy()
+                })
+                price_batch.clear()
+                last_broadcast_time = time.time()
+        except asyncio.CancelledError:
+            logger.info("âš¡ Queue Processor cancelled")
+            break
+        except Exception as e:
+            logger.error(f"âŒ Queue Processor error: {e}", exc_info=True)
+
+
+async def broadcast_manager(pub_socket: zmq.asyncio.Socket):
+    """
+    Drains broadcast_queue â†’ publishes via ZMQ PUB.
+    Topic = message type bytes (e.g. b'price_update', b'chain_header_update')
+    """
+    logger.info("ðŸ“¡ ZMQ Broadcast Manager started")
+    while True:
+        try:
+            message = await state.broadcast_queue.get()
+            topic   = message.get('type', 'general').encode('utf-8')
+            payload = json.dumps(message).encode('utf-8')
+            await pub_socket.send_multipart([topic, payload])
+            state.broadcast_queue.task_done()
+        except asyncio.CancelledError:
+            logger.info("ðŸ“¡ Broadcast Manager cancelled")
+            break
+        except Exception as e:
+            logger.error(f"âŒ Broadcast Manager error: {e}", exc_info=True)
+
+
+async def request_handler(rep_socket: zmq.asyncio.Socket):
+    """
+    ZMQ REP handler â€” answers queries from run_dev / snapshot / any client.
+
+    Supported commands:
+      get_option_chain      {symbol}
+      get_spot_details      {symbol}
+      get_bulk_ltp          {tokens: [int, ...]}
+      get_bulk_market_depth {instruments: [...]}
+      subscribe             {symbol, tokens: [int, ...]}
+      health_check          {}
+    """
+    logger.info("ðŸ”§ ZMQ Request Handler started")
+    loop     = asyncio.get_event_loop()
+    executor = ThreadPoolExecutor(max_workers=4)
+
+    while True:
+        try:
+            request_bytes = await rep_socket.recv()
+            request       = json.loads(request_bytes.decode('utf-8'))
+            command       = request.get("command", "")
+            payload       = request.get("payload") or {}
+            response      = {"success": False, "error": "Unknown command"}
+
+            # â”€â”€ Option chain â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            if command == "get_option_chain":
+                symbol = payload.get("symbol", "").upper()
+                cached = getattr(state, 'option_chains', {}).get(symbol)
+                if cached and cached.get('fut_ltp'):
+                    response = {"success": True, "data": cached}
+                else:
+                    logger.info(f"ðŸ“¥ ZMQ REQ: building chain for {symbol}")
+                    chain = await asyncio.wait_for(
+                        loop.run_in_executor(executor, build_get_option_chain, symbol),
+                        timeout=10.0
+                    )
+                    if chain:
+                        response = {"success": True, "data": chain}
+                    else:
+                        response = {"success": False, "error": f"Chain unavailable for {symbol}"}
+
+            # â”€â”€ Spot details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            elif command == "get_spot_details":
+                symbol  = payload.get("symbol", "").upper()
+                details = await asyncio.wait_for(
+                    loop.run_in_executor(executor, get_spot_details, symbol),
+                    timeout=5.0
+                )
+                if details:
+                    response = {"success": True, "data": details}
+                else:
+                    response = {"success": False, "error": f"Spot details not found: {symbol}"}
+
+            # â”€â”€ Bulk LTP (from PriceSHM â€” sub-millisecond) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            elif command == "get_bulk_ltp":
+                tokens = payload.get("tokens", [])
+                prices = {}
+                if hasattr(state, 'price_shm') and state.price_shm:
+                    for tok in tokens:
+                        p = state.price_shm.get(int(tok))
+                        if p:
+                            prices[tok] = p
+                response = {"success": True, "data": prices}
+
+            # â”€â”€ Bulk market depth â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            elif command == "get_bulk_market_depth":
+                from trading.chain_provider import get_bulk_market_depth
+                instruments = payload.get("instruments", [])
+                depth_map   = await asyncio.wait_for(
+                    loop.run_in_executor(executor, get_bulk_market_depth, instruments),
+                    timeout=5.0
+                )
+                response = {"success": True, "data": depth_map}
+
+            # â”€â”€ Subscribe tokens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            elif command == "subscribe":
+                symbol = payload.get("symbol", "").upper()
+                tokens = payload.get("tokens", [])
+                base   = next(
+                    (k for k in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True)
+                     if k in symbol), None
+                )
+                if not base:
+                    response = {"success": False, "error": f"Symbol not in SYMBOL_CONFIG: {symbol}"}
+                else:
+                    seg   = SYMBOL_CONFIG[base].get('segment')
+                    instr = [{'exchangeSegment': seg, 'exchangeInstrumentID': t} for t in tokens]
+                    resp  = md_socket.send_subscription(instr, config.MESSAGE_CODE_LTP)
+                    if resp and resp.get('type') == 'success':
+                        for t in tokens:
+                            state.add_subscription(t)
+                        response = {"success": True, "subscribed": len(tokens)}
+                    else:
+                        response = {"success": False, "error": "XTS subscription failed"}
+
+            # â”€â”€ Health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+            elif command == "health_check":
+                response = {
+                    "success":          True,
+                    "status":           "ok",
+                    "service":          "MarketData",
+                    "socket_connected": getattr(state, 'socket_connected', False),
+                    "data_source":      getattr(state, 'data_source', 'UNKNOWN'),
+                    "cached_chains":    list(getattr(state, 'option_chains', {}).keys()),
+                }
+
+            await rep_socket.send_json(response)
+
+        except asyncio.TimeoutError:
+            await rep_socket.send_json({"success": False, "error": "Handler timed out"})
+        except asyncio.CancelledError:
+            logger.info("ðŸ”§ Request Handler cancelled")
+            break
+        except Exception as e:
+            logger.error(f"âŒ Request Handler error: {e}", exc_info=True)
+            try:
+                await rep_socket.send_json({"success": False, "error": str(e)})
+            except Exception:
+                pass
+
+
+async def chain_shm_writer():
+    """
+    Watches state.option_chains for updates.
+    On change to fut_ltp OR synthetic_spot: writes to ChainSHM + publishes ZeroMQ tick signal.
+    Runs every 500ms â€” low overhead.
+    """
+    logger.info("ðŸ”— ChainSHM writer started")
+    last_state = {}  # symbol â†’ (fut_ltp, syn_fut) tuple
+
+    while True:
+        try:
+            await asyncio.sleep(0.5)
+            chains = getattr(state, 'option_chains', {})
+
+            for symbol, chain in chains.items():
+                if not chain or not chain.get('fut_ltp'):
+                    continue
+
+                fut_ltp     = chain.get('fut_ltp', 0.0)
+                syn_fut     = chain.get('synthetic_spot', fut_ltp)
+                current_key = (fut_ltp, round(syn_fut, 2))
+
+                # Skip write if neither spot nor syn_fut changed
+                if last_state.get(symbol) == current_key:
+                    continue
+
+                # Write to ChainSHM
+                if symbol not in state.chain_shms:
+                    try:
+                        state.chain_shms[symbol] = ChainSHM(symbol, create=True)
+                        logger.info(f"âœ… ChainSHM created for {symbol}")
+                    except Exception as e:
+                        logger.error(f"âŒ ChainSHM create failed for {symbol}: {e}")
+                        continue
+
+                state.chain_shms[symbol].write(chain)
+                last_state[symbol] = current_key
+
+                # Publish tick signal â†’ run_dev wakes up
+                if hasattr(state, 'tick_publisher') and state.tick_publisher:
+                    await state.tick_publisher.publish(symbol)
+
+        except asyncio.CancelledError:
+            logger.info("ðŸ”— ChainSHM writer cancelled")
+            break
+        except Exception as e:
+            logger.error(f"âŒ ChainSHM writer error: {e}", exc_info=True)
+
+
+# â”€â”€ Main â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+async def main():
+    global xt_m, md_socket, main_event_loop
+
+    logger.info("=" * 100)
+    logger.info("ðŸš€ STARTING MARKET DATA MICROSERVICE")
+    logger.info("=" * 100)
+
+    # â”€â”€ ZMQ context + sockets â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    ctx         = zmq.asyncio.Context()
+    rep_socket  = ctx.socket(zmq.REP)
+    pub_socket  = ctx.socket(zmq.PUB)
+    pull_socket = ctx.socket(zmq.PULL)
+
+    rep_port = getattr(config, 'ZMQ_MARKETDATA_REQ_PORT', 5560)
+    pub_port = getattr(config, 'ZMQ_MARKETDATA_PUB_PORT', 5561)
+    sub_port = getattr(config, 'ZMQ_MARKETDATA_SUB_PORT', 5562)
+
+    try:
+        rep_socket.bind(f"tcp://*:{rep_port}")
+        logger.info(f"ðŸ”§ REQ/REP  listening on tcp://*:{rep_port}")
+        pub_socket.bind(f"tcp://*:{pub_port}")
+        logger.info(f"ðŸ“¡ PUB/SUB  listening on tcp://*:{pub_port}")
+        pull_socket.bind(f"tcp://*:{sub_port}")
+        logger.info(f"ðŸ“¬ PUSH/PULL listening on tcp://*:{sub_port}")
+    except Exception as e:
+        logger.error(f"âŒ ZMQ socket bind failed: {e}")
+        raise
+
+    # â”€â”€ Queues â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    state.market_data_queue = asyncio.Queue(
+        maxsize=getattr(config, 'MARKET_DATA_QUEUE_SIZE', 10000)
+    )
+    state.broadcast_queue = asyncio.Queue()
+    logger.info("âœ… Async queues initialized")
+
+    # â”€â”€ Shared Memory â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    state.price_shm      = PriceSHM(create=True)
+    state.chain_shms     = {}
+    state.tick_publisher = TickPublisher()
+    state.option_chains  = {}
+    logger.info("âœ… Shared memory initialized")
+
+    # â”€â”€ XTS Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    logger.info("ðŸ“ˆ Logging into XTS Market Data API...")
+    xt_m       = XTSConnect(cred.API_KEY_M, cred.API_SECRET_M, "WEBAPI")
+    response_m = xt_m.marketdata_login()
+    if response_m.get('type') != 'success':
+        raise RuntimeError(
+            f"Market data login failed: {response_m.get('description', 'Unknown')}"
+        )
+    logger.info("âœ… Market Data API logged in")
+
+    xts_token = response_m['result']['token']
+    user_id   = response_m['result']['userID']
+
+    # â”€â”€ Socket.IO â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    md_socket = MDSocket_io(xts_token, user_id)
+    md_socket.on_connect                  = on_socket_connect
+    md_socket.on_disconnect               = on_socket_disconnect
+    md_socket.on_error                    = on_socket_error
+    # Options / futures LTP
+    md_socket.on_message1512_json_full    = on_message1512_json_full
+    md_socket.on_message1512_json_partial = on_message1512_json_partial
+    # âœ… Cash index LTP (NIFTY 26000, SENSEX 26065, etc.) â€” required for real-time Spot
+    md_socket.on_message1510_json_full    = on_message1510_json_full
+    md_socket.on_message1510_json_partial = on_message1510_json_partial
+    logger.info("âœ… Socket.IO callbacks configured (1512 options + 1510 cash index)")
+
+    main_event_loop = asyncio.get_event_loop()
+    set_xts_instances(xt_m, md_socket)
+    logger.info("âœ… XTS instances set in chain_provider")
+    # TEMPORARY - remove after finding tokens
+    # TEMPORARY - remove after finding tokens
+    for _seg in ["NSECM", "NSEIX", "NSECD", "NSECO"]:
+        try:
+            _mr = xt_m.get_master(exchangeSegmentList=[_seg])
+            for _l in _mr.get('result', '').strip().split('\n'):
+                _c = _l.split('|')
+                if len(_c) > 3 and any(x in _c[3].upper() for x in ['BANKNIFTY', 'MIDCPNIFTY', 'FINNIFTY']):
+                    logger.info(f"ðŸ” [{_seg}] TOKEN: {_c[1]} | NAME: {_c[3]} | TYPE: {_c[2]}")
+        except Exception as _e:
+            logger.info(f"ðŸ” [{_seg}] skipped: {_e}")
+
+
+    # â”€â”€ Socket thread â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    def _socket_thread():
+        try:
+            logger.info("ðŸ”— Socket thread connecting...")
+            md_socket.connect()
+        except Exception as e:
+            logger.error(f"âŒ Socket thread error: {e}")
+
+    threading.Thread(target=_socket_thread, daemon=True).start()
+    logger.info("âœ… Socket thread launched")
+
+    # Wait up to 5s for socket to connect before declaring ready
+    for _ in range(10):
+        if getattr(state, 'socket_connected', False):
+            break
+        await asyncio.sleep(0.5)
+
+    logger.info("=" * 100)
+    logger.info("âœ… MARKET DATA SERVICE READY")
+    logger.info(f"   REQ/REP   port: {rep_port}")
+    logger.info(f"   PUB/SUB   port: {pub_port}")
+    logger.info(f"   PUSH/PULL port: {sub_port}")
+    logger.info("=" * 100)
+
+    # â”€â”€ Launch all tasks via resilient_task â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    try:
+        await asyncio.gather(
+            resilient_task("queue_processor",   process_and_broadcast_market_data_queue),
+            resilient_task("rest_polling",      rest_polling_loop),
+            resilient_task("chain_cache_loop",  update_option_chain_cache_loop),
+            resilient_task("socket_monitor",    monitor_xts_socket_status),
+            resilient_task("greeks_loop",       calculate_greeks_loop),
+            resilient_task("broadcast_manager", broadcast_manager, pub_socket),
+            resilient_task("request_handler",   request_handler,   rep_socket),
+            resilient_task("chain_shm_writer",  chain_shm_writer),
+        )
+    except asyncio.CancelledError:
+        logger.info("ðŸ›‘ Main gather cancelled")
+    finally:
+        logger.info("=" * 100)
+        logger.info("ðŸ›‘ SHUTTING DOWN MARKET DATA SERVICE")
+        logger.info("=" * 100)
+
+        if md_socket:
+            try:
+                md_socket.disconnect()
+            except Exception:
+                pass
+
+        for sock in (rep_socket, pub_socket, pull_socket):
+            try:
+                sock.close(linger=0)
+            except Exception:
+                pass
+        try:
+            ctx.term()
+        except Exception:
+            pass
+
+        if hasattr(state, 'price_shm') and state.price_shm:
+            state.price_shm.close(unlink=True)
+        for shm in getattr(state, 'chain_shms', {}).values():
+            try:
+                shm.close(unlink=True)
+            except Exception:
+                pass
+        if hasattr(state, 'tick_publisher') and state.tick_publisher:
+            state.tick_publisher.close()
+
+        logger.info("âœ… MARKET DATA SERVICE SHUTDOWN COMPLETE")
+
+
+# â”€â”€ Entry point â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        logger.info("ðŸ›‘ Market Data Service stopped by user")
+
+============================================================
+FILE: market_data\socket_callbacks.py
+============================================================
+"""
+Socket.IO Callbacks - Fixed Queue Access
+"""
+import asyncio
+from utils.logger import logger
+from models.state import state
+import queue
+
+# Event loop reference
+main_event_loop = None
+market_data_queue = queue.Queue(maxsize=2000)
+
+def set_main_event_loop(loop):
+    """Set reference to main event loop"""
+    global main_event_loop
+    main_event_loop = loop
+    logger.info("âœ… Main event loop reference set")
+
+
+def on_socket_connect():
+    """Socket.IO connected"""
+    state.socket_connected = True
+    state.data_source = "WEBSOCKET"
+    logger.info("âœ… Market Data Socket CONNECTED. Data source is WEBSOCKET.")
+
+
+def on_socket_disconnect():
+    """Socket.IO disconnected"""
+    state.socket_connected = False
+    state.data_source = "REST_POLL"
+    logger.warning("ðŸ”Œ Market Data Socket DISCONNECTED. Data source changed to REST_POLL.")
+
+
+def on_socket_error(error):
+    """Socket.IO error"""
+    logger.error(f"âŒ Socket error: {error}")
+
+
+def on_message1512_json_full(data):
+    """
+    Full market data update (1512)
+    
+    Contains: LTP, Volume, OI, Bid/Ask, etc.
+    """
+    try:
+        if not isinstance(data, dict):
+            return
+        
+        # Extract token and LTP
+        token = data.get('ExchangeInstrumentID')
+        ltp = data.get('LastTradedPrice') or data.get('Touchline', {}).get('LastTradedPrice')
+        
+        if token and ltp:
+            # Update state immediately
+            state.update_price(int(token), float(ltp))
+            logger.debug(f"âš¡ï¸ Price update from WebSocket for {token}: {ltp}")
+            
+            # Queue for async processing
+            if main_event_loop and hasattr(state, 'market_data_queue') and state.market_data_queue:
+                try:
+                    asyncio.run_coroutine_threadsafe(
+                        state.market_data_queue.put({
+                            'token': int(token),
+                            'ltp': float(ltp),
+                            'timestamp': data.get('ExchangeTimeStamp')
+                        }),
+                        main_event_loop
+                    )
+                except Exception as e:
+                    logger.error(f"âŒ Queue put error: {e}")
+                    
+    except Exception as e:
+        logger.error(f"âŒ Full data processing error: {e}")
+
+
+def on_message1512_json_partial(data):
+    """
+    Partial market data update (1512)
+    
+    Contains: LTP only (faster updates)
+    """
+    try:
+        if not isinstance(data, dict):
+            return
+        
+        # Extract token and LTP
+        token = data.get('ExchangeInstrumentID')
+        ltp = data.get('LastTradedPrice') or data.get('Touchline', {}).get('LastTradedPrice')
+        
+        if token and ltp:
+            # Update state immediately
+            state.update_price(int(token), float(ltp))
+            logger.debug(f"âš¡ï¸ Price update from WebSocket for {token}: {ltp}")
+            
+            # Queue for async processing
+            if main_event_loop and hasattr(state, 'market_data_queue') and state.market_data_queue:
+                try:
+                    asyncio.run_coroutine_threadsafe(
+                        state.market_data_queue.put({
+                            'token': int(token),
+                            'ltp': float(ltp),
+                            'timestamp': data.get('ExchangeTimeStamp')
+                        }),
+                        main_event_loop
+                    )
+                except Exception as e:
+                    logger.error(f"âŒ Queue put error: {e}")
+                    
+    except Exception as e:
+        logger.error(f"âŒ Partial data processing error: {e}")
+
+============================================================
+FILE: market_data\data_client.py
+============================================================
+# c:\Users\Administrator\Desktop\api_v2_microservices\market_data\data_client.py
+import asyncio
+import json
+import zmq
+import zmq.asyncio
+from typing import Dict, Optional, List
+from utils.logger import logger
+from models.state import state
+import config
+
+_zmq_ctx: Optional[zmq.asyncio.Context] = None
+
+def get_zmq_context() -> zmq.asyncio.Context:
+    """Get a singleton ZMQ context."""
+    global _zmq_ctx
+    if _zmq_ctx is None or _zmq_ctx.closed:
+        _zmq_ctx = zmq.asyncio.Context()
+    return _zmq_ctx
+
+async def send_zmq_request(command: str, payload: dict, timeout: int = 5000) -> dict:
+    """Helper to send a REQ to the marketdata service and get a REP."""
+    ctx = get_zmq_context()
+    socket = ctx.socket(zmq.REQ)
+    socket.connect(f"tcp://localhost:{config.ZMQ_MARKETDATA_REQ_PORT}")
+    try:
+        request = {"command": command, "payload": payload}
+        await socket.send_json(request)
+
+        poller = zmq.asyncio.Poller()
+        poller.register(socket, zmq.POLLIN)
+        if await poller.poll(timeout):
+            response = await socket.recv_json()
+            return response
+        else:
+            logger.error(f"ZMQ request '{command}' timed out after {timeout}ms.")
+            return {"success": False, "error": "Request timed out"}
+    except Exception as e:
+        logger.error(f"ZMQ request '{command}' failed: {e}", exc_info=True)
+        return {"success": False, "error": str(e)}
+    finally:
+        socket.close()
+
+async def get_option_chain_from_service(symbol: str) -> Optional[Dict]:
+    """Fetches the option chain from the dedicated market data service."""
+    response = await send_zmq_request("get_option_chain", {"symbol": symbol.upper()})
+    if response and response.get('success'):
+        return response.get('data')
+    else:
+        error = response.get('error', 'Unknown error')
+        logger.error(f"ZMQ error fetching option chain for {symbol}: {error}")
+        return None
+
+async def get_spot_details_from_service(symbol: str) -> Optional[Dict]:
+    """Fetches spot details from the dedicated market data service."""
+    response = await send_zmq_request("get_spot_details", {"symbol": symbol.upper()})
+    if response and response.get('success'):
+        return response.get('data')
+    else:
+        error = response.get('error', 'Unknown error')
+        logger.error(f"ZMQ error fetching spot details for {symbol}: {error}")
+        return None
+
+async def get_ltp_from_service(token: int, segment: int = config.EXCHANGE_NSEFO) -> float:
+    """Fetches LTP for a given token from the Market Data Microservice."""
+    # Use bulk endpoint for efficiency, even for a single token
+    response = await send_zmq_request("get_bulk_ltp", {"tokens": [token]})
+    if response and response.get('success'):
+        prices = response.get('data', {})
+        # ZMQ response keys are strings
+        return float(prices.get(str(token), 0.0))
+    else:
+        error = response.get('error', 'Unknown error')
+        logger.warning(f"ZMQ error fetching LTP for {token}: {error}")
+        return 0.0
+
+async def get_bulk_market_depth_from_service(instruments: List[Dict]) -> Dict[int, Dict]:
+    """Fetches market depth for multiple tokens from the Market Data Microservice."""
+    response = await send_zmq_request("get_bulk_market_depth", {"instruments": instruments})
+    if response and response.get('success'):
+        # ZMQ response keys are strings
+        return {int(k): v for k, v in response.get('data', {}).items()}
+    else:
+        error = response.get('error', 'Unknown error')
+        logger.warning(f"ZMQ error fetching bulk market depth: {error}")
+        return {}
+
+async def get_bulk_ltp_from_service(tokens: List[int]) -> Dict[int, float]:
+    """Fetches LTP for multiple tokens from the Market Data Microservice."""
+    response = await send_zmq_request("get_bulk_ltp", {"tokens": tokens})
+    if response and response.get('success'):
+        # ZMQ response keys are strings
+        return {int(k): float(v) for k, v in response.get('data', {}).items()}
+    else:
+        error = response.get('error', 'Unknown error')
+        logger.warning(f"ZMQ error fetching bulk LTP: {error}")
+        return {}
+
+async def market_data_service_listener():
+    """
+    Connects to the Market Data Microservice via ZMQ SUB socket and listens for real-time updates.
+    """
+    ctx = get_zmq_context()
+    sub_socket = ctx.socket(zmq.SUB)
+    sub_socket.connect(f"tcp://localhost:{config.ZMQ_MARKETDATA_PUB_PORT}")
+
+    # Subscribe to all topics (empty prefix)
+    sub_socket.setsockopt_string(zmq.SUBSCRIBE, "")
+
+    logger.info(f"ðŸš€ Listening to Market Data Service stream on tcp://localhost:{config.ZMQ_MARKETDATA_PUB_PORT}...")
+
+    while True:
+        try:
+            topic, payload_bytes = await sub_socket.recv_multipart()
+            message = json.loads(payload_bytes.decode('utf-8'))
+            msg_type = message.get('type')
+
+            if msg_type == 'price_update':
+                prices = message.get('data', {})
+                if prices:
+                    for token, ltp in prices.items():
+                        state.update_price(int(token), float(ltp))
+                    
+                    logger.debug(f"Received {len(prices)} price updates via ZMQ.")
+                    from background.tasks import broadcast_message
+                    asyncio.create_task(broadcast_message({'type': 'price_update', 'data': prices}))
+            
+            elif msg_type == 'option_chain_update':
+                symbol = message.get('symbol')
+                chain_data = message.get('data')
+                if symbol and chain_data:
+                    if state.option_chains is None:
+                        state.option_chains = {}
+                    state.update_option_chain(symbol, chain_data)
+                    logger.info(f"Received and updated option chain for {symbol} via ZMQ.")
+                    from background.tasks import broadcast_message
+                    asyncio.create_task(broadcast_message({'type': 'option_chain_update', 'data': chain_data}))
+
+        except asyncio.CancelledError:
+            logger.info("Market data listener cancelled.")
+            break
+        except Exception as e:
+            logger.error(f"Unexpected error in market data listener: {e}", exc_info=True)
+            await asyncio.sleep(5)
+
+async def initialize_market_data_client():
+    """Initializes the ZMQ client for the market data service."""
+    get_zmq_context()
+    if state.prices is None:
+        state.prices = {}
+    if state.option_chains is None:
+        state.option_chains = {}
+    logger.info("âœ… Market Data Client initialized.")
+
+async def close_market_data_client():
+    """Closes the ZMQ context."""
+    global _zmq_ctx
+    if _zmq_ctx and not _zmq_ctx.closed:
+        _zmq_ctx.term()
+        logger.info("âœ… ZMQ Market Data Client context terminated.")
+
+async def sync_prices_from_service_loop():
+    """Alias for market_data_service_listener."""
+    await market_data_service_listener()
+
+async def subscribe_active_straddles():
+    """
+    Sends subscription requests for active straddles to the Market Data Microservice via ZMQ PUSH.
+    """
+    if not state.db:
+        logger.error("âŒ Database not initialized for active straddle subscription.")
+        return
+
+    try:
+        straddles = state.db.get_active_straddles()
+        if not straddles:
+            logger.info("â„¹ï¸ No active straddles to subscribe.")
+            return
+
+        # Group tokens by symbol
+        subscriptions_map = {} # symbol -> set of tokens
+        
+        for straddle in straddles:
+            symbol = straddle.get('symbol')
+            if not symbol: continue
+            
+            if symbol not in subscriptions_map:
+                subscriptions_map[symbol] = set()
+            
+            if straddle.get('ce_token'): subscriptions_map[symbol].add(int(straddle['ce_token']))
+            if straddle.get('pe_token'): subscriptions_map[symbol].add(int(straddle['pe_token']))
+            if straddle.get('fut_token'): subscriptions_map[symbol].add(int(straddle['fut_token']))
+
+        if not subscriptions_map:
+            logger.info("No instruments found in active straddles to subscribe.")
+            return
+
+        # Construct payload
+        subscriptions_payload = []
+        for symbol, tokens in subscriptions_map.items():
+            if tokens:
+                subscriptions_payload.append({
+                    "symbol": symbol,
+                    "tokens": list(tokens)
+                })
+
+        if not subscriptions_payload:
+            return
+
+        ctx = get_zmq_context()
+        push_socket = ctx.socket(zmq.PUSH)
+        push_socket.connect(f"tcp://localhost:{config.ZMQ_MARKETDATA_SUB_PORT}")
+        
+        try:
+            payload = {
+                "command": "subscribe",
+                "payload": {"subscriptions": subscriptions_payload}
+            }
+            await push_socket.send_json(payload)
+
+            # Update local state optimistically
+            total_tokens = sum(len(item['tokens']) for item in subscriptions_payload)
+            for item in subscriptions_payload:
+                for token in item['tokens']:
+                    state.add_subscription(token)
+            logger.info(f"âœ… Pushed subscription request for {total_tokens} instruments to Market Data Service.")
+        finally:
+            push_socket.close()
+
+    except Exception as e:
+        logger.error(f"Unexpected error during active straddle subscription: {e}", exc_info=True)
+
+============================================================
+FILE: trading\chain_provider.py
+============================================================
+"""
+Option Chain Provider Service
+Supports: NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY (NSE) and SENSEX, BANKEX (BSE)
+This module acts as the core of the market data service.
+"""
+import time
+import json
+import threading
+import math
+from typing import Dict, Optional, List
+from datetime import datetime
+from datetime import datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from utils.logger import logger
+from utils.greeks import calculate_all_greeks, calculate_greeks_from_iv
+import config
+from models.state import state
+
+
+# Global XTS instances (set by data_processor)
+from utils.helpers import get_ist_now
+xt_m = None
+md_socket = None
+
+expiry_cache: Dict[str, Dict] = {}
+
+_spot_details_cache: Dict[str, Dict] = {}
+_spot_details_cooldown_seconds = 1.0
+
+_chain_build_locks: Dict[str, threading.Lock] = {}
+
+# Key: (symbol, expiry_date, strike, option_type) -> Value: token (int)
+_STATIC_TOKEN_CACHE: Dict[tuple, int] = {}
+
+
+def set_xts_instances(market_api, socket_client):
+    """Set global XTS instances"""
+    global xt_m, md_socket
+    xt_m = market_api
+    md_socket = socket_client
+    logger.info("âœ… XTS instances set in marketdata.chain_provider module")
+
+
+def get_xts_market_api():
+    """Returns the global market data API instance."""
+    return xt_m
+
+
+def _call_with_retry(func, *args, **kwargs):
+    """
+    Wrapper to retry a synchronous XTS call that might fail due to network issues.
+    """
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            return func(*args, **kwargs)
+        except (UnboundLocalError, Exception) as e:
+            logger.warning(f"âš ï¸ Network/API error in {func.__name__}: {e}. Retrying... (Attempt {attempt + 1}/{max_retries})")
+            if attempt + 1 == max_retries:
+                logger.error(f"âŒ All {max_retries} retries failed for {func.__name__}.")
+                return {'type': 'error', 'description': f'All retries failed for {func.__name__}'}
+            time.sleep(0.1 * (attempt + 1))
+    return {'type': 'error', 'description': 'Retry logic failed unexpectedly'}
+
+
+# Symbol configurations
+SYMBOL_CONFIG: Dict[str, Dict] = {
+    'NIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'cash_index_token': 26000,
+        'gap': 50,
+        'series_fut': 'FUTIDX',
+        'series_opt': 'OPTIDX',
+        'min_roll_threshold': 30,
+        'max_order_qty': 1800,
+        'min_future_price': 10000
+    },
+    'BANKNIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'cash_index_token': 26001,   # â† verify with get_master if returning wrong price
+        'gap': 100,
+        'series_fut': 'FUTIDX',
+        'series_opt': 'OPTIDX',
+        'min_roll_threshold': 60,
+        'max_order_qty': 900,
+        'min_future_price': 20000
+    },
+    'FINNIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'cash_index_token': 26034,
+        'gap': 50,
+        'series_fut': 'FUTIDX',
+        'series_opt': 'OPTIDX',
+        'min_roll_threshold': 30,
+        'max_order_qty': 1800,
+        'min_future_price': 10000
+    },
+    'MIDCPNIFTY': {
+        'segment': 2,
+        'cash_index_segment': 1,
+        'cash_index_token': 26121,   # â† verify with get_master if returning 0
+        'gap': 25,
+        'series_fut': 'FUTIDX',
+        'series_opt': 'OPTIDX',
+        'min_roll_threshold': 20,
+        'max_order_qty': 4200,
+        'min_future_price': 5000
+    },
+    'SENSEX': {
+        'segment': 12,
+        'cash_index_segment': 11,
+        'cash_index_token': 26065,
+        'gap': 100,
+        'series_fut': 'IF',
+        'series_opt': 'IO',
+        'min_roll_threshold': 65,
+        'max_order_qty': 1000,
+        'min_future_price': 50000
+    }
+}
+
+
+def get_ltp(token: int, exchange_segment: int = config.EXCHANGE_NSEFO, ignore_cache: bool = False) -> float:
+    """Get LTP from cache or fetch via REST if not available."""
+    try:
+        if not xt_m or not token:
+            return 0.0
+
+        token = int(token)
+
+        if not ignore_cache:
+            cached = state.get_price(token)
+            if cached is not None and cached > 0:
+                return cached
+
+        logger.info(f"ðŸ’° LTP for {token} not in cache, fetching via REST...")
+        instruments = [{
+            "exchangeSegment": exchange_segment,
+            "exchangeInstrumentID": token
+        }]
+
+        response = _call_with_retry(
+            xt_m.get_quote,
+            Instruments=instruments,
+            xtsMessageCode=config.MESSAGE_CODE_LTP,
+            publishFormat='JSON'
+        )
+
+        list_quotes = []
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            list_quotes = result.get('listQuotes', [])
+
+        is_cash_segment = exchange_segment in [1, 11]
+        if not list_quotes and is_cash_segment:
+            logger.warning(f"âš ï¸ LTP code (1512) failed for cash index {token}. Retrying with Index code (1502)...")
+            response = _call_with_retry(
+                xt_m.get_quote,
+                Instruments=instruments,
+                xtsMessageCode=1502,
+                publishFormat='JSON'
+            )
+            if response and response.get('type') == 'success':
+                result = response.get('result', {})
+                list_quotes = result.get('listQuotes', [])
+
+        if list_quotes:
+            quote_str = list_quotes[0]
+            quote = json.loads(quote_str) if isinstance(quote_str, str) else quote_str
+            ltp = float(quote.get('IndexValue', 0.0) or quote.get('LastTradedPrice', 0.0))
+            if ltp > 0:
+                logger.info(f"ðŸ’° Fetched LTP for {token}: â‚¹{ltp:.2f}")
+                return ltp
+
+        # OHLC fallback for cash indices
+        if not list_quotes and is_cash_segment:
+            logger.warning(f"âš ï¸ get_quote failed for cash index {token}. Trying get_ohlc fallback...")
+            try:
+                now = get_ist_now()
+                start_time = (now - timedelta(minutes=5)).strftime('%b %d %Y %H%M%S')
+                end_time = now.strftime('%b %d %Y %H%M%S')
+                segment_name = "NSECM" if exchange_segment == 1 else "BSECM"
+
+                ohlc_resp = _call_with_retry(
+                    xt_m.get_ohlc,
+                    exchangeSegment=segment_name,
+                    exchangeInstrumentID=token,
+                    startTime=start_time,
+                    endTime=end_time,
+                    compressionValue=1
+                )
+
+                if ohlc_resp and ohlc_resp.get('type') == 'success':
+                    result = ohlc_resp.get('result', {})
+                    ohlc_data_str = result.get('dataPoints', '')
+                    if ohlc_data_str:
+                        last_candle = ohlc_data_str.strip().split('\n')[-1]
+                        parts = last_candle.split('|')
+                        if len(parts) >= 5:
+                            ltp = float(parts[4])
+                            if ltp > 0:
+                                logger.info(f"ðŸ’° Fetched LTP for {token} via get_ohlc fallback: â‚¹{ltp:.2f}")
+                                return ltp
+            except Exception as ohlc_e:
+                logger.error(f"âŒ OHLC fallback failed for {token}: {ohlc_e}")
+
+        logger.warning(f"âš ï¸  Failed to fetch LTP for {token} via REST. Response: {response}")
+
+        try:
+            xt_m.send_subscription(instruments, config.MESSAGE_CODE_LTP)
+            state.add_subscription(token)
+        except Exception as sub_e:
+            logger.warning(f"âš ï¸  LTP subscription warning for {token}: {sub_e}")
+
+        return 0.0
+
+    except Exception as e:
+        logger.error(f"Get LTP error for token {token}: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return 0.0
+
+
+def get_market_depth(token: int, exchange_segment: int = config.EXCHANGE_NSEFO) -> Optional[Dict]:
+    """Get L1 market depth (best bid/ask) via REST."""
+    try:
+        if not xt_m or not token:
+            return None
+
+        token = int(token)
+        instruments = [{
+            "exchangeSegment": exchange_segment,
+            "exchangeInstrumentID": token
+        }]
+
+        response = _call_with_retry(
+            xt_m.get_quote,
+            Instruments=instruments,
+            xtsMessageCode=1501,
+            publishFormat='JSON'
+        )
+
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            list_quotes = result.get('listQuotes', [])
+            if list_quotes:
+                quote_str = list_quotes[0]
+                quote = json.loads(quote_str) if isinstance(quote_str, str) else quote_str
+                bid_info = quote.get('BidInfo', {})
+                ask_info = quote.get('AskInfo', {})
+                bid_price = float(bid_info.get('Price', 0.0))
+                ask_price = float(ask_info.get('Price', 0.0))
+                if bid_price > 0 and ask_price > 0:
+                    logger.info(f"ðŸ’° Fetched Depth for {token}: Bid={bid_price:.2f}, Ask={ask_price:.2f}")
+                    return {'bid_price': bid_price, 'ask_price': ask_price}
+
+        logger.warning(f"âš ï¸  Failed to fetch market depth for {token} via REST. Response: {response}")
+        return None
+
+    except Exception as e:
+        logger.error(f"Get Market Depth error for token {token}: {e}", exc_info=True)
+        return None
+
+
+def get_bulk_ltp(tokens: List[int], exchange_segment: int = config.EXCHANGE_NSEFO) -> Dict[int, float]:
+    """Get LTP for multiple instruments via a single REST call."""
+    ltp_map = {}
+    try:
+        if not xt_m or not tokens:
+            return {}
+
+        instruments = [{"exchangeSegment": exchange_segment, "exchangeInstrumentID": t} for t in tokens]
+
+        response = _call_with_retry(
+            xt_m.get_quote,
+            Instruments=instruments,
+            xtsMessageCode=config.MESSAGE_CODE_LTP,
+            publishFormat='JSON'
+        )
+
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            list_quotes = result.get('listQuotes', [])
+            if list_quotes:
+                for quote_str in list_quotes:
+                    quote = json.loads(quote_str) if isinstance(quote_str, str) else quote_str
+                    token = quote.get('ExchangeInstrumentID')
+                    ltp = float(quote.get('LastTradedPrice', 0.0))
+                    if token and ltp > 0:
+                        ltp_map[int(token)] = ltp
+
+        if len(ltp_map) < len(instruments):
+            logger.warning(f"âš ï¸  Bulk LTP fetch: Got data for {len(ltp_map)}/{len(instruments)} instruments.")
+
+        return ltp_map
+    except Exception as e:
+        logger.error(f"Get Bulk LTP error: {e}", exc_info=True)
+        return {}
+
+
+def get_bulk_market_depth(instruments: List[Dict]) -> Dict[int, Dict]:
+    """Get L1 market depth (best bid/ask) for multiple instruments via a single REST call."""
+    depth_map = {}
+    try:
+        if not xt_m or not instruments:
+            return {}
+
+        response = _call_with_retry(
+            xt_m.get_quote,
+            Instruments=instruments,
+            xtsMessageCode=1501,
+            publishFormat='JSON'
+        )
+
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            list_quotes = result.get('listQuotes', [])
+            if list_quotes:
+                for quote_str in list_quotes:
+                    quote = json.loads(quote_str) if isinstance(quote_str, str) else quote_str
+                    token = quote.get('ExchangeInstrumentID')
+                    bid_info = quote.get('BidInfo', {})
+                    ask_info = quote.get('AskInfo', {})
+                    bid_price = float(bid_info.get('Price', 0.0))
+                    ask_price = float(ask_info.get('Price', 0.0))
+                    if token and bid_price > 0 and ask_price > 0:
+                        depth_map[token] = {'bid_price': bid_price, 'ask_price': ask_price}
+
+        if len(depth_map) < len(instruments):
+            logger.warning(f"âš ï¸  Bulk depth fetch: Got data for {len(depth_map)}/{len(instruments)} instruments.")
+
+        return depth_map
+
+    except Exception as e:
+        logger.error(f"Get Bulk Market Depth error: {e}", exc_info=True)
+        return {}
+
+
+from utils.helpers import calculate_dte, get_ist_now
+
+
+def get_spot_details(symbol: str, target_expiry: str = None, use_cache_only: bool = False) -> Optional[Dict]:
+    """
+    Calculates the definitive spot price (cash index) and related details.
+    This is the SINGLE SOURCE OF TRUTH for spot price calculations.
+    """
+    symbol_upper = symbol.upper()
+
+    if not target_expiry and not use_cache_only:
+        now = time.time()
+        cached = _spot_details_cache.get(symbol_upper)
+        if cached and (now - cached.get('timestamp', 0)) < _spot_details_cooldown_seconds:
+            logger.info(f"âœ… Returning cached spot details for {symbol_upper} due to cooldown.")
+            return cached['data']
+
+    try:
+        if not xt_m:
+            logger.error("âŒ XTS Market Data instance not initialized for spot details")
+            return None
+
+        base_symbol = None
+        for key in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True):
+            if key in symbol_upper:
+                base_symbol = key
+                break
+
+        if not base_symbol or base_symbol not in SYMBOL_CONFIG:
+            logger.error(f"âŒ Unsupported symbol: '{symbol}'. Not found in SYMBOL_CONFIG.")
+            return None
+
+        sym_config = SYMBOL_CONFIG[base_symbol]
+        exchange_segment = sym_config['segment']
+        gap = sym_config['gap']
+        option_series = sym_config['series_opt']
+
+        cash_token = sym_config.get('cash_index_token')
+        cash_segment = sym_config.get('cash_index_segment')
+        if not cash_token or not cash_segment:
+            logger.error(f"âŒ Cash index token/segment not configured for '{symbol}'. Aborting.")
+            return None
+
+        logger.debug(f"âœ… Spot Details: {base_symbol}, Segment: {exchange_segment}, Gap: {gap}")
+
+        today = get_ist_now().date()
+        symbol_cache = expiry_cache.get(base_symbol, {})
+
+        if symbol_cache.get('date') == today:
+            cached_weekly_expiry = symbol_cache.get('weekly')
+        else:
+            symbol_cache = {}
+            cached_weekly_expiry = None
+            logger.info(f"ðŸ“… Invalidating expiry cache for {base_symbol} as date has changed.")
+
+        if use_cache_only and not cached_weekly_expiry:
+            logger.warning(f"âš ï¸ [CACHE-ONLY] Expiry data for {base_symbol} not in cache. Aborting spot details fetch.")
+            return None
+
+        if target_expiry:
+            expiry_date = target_expiry
+            logger.info(f"ðŸ“… Using provided target expiry for chain build: {expiry_date}")
+        elif cached_weekly_expiry:
+            expiry_date = cached_weekly_expiry
+            logger.debug(f"ðŸ“… Using cached weekly expiry for {base_symbol}: {expiry_date}")
+        else:
+            logger.info(f"ðŸ“… Weekly expiry cache is stale or empty for {base_symbol}. Fetching...")
+            expiry_response = _call_with_retry(
+                xt_m.get_expiry_date,
+                exchangeSegment=exchange_segment,
+                series=option_series,
+                symbol=base_symbol
+            )
+            if not expiry_response or not isinstance(expiry_response, dict) or \
+               'result' not in expiry_response or not expiry_response['result']:
+                logger.error(f"âŒ Could not get weekly expiry list for {base_symbol}. Response: {expiry_response}")
+                return None
+
+            parsed = sorted([datetime.strptime(d_str.split("T")[0], "%Y-%m-%d") for d_str in expiry_response['result']])
+            now = get_ist_now()
+            cached_weekly_expiry = next(
+                (dt.strftime("%d%b%Y") for dt in parsed if dt.date() >= now.date()),
+                parsed[-1].strftime("%d%b%Y")
+            )
+            expiry_date = cached_weekly_expiry
+            symbol_cache['weekly'] = expiry_date
+            logger.info(f"ðŸ“… Nearest weekly expiry determined for {base_symbol}: {expiry_date}")
+
+        symbol_cache['date'] = today
+        expiry_cache[base_symbol] = symbol_cache
+        logger.info(f"ðŸ“… Expiries cached for {base_symbol}. Weekly: {symbol_cache.get('weekly')}")
+
+        logger.info(f"ðŸšš Using cash index (Token: {cash_token}, Segment: {cash_segment}) for spot price for {base_symbol}.")
+        fut_ltp = get_ltp(cash_token, cash_segment)
+
+        min_price = sym_config.get('min_future_price', 1000)
+        if not fut_ltp or fut_ltp < min_price:
+            logger.error(f"âŒ Failed to get a VALID LTP for cash index token {cash_token} ({base_symbol}). Got {fut_ltp}, expected > {min_price}. Aborting.")
+            return None
+
+        provisional_atm = int(round(fut_ltp / gap) * gap)
+
+        option_symbol_resp = _call_with_retry(
+            xt_m.get_option_symbol,
+            exchangeSegment=exchange_segment,
+            series=option_series,
+            symbol=base_symbol,
+            expiryDate=expiry_date,
+            optionType='CE',
+            strikePrice=provisional_atm
+        )
+
+        if not option_symbol_resp or not option_symbol_resp.get("result"):
+            logger.error(f"âŒ Failed to get option symbol details for {base_symbol} to determine lot size. Aborting.")
+            return None
+
+        option_details = option_symbol_resp["result"][0]
+        lot_size = option_details.get("LotSize", 1)
+        if lot_size <= 0:
+            lot_size = 1
+
+        logger.info(f"âœ… Cash-based details for {base_symbol}: Spot LTP=â‚¹{fut_ltp:.2f}, Lot Size={lot_size}")
+
+        final_atm = int(round(fut_ltp / gap) * gap)
+        logger.info(f"ðŸ“Š Final Spot LTP: â‚¹{fut_ltp:.2f}, Final ATM: {final_atm}, Lot Size: {lot_size}")
+
+        dte = calculate_dte(expiry_date)
+
+        result = {
+            "fut_ltp":          fut_ltp,
+            "atm":              final_atm,
+            "lot_size":         lot_size,
+            "expiry_date":      expiry_date,
+            "dte":              dte,
+            "exchange_segment": exchange_segment,
+            "base_symbol":      base_symbol,
+            "option_series":    option_series,
+            "fut_token":        cash_token,
+            "cash_segment":     cash_segment,   # âœ… always present
+            "gap":              gap
+        }
+
+        _spot_details_cache[symbol_upper] = {'timestamp': time.time(), 'data': result}
+        return result
+
+    except Exception as e:
+        logger.error(f"âŒ Error in get_spot_details: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return None
+
+
+def _calculate_row_greeks(strike, fut_ltp, dte, ce_ltp, pe_ltp, risk_free_rate=0.0):
+    """Helper to calculate greeks for a strike row with ITM IV adjustment."""
+    ce_greeks = calculate_all_greeks("call", strike, fut_ltp, dte, ce_ltp, risk_free_rate) if ce_ltp > 0 else {}
+    pe_greeks = calculate_all_greeks("put",  strike, fut_ltp, dte, pe_ltp, risk_free_rate) if pe_ltp > 0 else {}
+
+    is_ce_itm = strike < fut_ltp
+    is_pe_itm = strike > fut_ltp
+
+    if is_ce_itm and pe_greeks.get('iv', 0) > 0:
+        otm_iv = pe_greeks.get('iv')
+        ce_greeks = calculate_greeks_from_iv("call", strike, fut_ltp, dte, otm_iv, risk_free_rate)
+    elif is_pe_itm and ce_greeks.get('iv', 0) > 0:
+        otm_iv = ce_greeks.get('iv')
+        pe_greeks = calculate_greeks_from_iv("put", strike, fut_ltp, dte, otm_iv, risk_free_rate)
+
+    return ce_greeks, pe_greeks
+
+
+def _update_chain(cached_chain_data: Dict) -> Optional[Dict]:
+    """Helper to update prices and greeks for an existing chain."""
+    symbol_upper = cached_chain_data.get('symbol')
+    if not symbol_upper:
+        logger.error("âŒ Cannot update chain: 'symbol' missing from cached_chain_data.")
+        return cached_chain_data
+
+    logger.debug(f"ðŸ”„ Efficiently updating existing option chain for {symbol_upper}...")
+
+    try:
+        base_symbol    = cached_chain_data.get('base_symbol', symbol_upper)
+        sym_config     = SYMBOL_CONFIG.get(base_symbol, {})
+
+        cash_token     = cached_chain_data.get('fut_token')
+        cash_segment   = cached_chain_data.get('cash_segment') or sym_config.get('cash_index_segment')
+        option_segment = cached_chain_data.get('exchange_segment') or sym_config.get('segment')
+        gap            = cached_chain_data.get('gap')
+        expiry_date    = cached_chain_data.get('expiry')
+
+        if not all([cash_token, cash_segment, option_segment, gap, expiry_date, base_symbol]):
+            logger.error(f"âŒ Corrupt cached chain for {symbol_upper}. Missing critical data. Returning stale data.")
+            return cached_chain_data
+
+        # Bulk fetch: cash index + all option tokens
+        instruments_to_fetch = [{'exchangeSegment': cash_segment, 'exchangeInstrumentID': cash_token}]
+        for row in cached_chain_data['chain']:
+            if row.get('ce_token'):
+                instruments_to_fetch.append({'exchangeSegment': option_segment, 'exchangeInstrumentID': row['ce_token']})
+            if row.get('pe_token'):
+                instruments_to_fetch.append({'exchangeSegment': option_segment, 'exchangeInstrumentID': row['pe_token']})
+
+        response = _call_with_retry(
+            xt_m.get_quote,
+            Instruments=instruments_to_fetch,
+            xtsMessageCode=config.MESSAGE_CODE_LTP,
+            publishFormat='JSON'
+        )
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            list_quotes = result.get('listQuotes', [])
+            for quote_str in list_quotes:
+                quote = json.loads(quote_str) if isinstance(quote_str, str) else quote_str
+                token = quote.get('ExchangeInstrumentID')
+                ltp = float(quote.get('LastTradedPrice', 0.0))
+                if token and ltp > 0:
+                    state.update_price(int(token), ltp)
+
+        fut_ltp = get_ltp(cash_token, cash_segment)
+
+        min_price = sym_config.get('min_future_price', 1000)
+        if not fut_ltp or fut_ltp < min_price:
+            logger.warning(f"âš ï¸ Invalid/Missing LTP for cash index {cash_token} ({fut_ltp}). Using stale LTP.")
+            fut_ltp = cached_chain_data.get('fut_ltp', 0)
+            if not fut_ltp or fut_ltp < min_price:
+                logger.error(f"âŒ Stale LTP for cash index is also invalid. Aborting update.")
+                return cached_chain_data
+
+        atm = int(round(fut_ltp / gap) * gap)
+        dte = calculate_dte(expiry_date)
+
+        cached_chain_data.update({"fut_ltp": fut_ltp, "dte": dte, "atm": atm, "timestamp": time.time()})
+
+        risk_free_rate = 0.0
+        for row in cached_chain_data['chain']:
+            strike   = row['strike']
+            ce_token = row.get('ce_token')
+            pe_token = row.get('pe_token')
+
+            ce_ltp = get_ltp(ce_token, option_segment) if ce_token else 0.0
+            pe_ltp = get_ltp(pe_token, option_segment) if pe_token else 0.0
+
+            if ce_ltp > fut_ltp:
+                ce_ltp = get_ltp(ce_token, option_segment, ignore_cache=True)
+                if ce_ltp > fut_ltp:
+                    logger.warning(f"âš ï¸ Invalid CE LTP {ce_ltp:.2f} > Spot {fut_ltp:.2f} for strike {strike}. Treating as 0.")
+                    ce_ltp = 0.0
+
+            if pe_ltp > strike:
+                pe_ltp = get_ltp(pe_token, option_segment, ignore_cache=True)
+                if pe_ltp > strike:
+                    logger.warning(f"âš ï¸ Invalid PE LTP {pe_ltp:.2f} > Strike {strike}. Treating as 0.")
+                    pe_ltp = 0.0
+
+            ce_greeks, pe_greeks = _calculate_row_greeks(strike, fut_ltp, dte, ce_ltp, pe_ltp, risk_free_rate)
+
+            row.update({
+                "ce_ltp":   ce_ltp,
+                "pe_ltp":   pe_ltp,
+                "ce_iv":    round(ce_greeks.get("iv",    0) * 100, 2),
+                "ce_delta": ce_greeks.get("delta", 0),
+                "ce_gamma": ce_greeks.get("gamma", 0),
+                "ce_vega":  ce_greeks.get("vega",  0),
+                "ce_theta": ce_greeks.get("theta", 0),
+                "pe_iv":    round(pe_greeks.get("iv",    0) * 100, 2),
+                "pe_delta": pe_greeks.get("delta", 0),
+                "pe_gamma": pe_greeks.get("gamma", 0),
+                "pe_vega":  pe_greeks.get("vega",  0),
+                "pe_theta": pe_greeks.get("theta", 0),
+                "is_atm":   row['strike'] == atm
+            })
+
+        state.update_option_chain(symbol_upper, cached_chain_data)
+
+        if hasattr(state, 'broadcast_queue'):
+            broadcast_data = cached_chain_data.copy()
+            broadcast_data['fut_token'] = None
+            state.broadcast_queue.put_nowait({
+                'type': 'option_chain_update',
+                'symbol': symbol_upper,
+                'data': broadcast_data
+            })
+
+        logger.debug(f"âœ… Chain update (Prices + Greeks) successful for {symbol_upper}.")
+        return cached_chain_data
+
+    except Exception as e:
+        logger.error(f"âŒ Error during efficient chain update for {symbol_upper}: {e}", exc_info=True)
+        return cached_chain_data
+
+
+def _fetch_token_for_strike(exchange_segment, series, symbol, expiry_date, option_type, strike):
+    """Helper to fetch token for a single strike/type in parallel."""
+    cache_key = (symbol, expiry_date, strike, option_type)
+    if cache_key in _STATIC_TOKEN_CACHE:
+        return strike, option_type, _STATIC_TOKEN_CACHE[cache_key]
+
+    try:
+        resp = _call_with_retry(
+            xt_m.get_option_symbol,
+            exchangeSegment=exchange_segment,
+            series=series,
+            symbol=symbol,
+            expiryDate=expiry_date,
+            optionType=option_type,
+            strikePrice=strike
+        )
+        token = resp["result"][0]["ExchangeInstrumentID"] if resp and resp.get("result") else None
+
+        if token:
+            _STATIC_TOKEN_CACHE[cache_key] = int(token)
+
+        return strike, option_type, token
+    except Exception as e:
+        logger.error(f"Error fetching token for {symbol} {strike} {option_type}: {e}")
+        return strike, option_type, None
+
+
+def _build_new_chain(symbol: str, strike_range: int, target_expiry: Optional[str]) -> Optional[Dict]:
+    """Helper to build a new option chain from scratch."""
+    logger.info(f"ðŸ“Š Building new option chain for {symbol}...")
+    spot_details = get_spot_details(symbol, target_expiry=target_expiry)
+    if not spot_details:
+        logger.error(f"âŒ Could not get spot details for {symbol}. Aborting chain build.")
+        return None
+
+    # âœ… FIX: unpack cash_segment so cash index is subscribed on the correct segment
+    fut_ltp, atm, lot_size, expiry_date, dte, exchange_segment, base_symbol, option_series, fut_token, gap, cash_segment = (
+        spot_details['fut_ltp'], spot_details['atm'], spot_details['lot_size'], spot_details['expiry_date'],
+        spot_details['dte'], spot_details['exchange_segment'], spot_details['base_symbol'],
+        spot_details['option_series'], spot_details['fut_token'], spot_details['gap'],
+        spot_details['cash_segment']
+    )
+
+    strikes = [atm + i * gap for i in range(-strike_range, strike_range + 1)]
+    logger.info(f"ðŸ“ Strikes: {strikes[0]} to {strikes[-1]} (Total: {len(strikes)})")
+
+    chain = []
+    instruments_to_subscribe = []
+
+    # âœ… FIX: cash index token must be subscribed on cash_segment (1 or 11), NOT FO segment
+    instruments_to_subscribe.append({
+        "exchangeSegment": cash_segment,        # â† was exchange_segment (wrong)
+        "exchangeInstrumentID": fut_token
+    })
+
+    strike_token_map = {}
+    option_instruments_for_bulk_fetch = []
+
+    with ThreadPoolExecutor(max_workers=20) as executor:
+        futures = []
+        for strike in strikes:
+            futures.append(executor.submit(_fetch_token_for_strike, exchange_segment, option_series, base_symbol, expiry_date, "CE", strike))
+            futures.append(executor.submit(_fetch_token_for_strike, exchange_segment, option_series, base_symbol, expiry_date, "PE", strike))
+
+        for future in as_completed(futures):
+            s_strike, s_type, s_token = future.result()
+
+            if s_strike not in strike_token_map:
+                strike_token_map[s_strike] = {'ce_token': None, 'pe_token': None}
+
+            if s_type == "CE":
+                strike_token_map[s_strike]['ce_token'] = s_token
+            else:
+                strike_token_map[s_strike]['pe_token'] = s_token
+
+            if s_token:
+                option_instruments_for_bulk_fetch.append({
+                    'exchangeSegment': exchange_segment,
+                    'exchangeInstrumentID': int(s_token)
+                })
+
+    if option_instruments_for_bulk_fetch:
+        logger.info(f"ðŸšš Bulk fetching LTP for {len(option_instruments_for_bulk_fetch)} option instruments...")
+        response = _call_with_retry(
+            xt_m.get_quote,
+            Instruments=option_instruments_for_bulk_fetch,
+            xtsMessageCode=config.MESSAGE_CODE_LTP,
+            publishFormat='JSON'
+        )
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            list_quotes = result.get('listQuotes', [])
+            for quote_str in list_quotes:
+                quote = json.loads(quote_str) if isinstance(quote_str, str) else quote_str
+                token = quote.get('ExchangeInstrumentID')
+                ltp = float(quote.get('LastTradedPrice', 0.0))
+                if token and ltp > 0:
+                    state.update_price(int(token), ltp)
+            logger.info(f"âœ… Cache populated with {len(list_quotes)} prices.")
+        else:
+            logger.warning("âš ï¸ Bulk LTP fetch failed during chain build. Proceeding with individual fetches (will be slower).")
+
+    for strike in strikes:
+        tokens    = strike_token_map.get(strike, {})
+        ce_token  = tokens.get('ce_token')
+        pe_token  = tokens.get('pe_token')
+
+        ce_ltp = get_ltp(ce_token, exchange_segment) if ce_token else 0.0
+        pe_ltp = get_ltp(pe_token, exchange_segment) if pe_token else 0.0
+
+        if ce_ltp > fut_ltp:
+            ce_ltp = get_ltp(ce_token, exchange_segment, ignore_cache=True)
+            if ce_ltp > fut_ltp:
+                logger.warning(f"âš ï¸ Invalid CE LTP {ce_ltp:.2f} > Spot {fut_ltp:.2f} for strike {strike}. Treating as 0.")
+                ce_ltp = 0.0
+
+        if pe_ltp > strike:
+            pe_ltp = get_ltp(pe_token, exchange_segment, ignore_cache=True)
+            if pe_ltp > strike:
+                logger.warning(f"âš ï¸ Invalid PE LTP {pe_ltp:.2f} > Strike {strike}. Treating as 0.")
+                pe_ltp = 0.0
+
+        risk_free_rate = 0.0
+        ce_greeks, pe_greeks = _calculate_row_greeks(strike, fut_ltp, dte, ce_ltp, pe_ltp, risk_free_rate)
+
+        chain.append({
+            "strike":       strike,
+            "ce_token":     int(ce_token) if ce_token else None,
+            "ce_symbol":    f"{base_symbol}{expiry_date}CE{strike}",
+            "ce_ltp":       ce_ltp,
+            "ce_lot_size":  lot_size,
+            "ce_iv":        round(ce_greeks.get("iv",    0) * 100, 2),
+            "ce_delta":     ce_greeks.get("delta", 0),
+            "ce_gamma":     ce_greeks.get("gamma", 0),
+            "ce_vega":      ce_greeks.get("vega",  0),
+            "ce_theta":     ce_greeks.get("theta", 0),
+            "pe_token":     int(pe_token) if pe_token else None,
+            "pe_symbol":    f"{base_symbol}{expiry_date}PE{strike}",
+            "pe_ltp":       pe_ltp,
+            "pe_lot_size":  lot_size,
+            "pe_iv":        round(pe_greeks.get("iv",    0) * 100, 2),
+            "pe_delta":     pe_greeks.get("delta", 0),
+            "pe_gamma":     pe_greeks.get("gamma", 0),
+            "pe_vega":      pe_greeks.get("vega",  0),
+            "pe_theta":     pe_greeks.get("theta", 0),
+            "is_atm":       strike == atm
+        })
+
+    for row in chain:
+        if row['ce_token']:
+            instruments_to_subscribe.append({'exchangeSegment': exchange_segment, 'exchangeInstrumentID': row['ce_token']})
+        if row['pe_token']:
+            instruments_to_subscribe.append({'exchangeSegment': exchange_segment, 'exchangeInstrumentID': row['pe_token']})
+
+    # âœ… FIX: split FO instruments (1512) from cash index (1510) before subscribing
+    if instruments_to_subscribe:
+        unique_instruments = [dict(t) for t in {tuple(d.items()) for d in instruments_to_subscribe}]
+        fo_instruments     = [i for i in unique_instruments if i['exchangeSegment'] in (2, 12)]
+        cash_instruments   = [i for i in unique_instruments if i['exchangeSegment'] in (1, 11)]
+
+        logger.info(f"ðŸ“¡ Subscribing: {len(fo_instruments)} FO (1512) + {len(cash_instruments)} cash index (1510)")
+        try:
+            if fo_instruments:
+                xt_m.send_subscription(fo_instruments, config.MESSAGE_CODE_LTP)
+                if state.socket_connected and md_socket:
+                    md_socket.send_subscription(fo_instruments, config.MESSAGE_CODE_LTP)
+
+            if cash_instruments:
+                xt_m.send_subscription(cash_instruments, config.MESSAGE_CODE_LTP)  # REST warmup
+                if state.socket_connected and md_socket:
+                    md_socket.send_subscription(cash_instruments, 1510)             # âœ… live index ticks
+
+            for instr in unique_instruments:
+                state.add_subscription(instr['exchangeInstrumentID'])
+        except Exception as e:
+            logger.warning(f"âš ï¸  Subscription warning: {e}")
+
+    logger.info(f"âœ… Option chain built successfully: {len(chain)} strikes")
+
+    chain_result = {
+        "symbol":           base_symbol,
+        "expiry":           expiry_date,
+        "dte":              dte,
+        "atm":              atm,
+        "fut_ltp":          fut_ltp,
+        "fut_token":        fut_token,
+        "lot_size":         lot_size,
+        "exchange_segment": exchange_segment,
+        "cash_segment":     cash_segment,       # âœ… FIX: stored so _update_chain can read it
+        "chain":            chain,
+        "timestamp":        time.time(),
+        "gap":              gap,
+        "option_series":    option_series
+    }
+
+    if hasattr(state, 'broadcast_queue'):
+        broadcast_data = chain_result.copy()
+        broadcast_data['fut_token'] = None
+        state.broadcast_queue.put_nowait({
+            'type': 'option_chain_update',
+            'symbol': base_symbol,
+            'data': broadcast_data
+        })
+
+    logger.info(f"âœ… Option chain built for {base_symbol}")
+    return chain_result
+
+
+def get_option_chain(symbol: str, strike_range: int = 5, target_expiry: str = None) -> Optional[Dict]:
+    """
+    Build or update option chain with Greeks calculations.
+    Single source of truth for chain creation and updates.
+    - Valid cached chain â†’ efficient price+greeks update via _update_chain
+    - No/expired cache  â†’ full build from scratch via _build_new_chain
+    """
+    symbol_upper = symbol.upper()
+
+    if symbol_upper not in _chain_build_locks:
+        _chain_build_locks[symbol_upper] = threading.Lock()
+
+    lock = _chain_build_locks[symbol_upper]
+
+    with lock:
+        try:
+            cached_chain_data = state.get_option_chain(symbol_upper)
+            is_cache_valid = False
+
+            if not target_expiry and cached_chain_data and 'expiry' in cached_chain_data:
+                try:
+                    expiry_dt = datetime.strptime(cached_chain_data['expiry'], "%d%b%Y".upper()).date()
+                    if expiry_dt >= get_ist_now().date():
+                        is_cache_valid = True
+                except (ValueError, TypeError):
+                    is_cache_valid = False
+
+            if is_cache_valid:
+                return _update_chain(cached_chain_data)
+            else:
+                new_chain = _build_new_chain(symbol, strike_range, target_expiry)
+                if new_chain:
+                    state.update_option_chain(symbol_upper, new_chain)
+                return new_chain
+
+        except Exception as e:
+            logger.error(f"âŒ Option chain build/update error: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            return None
+
+============================================================
+FILE: core\tick_engine.py
+============================================================
+"""
+tick_engine.py â€” Master tick loop for run_dev.
+Triggered by ZeroMQ NIFTY_TICK signal.
+Reads SHM chains â†’ batch Greeks â†’ updates TRADE_STATES.
+"""
+import asyncio
+import time
+from concurrent.futures import ProcessPoolExecutor
+from typing import Dict, List
+import os
+
+from utils.logger import logger
+from core.state     import TRADE_STATES
+from core.shared_memory import PriceSHM, ChainSHM
+from core.zmq_bus   import TickSubscriber
+
+
+_price_shm: PriceSHM = None
+_chain_shms: Dict[str, ChainSHM] = {}
+_tick_subscriber: TickSubscriber = None
+_process_pool: ProcessPoolExecutor = None
+
+# asyncio.Event â€” monitors wait on this, fired every tick
+TICK_EVENT = asyncio.Event()
+LATEST_CHAINS: Dict[str, dict] = {}   # symbol â†’ chain dict, updated each tick
+
+
+def _init_tick_engine():
+    global _price_shm, _tick_subscriber, _process_pool
+    _price_shm       = PriceSHM(create=False)
+    _tick_subscriber = TickSubscriber()
+    _process_pool    = ProcessPoolExecutor(max_workers=max(1, os.cpu_count() - 1))
+    logger.info("âœ… Tick engine initialized")
+
+
+def get_price_shm() -> PriceSHM:
+    return _price_shm
+
+
+async def tick_engine_loop():
+    """
+    Runs forever in run_dev.
+    Each ZeroMQ signal:
+      1. Read SHM chain
+      2. Update LTPs in TRADE_STATES
+      3. Fire TICK_EVENT â†’ all monitors wake simultaneously
+    """
+    _init_tick_engine()
+    logger.info("âš¡ Tick engine loop started â€” waiting for signals")
+
+    while True:
+        try:
+            symbol = await asyncio.wait_for(_tick_subscriber.recv(), timeout=5.0)
+            _on_tick(symbol)
+        except asyncio.TimeoutError:
+            pass
+        except asyncio.CancelledError:
+            logger.info("âš¡ Tick engine cancelled")
+            break
+        except Exception as e:
+            logger.error(f"âŒ Tick engine error: {e}")
+            await asyncio.sleep(0.1)
+
+
+def _on_tick(symbol: str):
+    """Synchronous tick handler â€” called from async context."""
+    global _chain_shms
+
+    # Get or create ChainSHM reader
+    if symbol not in _chain_shms:
+        try:
+            _chain_shms[symbol] = ChainSHM(symbol, create=False)
+        except Exception as e:
+            logger.warning(f"ChainSHM attach failed for {symbol}: {e}")
+            return
+
+    chain = _chain_shms[symbol].read()
+    if not chain:
+        return
+
+    LATEST_CHAINS[symbol] = chain
+
+    # Update TRADE_STATES LTPs for relevant trades
+    fut_ltp = chain.get('fut_ltp', 0.0)
+    for trade_uid, state in TRADE_STATES.items():
+        if state.get('symbol', '').upper() == symbol.upper():
+            state['spot'] = fut_ltp
+            # Update CE/PE LTPs from price SHM
+            ce_tok = state.get('ce_token')
+            pe_tok = state.get('pe_token')
+            if ce_tok and _price_shm:
+                state['ce_ltp'] = _price_shm.get(int(ce_tok))
+            if pe_tok and _price_shm:
+                state['pe_ltp'] = _price_shm.get(int(pe_tok))
+
+    # Fire event â€” all per-trade monitors wake simultaneously
+    TICK_EVENT.set()
+    TICK_EVENT.clear()
+
+============================================================
+FILE: core\state.py
+============================================================
+"""
+Central in-process state â€” single source of truth for run_dev.py
+All tasks read/write these directly. Zero IPC, zero serialization.
+"""
+import asyncio
+from typing import Dict, Any, Optional
+
+# â”€â”€ Per-trade state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Written by: master_tick (Greeks), monitors (actions), verifier (fills)
+# Read by:    all tasks
+TRADE_STATES: Dict[str, dict] = {}
+# Each entry:
+# {
+#   "status":          "ACTIVE" | "BUILDING" | "SQUAREDOFF",
+#   "lock":            asyncio.Lock(),   # per-trade, prevents race conditions
+#   "ce_ltp":          float,
+#   "pe_ltp":          float,
+#   "net_delta":       float,
+#   "net_gamma":       float,
+#   "net_theta":       float,
+#   "net_vega":        float,
+#   "pnl":             float,
+#   "greeks":          dict,
+#   "verified":        bool,            # written by reconciler
+#   "pending_action":  None | str,      # SL/hedge queued during build
+#   "spot":            float,
+#   "avg_iv":          float,
+# }
+
+# â”€â”€ Order tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Written by: order_reconciler process via SHM
+# Read by:    verifier task, monitors
+ORDER_DICT: Dict[str, dict] = {}
+# Each entry: {order_id: {status, avg_price, qty, trade_uid, ...}}
+
+VERIFIED: Dict[str, bool] = {}
+# {trade_uid: True/False}
+
+# â”€â”€ Fill events â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# asyncio.Event per trade_uid â€” set by verifier when fills confirmed
+FILL_EVENTS: Dict[str, asyncio.Event] = {}
+
+def get_or_create_fill_event(trade_uid: str) -> asyncio.Event:
+    if trade_uid not in FILL_EVENTS:
+        FILL_EVENTS[trade_uid] = asyncio.Event()
+    return FILL_EVENTS[trade_uid]
+
+def get_trade_lock(trade_uid: str) -> asyncio.Lock:
+    if trade_uid not in TRADE_STATES:
+        TRADE_STATES[trade_uid] = {"lock": asyncio.Lock(), "status": "UNKNOWN"}
+    if "lock" not in TRADE_STATES[trade_uid]:
+        TRADE_STATES[trade_uid]["lock"] = asyncio.Lock()
+    return TRADE_STATES[trade_uid]["lock"]
+
+def init_trade(trade_uid: str, initial: dict = None):
+    if trade_uid not in TRADE_STATES:
+        TRADE_STATES[trade_uid] = { "lock": asyncio.Lock(), "status": "BUILDING", "verified": False, "pending_action": None, "ce_ltp": 0.0, "pe_ltp": 0.0, "net_delta": 0.0, "net_gamma": 0.0, "net_theta": 0.0, "net_vega": 0.0, "pnl": 0.0, "spot": 0.0, "avg_iv": 0.0, "greeks": {}, }
+    if initial:
+        TRADE_STATES[trade_uid].update(initial)
+    FILL_EVENTS[trade_uid] = asyncio.Event()
+    VERIFIED[trade_uid] = False
+
+============================================================
+FILE: config.py
+============================================================
+"""
+Configuration and Constants
+"""
+from datetime import timedelta, timezone
+from typing import Final
+
+# Timezone
+IST: Final = timezone(timedelta(hours=5, minutes=30))
+
+# Server
+HOST: Final = "0.0.0.0"
+
+# Exchange Segments
+EXCHANGE_NSEFO: Final = 2
+EXSEG: Final = EXCHANGE_NSEFO  # For backward compatibility
+
+# Market Data Message Codes
+MESSAGE_CODE_LTP: Final = 1512
+
+# Port for the main FastAPI application
+PORT: Final = 5000
+
+# â”€â”€ HTTP Service Ports â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# These are for services that still expose a UI or health check via HTTP
+MARKET_DATA_PORT: Final = 8001
+ORDER_SERVICE_PORT: Final = 8002
+SNAPSHOT_SERVICE_PORT: Final = 8003
+VERIFIER_SERVICE_PORT: Final = 8004
+
+# â”€â”€ ZMQ Communication Ports â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# Used for inter-service communication. All ports must be unique.
+ZMQ_MARKETDATA_REQ_PORT: Final = 5560   # REQ/REP  â€” queries (md_service)
+ZMQ_MARKETDATA_PUB_PORT: Final = 5561   # PUB/SUB  â€” price broadcasts (md_service)
+ZMQ_MARKETDATA_SUB_PORT: Final = 5562   # PUSH/PULL â€” subscription commands (md_service)
+ZMQ_TICK_PUB_PORT: Final = 5563         # PUB/SUB  â€” tick signals â†’ run_dev (md_service)
+ZMQ_FILLS_PUB_PORT: Final = 5564        # PUB/SUB  â€” fills â†’ run_dev (reconciler)
+ZMQ_VERIFIER_PULL_PORT: Final = 5565    # PULL     â€” job submission â†’ reconciler (reconciler)
+ZMQ_SNAPSHOT_PULL_PORT: Final = 5566      # PULL - verification completion -> snapshot_service
+ZMQ_SNAPSHOT_FORCE_PULL_PORT: Final = 5567 # PULL - force snapshot -> snapshot_service
+ZMQ_ORDERBOOK_REQ_PORT  = 5569
+
+# Option Chain Settings
+STRIKE_GAPS: Final = {
+    'NIFTY': 50,
+    'BANKNIFTY': 100,
+    'FINNIFTY': 50,
+    'MIDCPNIFTY': 25,
+    'SENSEX': 100
+}
+
+# Trading Settings
+DEFAULT_LOTS: Final = 1
+DEFAULT_PRODUCT_TYPE: Final = "MIS"
+DEFAULT_ORDER_TYPE: Final = "MARKET" # This is converted to LIMIT before placing
+# Maximum quantity per single order to avoid broker limits. This is a fixed value for F&O.
+MAX_ORDER_QTY: Final = 1800
+
+# Queue Settings
+MARKET_DATA_QUEUE_SIZE: Final = 2000
+
+# Update Intervals (seconds)
+ORDER_BOOK_UPDATE_INTERVAL: Final = 3
+PNL_UPDATE_INTERVAL: Final = 1
+REST_POLLING_INTERVAL: Final = 1
+
+# Risk-free rate for Greeks
+RISK_FREE_RATE: Final = 0.0
+# In config.py
+ZMQ_RECONCILER_REQ_PORT = 5568
+# Database
+# This file is assumed to exist and contain configuration variables.
+
+# FastAPI main app port
+PORT = 5000
+HOST = "0.0.0.0"
+
+# Microservice HTTP ports (for health checks and direct API calls)
+MARKET_DATA_PORT = 8001
+SNAPSHOT_SERVICE_PORT = 8003
+VERIFIER_SERVICE_PORT = 8004 # Assuming reconciler has an HTTP endpoint for status/debug
+
+# ZMQ Ports
+ZMQ_MARKETDATA_REQ_PORT = 5560
+ZMQ_MARKETDATA_PUB_PORT = 5561
+ZMQ_MARKETDATA_PULL_PORT = 5562 # For market data service to pull requests
+ZMQ_TICK_PUB_PORT = 5563 # For market data service to publish ticks
+
+ZMQ_FILLS_PUB_PORT = 5564 # Order Reconciler publishes order fills/updates (subscribed by main app)
+ZMQ_VERIFIER_PULL_PORT = 5565 # Order Reconciler pulls verification jobs from main app
+ZMQ_SNAPSHOT_PULL_PORT = 5566 # Snapshot Service pulls verification completion notifications from main app
+ZMQ_SNAPSHOT_FORCE_PULL_PORT = 5567 # Snapshot Service pulls force snapshot requests from main app
+
+# Database Name
+DATABASE_NAME = "straddle_trades.db"
+DATABASE_NAME: Final = 'straddle_trades.db'
+

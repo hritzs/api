@@ -1,0 +1,4205 @@
+"""
+Position Builder - Build ATM Straddles (Delta-Neutral)
+Supports: NSE F&O, BSE F&O, and other segments dynamically
+Uses same UID for entire trade lifecycle
+Verification runs as background task
+"""
+import asyncio
+import math
+import multiprocessing
+import functools
+import time
+from typing import Dict, Optional, List, Any
+from datetime import datetime, timedelta
+from utils.logger import logger
+from models.state import state
+from trading.order_batching_utils import generate_chunked_orders
+from utils.helpers import get_ist_now
+from market_data import get_option_chain, SYMBOL_CONFIG
+from trading.order_executor import get_order_executor
+from trading.delta_neutral_utils import calculate_delta_neutral_quantities
+from background.tasks import broadcast_log, create_snapshot_for_trade, trigger_snapshot_and_broadcast
+from trading.data_client import get_option_chain_from_service
+import config
+
+
+async def build_straddle(
+    symbol: str,
+    lots: int,
+    trade_uid: str = None,
+    delta_neutral: bool = True,
+    product_type: str = "MIS",
+    strike_range: int = 5,
+    trade_config: Dict = None,
+    target_expiry: str = None,
+    ce_strike_price: int = None,
+    pe_strike_price: int = None
+) -> Optional[Dict]:
+    """
+    BUILD ATM STRADDLE (DELTA-NEUTRAL)
+
+    Args:
+        symbol: Index symbol (NIFTY, SENSEX, BANKNIFTY, etc.)
+        lots: Number of lots (baseline for delta-neutral calc)
+        trade_uid: Trade UID (auto-generated if None)
+        delta_neutral: If True, calculates unequal PE/CE for delta neutrality
+        product_type: Product type (MIS/NRML, default: MIS)
+        strike_range: Strike range for option chain (default: 5)
+        trade_config: Full configuration dictionary for the trade
+        target_expiry: Specific expiry to build for (e.g., "25JUL2024"), used for rolling.
+        ce_strike_price: Manually specify CE strike. If provided, pe_strike_price must also be given.
+        pe_strike_price: Manually specify PE strike. If provided, ce_strike_price must also be given.
+
+    Returns:
+        Straddle data dict or None if failed
+    """
+    start_time = get_ist_now()
+
+    try:
+        if trade_config is None:
+            trade_config = {}
+
+        now = get_ist_now()
+        next_minute_start = (now + timedelta(minutes=1)).replace(second=0, microsecond=0)
+        next_minute_str = next_minute_start.strftime('%H:%M:%S')
+
+        if 'entry_time' not in trade_config or not trade_config.get('entry_time'):
+            trade_config['entry_time'] = next_minute_str
+        if 'sl_start_time' not in trade_config or not trade_config.get('sl_start_time'):
+            trade_config['sl_start_time'] = next_minute_str
+        if 'hedge_start_time' not in trade_config or not trade_config.get('hedge_start_time'):
+            trade_config['hedge_start_time'] = next_minute_str
+        if 'roll_start_time' not in trade_config or not trade_config.get('roll_start_time'):
+            trade_config['roll_start_time'] = next_minute_str
+        if 'exit_time' not in trade_config or not trade_config.get('exit_time'):
+            trade_config['exit_time'] = '15:27:00'
+
+        if not trade_uid:
+            now = get_ist_now()
+            entry_time_str = trade_config.get('entry_time')
+            if entry_time_str:
+                try:
+                    et = datetime.strptime(entry_time_str, "%H:%M:%S").time()
+                    timestamp = datetime.combine(now.date(), et).strftime("%d%m%y%H%M%S")
+                except ValueError:
+                    try:
+                        et = datetime.strptime(entry_time_str, "%H:%M").time()
+                        timestamp = datetime.combine(now.date(), et).strftime("%d%m%y%H%M%S")
+                    except ValueError:
+                        timestamp = now.strftime("%d%m%y%H%M%S")
+            else:
+                timestamp = now.strftime("%d%m%y%H%M%S")
+
+            SYMBOL_PREFIXES = {
+                "NIFTY": "ny", "SENSEX": "sx", "BANKNIFTY": "bn",
+                "FINNIFTY": "fn", "MIDCPNIFTY": "mc",
+            }
+            symbol_upper = symbol.upper()
+            sorted_keys = sorted(SYMBOL_PREFIXES.keys(), key=len, reverse=True)
+            prefix = next(
+                (SYMBOL_PREFIXES[key] for key in sorted_keys if key in symbol_upper),
+                symbol[:2].lower()
+            )
+            base_trade_uid = f"{prefix}{timestamp}"
+
+            suffix_counter = 0
+            loop = asyncio.get_event_loop()
+            trade_uid = f"{base_trade_uid}{chr(ord('a') + suffix_counter)}"
+            while (
+                trade_uid in state.trade_processes or
+                await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+            ):
+                suffix_counter += 1
+                trade_uid = f"{base_trade_uid}{chr(ord('a') + suffix_counter)}"
+            logger.info(f"Generated unique trade_uid: {trade_uid}")
+
+        executor = get_order_executor()
+        if not executor:
+            logger.error("OrderExecutor not initialized")
+            return None
+
+        logger.info("=" * 100)
+        logger.info(f"BUILD STRADDLE | Trade UID: {trade_uid}")
+        if delta_neutral:
+            logger.info("DELTA-NEUTRAL MODE: Calculating unequal PE/CE quantities")
+        logger.info("=" * 100)
+
+        loop = asyncio.get_event_loop()
+
+        if target_expiry:
+            logger.info(f"Building a specific chain for target expiry: {target_expiry}")
+            chain_data = await loop.run_in_executor(
+                None, get_option_chain, symbol, strike_range, target_expiry
+            )
+        else:
+            chain_data = state.get_option_chain(symbol.upper())
+            if not chain_data:
+                logger.info(f"Cache miss for {symbol}. Fetching from service...")
+                chain_data = await get_option_chain_from_service(symbol.upper())
+                if chain_data:
+                    state.update_option_chain(symbol.upper(), chain_data)
+
+        if not chain_data:
+            logger.error(
+                f"Option chain for {symbol.upper()} not found in cache. "
+                "The background task may not have run yet or failed. Aborting build."
+            )
+            return None
+
+        exchange_segment = chain_data.get('exchange_segment', config.EXCHANGE_NSEFO)
+        exchange_name = {2: "NSE", 12: "BSE", 1: "NSECM", 11: "BSECM"}.get(
+            exchange_segment, f"SEG{exchange_segment}"
+        )
+        logger.info(f"Exchange: {exchange_name} (Segment: {exchange_segment})")
+
+        is_custom_strike = ce_strike_price is not None and pe_strike_price is not None
+
+        if is_custom_strike:
+            logger.info(f"Building custom position with CE Strike: {ce_strike_price} and PE Strike: {pe_strike_price}")
+            ce_row = next((row for row in chain_data['chain'] if row['strike'] == ce_strike_price), None)
+            pe_row = next((row for row in chain_data['chain'] if row['strike'] == pe_strike_price), None)
+
+            if not ce_row:
+                logger.error(f"CE Strike {ce_strike_price} not found in option chain for {symbol}.")
+                return {'success': False, 'error': f"CE Strike {ce_strike_price} not found"}
+            if not pe_row:
+                logger.error(f"PE Strike {pe_strike_price} not found in option chain for {symbol}.")
+                return {'success': False, 'error': f"PE Strike {pe_strike_price} not found"}
+
+            atm = ce_strike_price if ce_strike_price == pe_strike_price else f"{pe_strike_price}/{ce_strike_price}"
+        else:
+            logger.info("Building ATM straddle (default).")
+            atm = chain_data['atm']
+            atm_row = next((row for row in chain_data['chain'] if row['is_atm']), None)
+            if not atm_row:
+                logger.error("ATM strike not found")
+                return None
+            ce_row = pe_row = atm_row
+
+        lot_size = chain_data.get("lot_size")
+        if not lot_size or lot_size <= 0:
+            logger.error(f"Invalid or missing lot size in option chain for {symbol}. Aborting build.")
+            return None
+
+        ce_token = ce_row.get('ce_token')
+        pe_token = pe_row.get('pe_token')
+        ce_symbol = ce_row.get('ce_symbol')
+        pe_symbol = pe_row.get('pe_symbol')
+
+        if (ce_token and not isinstance(ce_token, int)) or \
+           (pe_token and not isinstance(pe_token, int)):
+            logger.critical(
+                f"CRITICAL DATA CORRUPTION DETECTED in option chain for {symbol}. "
+                f"CE Token: '{ce_token}' (type: {type(ce_token)}), "
+                f"PE Token: '{pe_token}' (type: {type(pe_token)}). "
+                "This should be an integer. Aborting build."
+            )
+            return None
+
+        ce_ltp = ce_row.get('ce_ltp', 0.0)
+        pe_ltp = pe_row.get('pe_ltp', 0.0)
+
+        if ce_ltp <= 0 or pe_ltp <= 0:
+            logger.error(f"Invalid LTP: CE={ce_ltp}, PE={pe_ltp}")
+            return None
+
+        ce_delta = ce_row.get('ce_delta', 0.5)
+        pe_delta = pe_row.get('pe_delta', -0.5)
+
+        base_symbol = next(
+            (key for key in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True)
+             if key in symbol.upper()), None
+        )
+        sym_config = SYMBOL_CONFIG.get(base_symbol, {})
+        max_order_qty = sym_config.get('max_order_qty', config.MAX_ORDER_QTY)
+        logger.info(f"Using MaxOrderQty: {max_order_qty} for {symbol}")
+
+        if delta_neutral and ce_delta != 0 and pe_delta != 0:
+            logger.info("=" * 100)
+            logger.info("DELTA-NEUTRAL CALCULATION")
+            logger.info("=" * 100)
+            logger.info(f"CE Delta: {ce_delta:.6f}")
+            logger.info(f"PE Delta: {pe_delta:.6f}")
+            logger.info(f"Baseline lots: {lots}")
+
+            target_contracts = lots * lot_size
+            pe_lots, ce_lots, pe_contracts, ce_contracts, net_delta = calculate_delta_neutral_quantities(
+                ce_option_delta=ce_delta,
+                pe_option_delta=pe_delta,
+                target_contracts=target_contracts,
+                lotsize=lot_size
+            )
+            logger.info("=" * 100)
+            logger.info("DELTA-NEUTRAL ALLOCATION:")
+            logger.info(f"   PE: {pe_contracts} contracts ({pe_lots} lots)")
+            logger.info(f"   CE: {ce_contracts} contracts ({ce_lots} lots)")
+            logger.info(f"   Net Delta: {net_delta:.4f}")
+            logger.info("=" * 100)
+        else:
+            pe_lots = lots
+            ce_lots = lots
+            pe_contracts = lots * lot_size
+            ce_contracts = lots * lot_size
+            net_delta = 0.0
+            logger.info("=" * 100)
+            logger.info("EQUAL ALLOCATION:")
+            logger.info(f"   PE: {pe_contracts} contracts ({pe_lots} lots)")
+            logger.info(f"   CE: {ce_contracts} contracts ({ce_lots} lots)")
+            logger.info("=" * 100)
+
+        total_quantity = pe_contracts + ce_contracts
+        logger.info(f"[{exchange_name}] {symbol} ATM {atm} | Total Qty: {total_quantity}")
+        logger.info(f"CE: {ce_token} @ {ce_ltp:.2f} x {ce_contracts}")
+        logger.info(f"PE: {pe_token} @ {pe_ltp:.2f} x {pe_contracts}")
+
+        legs_data_for_batching = []
+        if ce_lots > 0:
+            legs_data_for_batching.append({
+                'token': ce_token, 'option_type': 'CE', 'action': 'SELL',
+                'total_lots': ce_lots, 'lot_size': lot_size,
+                'expected_price': ce_ltp, 'exchange_segment': exchange_segment,
+                'product_type': product_type
+            })
+        if pe_lots > 0:
+            legs_data_for_batching.append({
+                'token': pe_token, 'option_type': 'PE', 'action': 'SELL',
+                'total_lots': pe_lots, 'lot_size': lot_size,
+                'expected_price': pe_ltp, 'exchange_segment': exchange_segment,
+                'product_type': product_type
+            })
+
+        # ── CHUNKING STRATEGY ──────────────────────────────────────────────────
+        # Automated path (build_with_config / standard flow):
+        #   force_min_lots_per_order=1 → every order = 1 lot = 65 qty
+        #   chunk_divisor=7 → 7 execution waves × ~(lots/7) micro-orders each
+        #
+        # Manual override path:
+        #   order_lots_per_call is set in trade_config (e.g. 10)
+        #   generate_chunked_orders overrides chunk_divisor = ceil(max_lots / 10)
+        #   each order = 10 lots = 650 qty (for NIFTY)
+        # ──────────────────────────────────────────────────────────────────────
+        order_lots_per_call = trade_config.get('order_lots_per_call') if trade_config else None
+        logger.info(
+            f"BUILD chunking: "
+            f"{'MANUAL order_lots_per_call=' + str(order_lots_per_call) if order_lots_per_call else 'RANGE-AUTO ceil(' + str(lots) + '/100)'} "
+            f"| lots={lots}"
+        )
+
+
+        all_chunks = generate_chunked_orders(
+            trade_uid_prefix    = f"BUI_{trade_uid}",
+            legs_data           = legs_data_for_batching,
+            base_lots_for_trade = lots,
+            max_order_qty       = max_order_qty,
+            order_lots_per_call = order_lots_per_call,
+        )
+
+        default_buffer = 6.0 if "SENSEX" in symbol.upper() else 2.0
+        buy_buffer = float(trade_config.get('buy_buffer', default_buffer)) if trade_config else default_buffer
+        sell_buffer = float(trade_config.get('sell_buffer', default_buffer)) if trade_config else default_buffer
+        for chunk in all_chunks:
+            for order in chunk:
+                if order.get('action', '').upper() == 'BUY':
+                    order['limit_order_buffer'] = buy_buffer
+                else:
+                    order['limit_order_buffer'] = sell_buffer
+
+        logger.info(f"Generated {len(all_chunks)} chunks for execution.")
+
+        all_successful_orders = []
+        all_failed_orders = []
+        all_verified_fills = []
+        build_aborted = False
+        is_first_fill_processed = False
+        total_execution_time = 0.0
+
+        if not hasattr(state, 'temp_order_cache'):
+            state.temp_order_cache = {}
+
+        # ═══════════════════════════════════════════════════════════════════════
+        # CHUNK EXECUTION LOOP
+        # ═══════════════════════════════════════════════════════════════════════
+        chunk_idx = 0
+        while chunk_idx < len(all_chunks):
+            orders_to_process = all_chunks[chunk_idx]
+            if not orders_to_process:
+                chunk_idx += 1
+                continue
+
+            if hasattr(state, 'cancellation_flags') and state.cancellation_flags.get(trade_uid):
+                logger.warning(f"Build for {trade_uid} cancelled by user during chunk execution.")
+                if is_first_fill_processed:
+                    await loop.run_in_executor(None, state.db.update_straddle_status, trade_uid, 'PARTIAL')
+                if trade_uid in state.cancellation_flags:
+                    del state.cancellation_flags[trade_uid]
+                build_aborted = True
+                break
+
+            max_chunk_retries = 3
+            retry_iter = 0
+
+            while orders_to_process and retry_iter < max_chunk_retries:
+                current_chunk_uid = f"BUI_{trade_uid}_CHUNK{chunk_idx+1}_TRY{retry_iter+1}"
+
+                if retry_iter > 0:
+                    buffer_multiplier = retry_iter + 1
+                    logger.info(f"Retrying {len(orders_to_process)} orders in CHUNK {chunk_idx + 1} (Attempt {retry_iter+1}) with {buffer_multiplier}x buffer...")
+                    for order in orders_to_process:
+                        action = order.get('action', '').upper()
+                        base_buffer = buy_buffer if action == 'BUY' else sell_buffer
+                        order['limit_order_buffer'] = base_buffer * buffer_multiplier
+                        order['limit_price'] = 0.0
+                        old_uid = order.get('uid', '')
+                        new_uid = f"{old_uid.split('_TRY')[0]}_TRY{retry_iter}_{int(time.time()*1000)%10000}"[:20]
+                        order['uid'] = new_uid
+                    await asyncio.sleep(0)
+
+                logger.info(f"Executing BUILD chunk {chunk_idx + 1}/{len(all_chunks)} (Iter {retry_iter+1}) with {len(orders_to_process)} orders.")
+
+                chunk_result = await executor.execute_batch(orders_to_process, current_chunk_uid)
+                total_execution_time += chunk_result.get('execution_time', 0.0)
+
+                successful_in_chunk = chunk_result.get('successful_orders', [])
+                failed_placements = chunk_result.get('failed_orders', [])
+
+                failed_placement_uids = {f['uid'] for f in failed_placements}
+                placement_failures_to_retry = [
+                    o for o in orders_to_process if o['uid'] in failed_placement_uids
+                ]
+
+                all_successful_orders.extend(successful_in_chunk)
+
+                if successful_in_chunk:
+                    db_orders_batch = [
+                        {
+                            'AppOrderID': str(o.get('app_order_id')),
+                            'OrderUniqueIdentifier': o.get('uid'),
+                            'order_unique_id': o.get('uid'),
+                            'ExchangeInstrumentID': o.get('token'),
+                            'OrderSide': o.get('action'),
+                            'OrderQuantity': o.get('quantity'),
+                            'LeavesQuantity': o.get('quantity'),
+                            'CumulativeQuantity': 0,
+                            'OrderStatus': 'OPEN',
+                            'ProductType': o.get('product_type', 'MIS'),
+                            'trade_uid': trade_uid
+                        }
+                        for o in successful_in_chunk
+                    ]
+                    try:
+                        await loop.run_in_executor(None, state.db.insert_orders_bulk, db_orders_batch)
+                    except Exception as ins_e:
+                        logger.error(f"Failed to bulk-persist {len(db_orders_batch)} placed orders for chunk {chunk_idx+1}: {ins_e}")
+
+                chunk_order_ids = [str(o.get('order_id') or o.get('app_order_id')) for o in successful_in_chunk if o.get('order_id') or o.get('app_order_id')]
+                app_order_id_to_uid_map = {str(o.get('app_order_id')): o.get('uid') for o in successful_in_chunk}
+
+                verified_fills_for_chunk = []
+                unverified_order_ids = list(chunk_order_ids)
+                max_verification_attempts = 3
+                newly_failed = []
+                orders_to_retry_now = []
+
+                for attempt in range(max_verification_attempts):
+                    if not unverified_order_ids:
+                        break
+
+                    logger.info(f"Verifying BUILD chunk {chunk_idx + 1}, attempt {attempt + 1}/{max_verification_attempts} for {len(unverified_order_ids)} orders...")
+                    verification_result = await executor.verify_orders_bulk(
+                        unverified_order_ids,
+                        f"BUI_{trade_uid}_CHUNK{chunk_idx+1}_ITER{retry_iter+1}_VER{attempt+1}",
+                        trade_uid=trade_uid
+                    )
+
+                    if verification_result:
+                        newly_verified = verification_result.get('verified_success', [])
+                        newly_failed = verification_result.get('verified_failed', [])
+                        verified_fills_for_chunk.extend(newly_verified)
+
+                        verified_ids = {str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid') or o.get('order_id')) for o in newly_verified}
+
+                        if attempt < max_verification_attempts - 1:
+                            terminal_statuses = {'REJECTED', 'CANCELLED', 'CANCELED', 'REEXECUTE_NEEDED', 'NOT_FOUND_ON_RETRY'}
+                            failed_ids = {str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid') or o.get('order_id')) for o in newly_failed if str(o.get('status')).upper() in terminal_statuses}
+                        else:
+                            failed_ids = {str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid') or o.get('order_id')) for o in newly_failed}
+
+                        resolved_ids = verified_ids.union(failed_ids)
+                        unverified_order_ids = [oid for oid in unverified_order_ids if oid not in resolved_ids]
+
+                    if unverified_order_ids:
+                        logger.warning(f"{len(unverified_order_ids)} orders still pending in BUILD chunk {chunk_idx + 1}. Retrying in 0.5s...")
+                        await asyncio.sleep(0.5)
+
+                ids_to_remove_from_successful = set()
+                if newly_failed:
+                    for failed_order_info in newly_failed:
+                        if failed_order_info.get('status') == 'REEXECUTE_NEEDED':
+                            order_id = str(failed_order_info.get('order_id'))
+                            ids_to_remove_from_successful.add(order_id)
+                            original_order_uid = app_order_id_to_uid_map.get(order_id)
+                            if original_order_uid:
+                                original_order_data = next((o for o in orders_to_process if o['uid'] == original_order_uid), None)
+                                if original_order_data:
+                                    orders_to_retry_now.append(original_order_data)
+                                    logger.info(f"Order {original_order_uid} marked for re-execution in current chunk (Iter {retry_iter+1}).")
+
+                if ids_to_remove_from_successful:
+                    all_successful_orders = [o for o in all_successful_orders if str(o.get('app_order_id') or o.get('order_id')) not in ids_to_remove_from_successful]
+                    logger.info(f"Corrected success tracking: Removed {len(ids_to_remove_from_successful)} orders that were cancelled for re-execution.")
+
+                all_verified_fills.extend(verified_fills_for_chunk)
+
+                fills_to_process_for_chunk = verified_fills_for_chunk
+                if fills_to_process_for_chunk:
+                    state.temp_order_cache.setdefault(trade_uid, []).extend(fills_to_process_for_chunk)
+                    logger.info(
+                        f"Cached {len(fills_to_process_for_chunk)} build orders "
+                        f"under key '{trade_uid}' from chunk {chunk_idx + 1}."
+                    )
+
+                    app_order_id_to_uid_map_final = {
+                        str(o.get('app_order_id')): o.get('uid')
+                        for o in successful_in_chunk
+                    }
+                    fills_with_uid = []
+                    for fill_data in fills_to_process_for_chunk:
+                        app_order_id = str(
+                            fill_data.get('AppOrderID') or fill_data.get('app_order_id') or
+                            fill_data.get('apporderid')
+                        )
+                        if app_order_id in app_order_id_to_uid_map_final:
+                            fill_data['OrderUniqueIdentifier'] = app_order_id_to_uid_map_final[app_order_id]
+                        if fill_data.get('OrderUniqueIdentifier'):
+                            if 'order_unique_id' not in fill_data:
+                                fill_data['order_unique_id'] = fill_data.get('OrderUniqueIdentifier')
+                            fills_with_uid.append(fill_data)
+                    if fills_with_uid:
+                        state.db.insert_orders_bulk(fills_with_uid)
+                        logger.info(f"Bulk inserted {len(fills_with_uid)} verified fills from chunk {chunk_idx + 1}.")
+
+                if all_verified_fills:
+                    ce_total_value, ce_filled_qty, pe_total_value, pe_filled_qty = 0.0, 0, 0.0, 0
+                    for fill in all_verified_fills:
+                        avg_price = float(
+                            fill.get('OrderAverageTradedPrice') or fill.get('fill_price') or 0.0
+                        )
+                        qty = int(fill.get('CumulativeQuantity') or fill.get('filled_qty') or 0)
+                        token_val = fill.get('ExchangeInstrumentID') or fill.get('exchange_instrument_id')
+                        if not token_val:
+                            logger.error(f"Build Error: Fill data missing instrument token during live check: {fill}")
+                            continue
+                        token = int(token_val)
+                        if token == ce_token:
+                            ce_total_value += avg_price * qty; ce_filled_qty += qty
+                        elif token == pe_token:
+                            pe_total_value += avg_price * qty; pe_filled_qty += qty
+
+                    avg_ce_fill = (ce_total_value / ce_filled_qty) if ce_filled_qty > 0 else ce_ltp
+                    avg_pe_fill = (pe_total_value / pe_filled_qty) if pe_filled_qty > 0 else pe_ltp
+
+                    current_straddle_data = {
+                        'straddle_id': trade_uid, 'trade_uid': trade_uid,
+                        'symbol': symbol, 'strike': atm,
+                        'expiry': chain_data['expiry'], 'expiry_date': chain_data.get('expiry_date'),
+                        'exchange_segment': exchange_segment, 'exchange_name': exchange_name,
+                        'product_type': product_type, 'lot_size': lot_size, 'lots': lots,
+                        'initial_pe_quantity': pe_contracts, 'initial_ce_quantity': ce_contracts,
+                        'pe_lots': pe_filled_qty // lot_size, 'ce_lots': ce_filled_qty // lot_size,
+                        'pe_quantity': pe_filled_qty, 'ce_quantity': ce_filled_qty,
+                        'total_quantity': ce_filled_qty + pe_filled_qty,
+                        'ce_token': ce_token, 'ce_symbol': ce_symbol, 'ce_entry_price': avg_ce_fill,
+                        'pe_token': pe_token, 'pe_symbol': pe_symbol, 'pe_entry_price': avg_pe_fill,
+                        'status': 'BUILDING', 'config': trade_config or {},
+                        'entry_spot': chain_data['fut_ltp'],
+                        'ce_delta': ce_delta, 'pe_delta': pe_delta,
+                        'net_delta': net_delta, 'delta_neutral': delta_neutral,
+                    }
+                    await loop.run_in_executor(None, state.db.insert_straddle, current_straddle_data)
+                    if not is_first_fill_processed:
+                        logger.info(
+                            f"First chunk verified for {trade_uid}. "
+                            "Trade is now live with status 'BUILDING'."
+                        )
+                        is_first_fill_processed = True
+
+                    await create_snapshot_for_trade(trade_uid, trade_data=current_straddle_data)
+
+                    try:
+                        logger.info(f"Performing in-build HEDGE check for {trade_uid}...")
+                        snapshot = state.trade_snapshots.get(trade_uid)
+                        if snapshot:
+                            pts_out        = snapshot.get('pts_out', 0.0)
+                            points_allowed = snapshot.get('points_allowed', float('inf'))
+                            net_delta      = snapshot.get('net_delta', 0.0)
+                            if pts_out > points_allowed:
+                                log_msg = (
+                                    f"HEDGE NEEDED DURING BUILD for {trade_uid}! "
+                                    f"Pts Out: {pts_out:.2f} > Allowed: {points_allowed:.2f}. "
+                                    "Triggering hedge."
+                                )
+                                logger.warning(log_msg)
+                                await broadcast_log('WARNING', log_msg)
+                                from trading.hedger import execute_synthetic_hedge
+                                hedge_result = await execute_synthetic_hedge(
+                                    trade_uid=trade_uid, net_delta=net_delta,
+                                    target_delta_reduction=-net_delta, hedge_type="BUI_HEDGE",
+                                    uid_prefix_override=f"BUI_{trade_uid}"
+                                )
+                                if hedge_result and hedge_result.get('success'):
+                                    logger.info(f"In-build hedge for {trade_uid} completed successfully.")
+                                    await create_snapshot_for_trade(trade_uid, trade_data=current_straddle_data)
+                                else:
+                                    logger.error(
+                                        f"In-build hedge for {trade_uid} FAILED. "
+                                        "Continuing build with unhedged position."
+                                    )
+                            else:
+                                logger.info(
+                                    f"In-build Hedge Check OK for {trade_uid}. "
+                                    f"Pts Out: {pts_out:.2f} <= Allowed: {points_allowed:.2f}"
+                                )
+                    except Exception as hedge_check_e:
+                        logger.error(
+                            f"Error during HEDGE check in build process for {trade_uid}: {hedge_check_e}"
+                        )
+
+                    try:
+                        logger.info(f"Performing in-build SL check for {trade_uid}...")
+                        snapshot = state.trade_snapshots.get(trade_uid)
+                        if not snapshot:
+                            logger.warning(
+                                f"Could not get snapshot for SL check on {trade_uid}. "
+                                "Skipping SL check for this chunk."
+                            )
+                        else:
+                            total_pnl        = snapshot.get('total_pnl', 0.0)
+                            sl_value_per_lot = snapshot.get('sl_points', 0.0)
+                            current_gross_lots = (
+                                (ce_filled_qty + pe_filled_qty) / (2.0 * lot_size) if lot_size > 0 else 0
+                            )
+                            number_of_straddle_units = current_gross_lots * lot_size
+                            total_sl_threshold = -1 * sl_value_per_lot * number_of_straddle_units
+
+                            if total_sl_threshold < 0 and total_pnl <= total_sl_threshold:
+                                log_msg = (
+                                    f"STOP-LOSS HIT DURING BUILD for {trade_uid}! "
+                                    f"Total PnL: {total_pnl:.2f}, "
+                                    f"Threshold: {total_sl_threshold:.2f} "
+                                    f"(Gross Lots: {current_gross_lots:.2f}). "
+                                    "Aborting build and squaring off."
+                                )
+                                logger.critical(log_msg)
+                                await broadcast_log('CRITICAL', log_msg)
+                                from trading.square_off import square_off
+                                logger.info(
+                                    f"Initiating immediate square-off for partially built trade {trade_uid}..."
+                                )
+                                sqf_result = await square_off(
+                                    trade_uid=trade_uid, straddle_data=current_straddle_data, reason='SL'
+                                )
+                                if sqf_result and sqf_result.get('success'):
+                                    logger.info(
+                                        f"Square-off for {trade_uid} completed successfully "
+                                        "after in-build SL hit."
+                                    )
+                                else:
+                                    logger.error(
+                                        f"Square-off for {trade_uid} FAILED after in-build SL hit. "
+                                        "Position may be open."
+                                    )
+                                build_aborted = True
+                                await loop.run_in_executor(
+                                    None, state.db.update_straddle_status, trade_uid, 'CLOSED_SL_BUILD'
+                                )
+                                break
+                            else:
+                                pnl_per_unit = (
+                                    total_pnl / number_of_straddle_units
+                                    if number_of_straddle_units > 0 else 0.0
+                                )
+                                logger.info(
+                                    f"In-build SL Check OK for {trade_uid}. "
+                                    f"PnL/Unit: {pnl_per_unit:.2f} > "
+                                    f"Threshold/Unit: {-sl_value_per_lot:.2f}"
+                                )
+                    except Exception as sl_check_e:
+                        logger.error(
+                            f"Error during SL check in build process for {trade_uid}: {sl_check_e}"
+                        )
+
+                orders_to_process = orders_to_retry_now + placement_failures_to_retry
+                retry_iter += 1
+
+            if orders_to_process:
+                logger.error(f"After all retries, {len(orders_to_process)} orders in chunk {chunk_idx + 1} failed.")
+                all_failed_orders.extend(orders_to_process)
+
+            chunk_idx += 1
+            await asyncio.sleep(0.05)
+
+        # ═══════════════════════════════════════════════════════════════════════
+        # AFTER THE LOOP
+        # ═══════════════════════════════════════════════════════════════════════
+        if build_aborted:
+            final_straddle_data_check = await loop.run_in_executor(
+                None, state.db.get_straddle_by_id, trade_uid
+            )
+            current_status = (
+                final_straddle_data_check.get('status')
+                if final_straddle_data_check else 'UNKNOWN'
+            )
+            if current_status == 'CLOSED_SL_BUILD':
+                logger.warning(
+                    f"Build for {trade_uid} was aborted due to SL hit. "
+                    f"Final status: {current_status}"
+                )
+                return final_straddle_data_check
+            logger.warning(
+                f"Build for {trade_uid} was aborted mid-way. "
+                "Proceeding to finalize with partial data."
+            )
+
+        if not all_successful_orders:
+            logger.error(f"Build failed for {trade_uid}. No orders were successful.")
+            return None
+
+        placed_ids = {str(o.get('app_order_id') or o.get('order_id')) for o in all_successful_orders}
+        filled_ids = {
+            str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid') or o.get('order_id'))
+            for o in all_verified_fills
+        }
+        ids_to_check = list(placed_ids - filled_ids)
+
+        if ids_to_check:
+            logger.info(
+                f"Pre-Sweep Check: Re-verifying {len(ids_to_check)} pending orders "
+                "before calculating unfilled quantity..."
+            )
+
+            async def _pre_sweep():
+                return await executor.verify_orders_bulk(
+                    ids_to_check, f"BUI_{trade_uid}_PRE_SWEEP",
+                    trade_uid=trade_uid, timeout=3.0
+                )
+
+            async def _status_update():
+                if is_first_fill_processed:
+                    await loop.run_in_executor(
+                        None, state.db.update_straddle_status, trade_uid, 'BUILDING'
+                    )
+
+            pre_sweep_result, _ = await asyncio.gather(_pre_sweep(), _status_update())
+
+            new_fills = pre_sweep_result.get('verified_success', [])
+            if new_fills:
+                logger.info(f"Pre-Sweep Check: Found {len(new_fills)} new fills. Updating state.")
+                all_verified_fills.extend(new_fills)
+                state.temp_order_cache.setdefault(trade_uid, []).extend(new_fills)
+                app_order_id_to_uid_map = {
+                    str(o.get('app_order_id') or o.get('order_id')): o.get('uid')
+                    for o in all_successful_orders
+                }
+                sweep_fills_with_uid = []
+                for fill in new_fills:
+                    app_oid = str(
+                        fill.get('AppOrderID') or fill.get('app_order_id') or fill.get('apporderid')
+                    )
+                    if app_oid in app_order_id_to_uid_map:
+                        fill['OrderUniqueIdentifier'] = app_order_id_to_uid_map[app_oid]
+                    if fill.get('OrderUniqueIdentifier'):
+                        if 'order_unique_id' not in fill:
+                            fill['order_unique_id'] = fill.get('OrderUniqueIdentifier')
+                        sweep_fills_with_uid.append(fill)
+                if sweep_fills_with_uid:
+                    state.db.insert_orders_bulk(sweep_fills_with_uid)
+                    logger.info(f"Bulk inserted {len(sweep_fills_with_uid)} pre-sweep fills.")
+
+        if not all_verified_fills:
+            logger.error(
+                f"Build failed for {trade_uid}. "
+                "All placed orders failed verification (no fills)."
+            )
+            if all_successful_orders:
+                logger.warning(
+                    f"Orders were placed for {trade_uid} but verification failed. "
+                    "Setting status to PARTIAL."
+                )
+                await loop.run_in_executor(
+                    None, state.db.update_straddle_status, trade_uid, 'PARTIAL'
+                )
+            if trade_uid in state.temp_order_cache:
+                del state.temp_order_cache[trade_uid]
+            return None
+
+        total_ce_filled = sum(
+            int(f.get('CumulativeQuantity') or f.get('filled_qty') or 0)
+            for f in all_verified_fills if int(f.get('ExchangeInstrumentID') or 0) == ce_token
+        )
+        total_pe_filled = sum(
+            int(f.get('CumulativeQuantity') or f.get('filled_qty') or 0)
+            for f in all_verified_fills if int(f.get('ExchangeInstrumentID') or 0) == pe_token
+        )
+        unfilled_ce        = max(0, ce_contracts - total_ce_filled)
+        unfilled_pe        = max(0, pe_contracts - total_pe_filled)
+        total_unfilled_qty = unfilled_ce + unfilled_pe
+
+        pending_verification_ids = placed_ids - filled_ids - {
+            str(o.get('app_order_id') or o.get('order_id')) for o in all_failed_orders
+        }
+        if pending_verification_ids:
+            logger.warning(
+                f"SAFETY ABORT: Cannot sweep for {trade_uid} because "
+                f"{len(pending_verification_ids)} orders are placed but unverified. "
+                "Proceeding with sweep risks double execution."
+            )
+            total_unfilled_qty = 0
+
+        max_sweep_attempts = 3
+        sweep_attempt      = 0
+
+        while total_unfilled_qty > 0 and not build_aborted and sweep_attempt < max_sweep_attempts:
+            sweep_attempt += 1
+            sweep_multiplier = sweep_attempt + 1
+            sweep_buffer     = sell_buffer * sweep_multiplier
+
+            logger.info(
+                f"Final Sweep (Attempt {sweep_attempt}/{max_sweep_attempts}): "
+                f"CE unfilled={unfilled_ce}, PE unfilled={unfilled_pe} | "
+                f"buffer={sweep_multiplier}x ({sweep_buffer:.1f})"
+            )
+
+            sweep_legs = []
+            if unfilled_ce > 0:
+                sweep_legs.append({
+                    'token': ce_token, 'option_type': 'CE', 'action': 'SELL',
+                    'total_lots': int(unfilled_ce / lot_size), 'lot_size': lot_size,
+                    'expected_price': ce_ltp, 'exchange_segment': exchange_segment,
+                    'product_type': product_type
+                })
+            if unfilled_pe > 0:
+                sweep_legs.append({
+                    'token': pe_token, 'option_type': 'PE', 'action': 'SELL',
+                    'total_lots': int(unfilled_pe / lot_size), 'lot_size': lot_size,
+                    'expected_price': pe_ltp, 'exchange_segment': exchange_segment,
+                    'product_type': product_type
+                })
+
+            if sweep_legs:
+                sweep_chunks = generate_chunked_orders(
+                    trade_uid_prefix    = f"BUI_{trade_uid}_SW{sweep_attempt}",
+                    legs_data           = sweep_legs,
+                    base_lots_for_trade = lots,
+                    max_order_qty       = max_order_qty,
+                    order_lots_per_call = order_lots_per_call,
+                )
+
+                for chunk in sweep_chunks:
+                    for order in chunk:
+                        order['limit_order_buffer'] = sweep_buffer
+                        order['limit_price'] = 0.0
+
+                    logger.info(f"Executing Sweep {sweep_attempt} chunk with {len(chunk)} orders...")
+                    sweep_result = await executor.execute_batch(
+                        chunk, f"BUI_{trade_uid}_SWEEP{sweep_attempt}"
+                    )
+
+                    sweep_app_order_id_to_uid_map = {
+                        str(o.get('app_order_id')): o.get('uid')
+                        for o in sweep_result.get('successful_orders', [])
+                    }
+
+                    if sweep_result.get('successful_orders'):
+                        sweep_placed_batch = [
+                            {
+                                'AppOrderID': str(o.get('app_order_id')),
+                                'OrderUniqueIdentifier': o.get('uid'),
+                                'order_unique_id': o.get('uid'),
+                                'ExchangeInstrumentID': o.get('token'),
+                                'OrderSide': o.get('action'),
+                                'OrderQuantity': o.get('quantity'),
+                                'LeavesQuantity': o.get('quantity'),
+                                'CumulativeQuantity': 0,
+                                'OrderStatus': 'OPEN',
+                                'ProductType': o.get('product_type', 'MIS'),
+                                'trade_uid': trade_uid
+                            }
+                            for o in sweep_result['successful_orders']
+                        ]
+                        try:
+                            await loop.run_in_executor(None, state.db.insert_orders_bulk, sweep_placed_batch)
+                        except Exception as ins_e:
+                            logger.error(f"Failed to bulk-persist sweep placed orders: {ins_e}")
+
+                    sweep_success_ids = [
+                        str(o.get('app_order_id'))
+                        for o in sweep_result.get('successful_orders', [])
+                        if o.get('app_order_id')
+                    ]
+                    if sweep_success_ids:
+                        sweep_verify = await executor.verify_orders_bulk(
+                            sweep_success_ids,
+                            f"BUI_{trade_uid}_SWEEP{sweep_attempt}_VERIFY",
+                            trade_uid=trade_uid
+                        )
+                        sweep_verified_fills = sweep_verify.get('verified_success', [])
+
+                        for fill in sweep_verified_fills:
+                            app_oid = str(
+                                fill.get('AppOrderID') or fill.get('app_order_id') or
+                                fill.get('apporderid')
+                            )
+                            if app_oid in sweep_app_order_id_to_uid_map:
+                                fill['OrderUniqueIdentifier'] = sweep_app_order_id_to_uid_map[app_oid]
+                                fill['order_unique_id']       = fill['OrderUniqueIdentifier']
+
+                        all_verified_fills.extend(sweep_verified_fills)
+                        if sweep_verified_fills:
+                            state.temp_order_cache.setdefault(trade_uid, []).extend(sweep_verified_fills)
+                            sweep_vf_with_uid = [f for f in sweep_verified_fills if f.get('OrderUniqueIdentifier')]
+                            if sweep_vf_with_uid:
+                                state.db.insert_orders_bulk(sweep_vf_with_uid)
+
+            await asyncio.sleep(0.3)
+
+            total_ce_filled = sum(
+                int(f.get('CumulativeQuantity') or f.get('filled_qty') or 0)
+                for f in all_verified_fills if int(f.get('ExchangeInstrumentID') or 0) == ce_token
+            )
+            total_pe_filled = sum(
+                int(f.get('CumulativeQuantity') or f.get('filled_qty') or 0)
+                for f in all_verified_fills if int(f.get('ExchangeInstrumentID') or 0) == pe_token
+            )
+            unfilled_ce        = max(0, ce_contracts - total_ce_filled)
+            unfilled_pe        = max(0, pe_contracts - total_pe_filled)
+            total_unfilled_qty = unfilled_ce + unfilled_pe
+
+            if total_unfilled_qty == 0:
+                logger.info(f"Fully filled after sweep attempt {sweep_attempt}!")
+            else:
+                logger.warning(
+                    f"After sweep {sweep_attempt}: "
+                    f"still unfilled CE={unfilled_ce}, PE={unfilled_pe}"
+                )
+
+        unfilled_count = total_unfilled_qty
+
+        if unfilled_count == 0 and not all_failed_orders:
+            logger.info(f"All orders filled for {trade_uid}. Status -> ACTIVE")
+            final_status = 'ACTIVE'
+        else:
+            logger.warning(
+                f"Partial build for {trade_uid}: {len(all_verified_fills)} fills, "
+                f"{unfilled_count} qty unfilled, {len(all_failed_orders)} failed to place. "
+                "Treating as ACTIVE."
+            )
+            for f_order in all_failed_orders:
+                logger.warning(f"  - Failed UID: {f_order.get('uid')}, Reason: {f_order.get('error')}")
+            final_status = 'ACTIVE'
+
+        if is_first_fill_processed:
+            await loop.run_in_executor(
+                None, state.db.update_straddle_status, trade_uid, final_status
+            )
+
+        all_fills_to_process = all_verified_fills
+        if not all_fills_to_process and all_successful_orders:
+            logger.warning(
+                f"No verified fills found in cache for {trade_uid}. "
+                "Final calculations will be based on zero filled quantity."
+            )
+            all_fills_to_process = []
+
+        ce_total_value = 0.0; ce_filled_qty = 0
+        pe_total_value = 0.0; pe_filled_qty = 0
+
+        for fill in all_fills_to_process:
+            avg_price = float(
+                fill.get('OrderAverageTradedPrice') or fill.get('fill_price') or
+                fill.get('expected_price') or 0.0
+            )
+            qty = int(
+                fill.get('CumulativeQuantity') or fill.get('filled_qty') or
+                fill.get('quantity') or 0
+            )
+            token_val = fill.get('ExchangeInstrumentID') or fill.get('exchange_instrument_id')
+            if not token_val:
+                logger.error(f"Final Calc Error: Fill data missing instrument token: {fill}")
+                continue
+            token = int(token_val)
+            if token == ce_token and avg_price > 0 and qty > 0:
+                ce_total_value += avg_price * qty; ce_filled_qty += qty
+            elif token == pe_token and avg_price > 0 and qty > 0:
+                pe_total_value += avg_price * qty; pe_filled_qty += qty
+
+        avg_ce_fill        = (ce_total_value / ce_filled_qty) if ce_filled_qty > 0 else ce_ltp
+        avg_pe_fill        = (pe_total_value / pe_filled_qty) if pe_filled_qty > 0 else pe_ltp
+        executed_ce_qty    = ce_filled_qty
+        executed_pe_qty    = pe_filled_qty
+        executed_total_qty = executed_ce_qty + executed_pe_qty
+        executed_ce_lots   = executed_ce_qty // lot_size if lot_size > 0 else 0
+        executed_pe_lots   = executed_pe_qty // lot_size if lot_size > 0 else 0
+
+        straddle_data = {
+            'straddle_id': trade_uid,
+            'trade_uid':   trade_uid,
+            'symbol':      symbol,
+            'strike':      atm,
+            'expiry':      chain_data['expiry'],
+            'expiry_date': chain_data.get('expiry_date'),
+            'exchange_segment': exchange_segment,
+            'exchange_name':    exchange_name,
+            'product_type':     product_type,
+            'lot_size': lot_size,
+            'lots':     lots,
+            'initial_pe_quantity': pe_contracts,
+            'initial_ce_quantity': ce_contracts,
+            'pe_lots':     executed_pe_lots,
+            'ce_lots':     executed_ce_lots,
+            'pe_quantity': executed_pe_qty,
+            'ce_quantity': executed_ce_qty,
+            'quantity':    0,
+            'total_quantity': executed_total_qty,
+            'ce_token':  ce_token,
+            'ce_symbol': ce_symbol,
+            'ce_entry_price': avg_ce_fill,
+            'ce_delta': ce_delta, 'ce_gamma': ce_row.get('ce_gamma', 0),
+            'ce_theta': ce_row.get('ce_theta', 0), 'ce_vega': ce_row.get('ce_vega', 0),
+            'ce_iv':    ce_row.get('ce_iv', 0),
+            'pe_token':  pe_token,
+            'pe_symbol': pe_symbol,
+            'pe_entry_price': avg_pe_fill,
+            'pe_delta': pe_delta, 'pe_gamma': pe_row.get('pe_gamma', 0),
+            'pe_theta': pe_row.get('pe_theta', 0), 'pe_vega': pe_row.get('pe_vega', 0),
+            'pe_iv':    pe_row.get('pe_iv', 0),
+            'net_delta':    net_delta,
+            'delta_neutral': delta_neutral,
+            'total_premium': (avg_ce_fill * executed_ce_qty) + (avg_pe_fill * executed_pe_qty),
+            'status':         final_status,
+            'execution_time': total_execution_time,
+            'entry_spot':     chain_data['fut_ltp'],
+            'spot_price':     chain_data['fut_ltp'],
+            'fut_token':      chain_data.get('fut_token'),
+            'entry_timestamp': get_ist_now().isoformat(),
+            'closed_at': None,
+            'config':    trade_config or {},
+            'ce_orders': [o for o in all_fills_to_process if o.get('ExchangeInstrumentID') == ce_token],
+            'pe_orders': [o for o in all_fills_to_process if o.get('ExchangeInstrumentID') == pe_token],
+        }
+
+        ce_order_ids = [
+            str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid'))
+            for o in straddle_data['ce_orders']
+        ]
+        pe_order_ids = [
+            str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid'))
+            for o in straddle_data['pe_orders']
+        ]
+        straddle_data['ce_order_id']     = ','.join(ce_order_ids) if ce_order_ids else ''
+        straddle_data['ce_app_order_id'] = ','.join(ce_order_ids) if ce_order_ids else ''
+        straddle_data['pe_order_id']     = ','.join(pe_order_ids) if pe_order_ids else ''
+        straddle_data['pe_app_order_id'] = ','.join(pe_order_ids) if pe_order_ids else ''
+
+        for order in all_fills_to_process:
+            order_id = order.get('app_order_id') or order.get('order_id')
+            if order_id:
+                state.map_order_to_trade(str(order_id), trade_uid)
+
+        try:
+            loop = asyncio.get_running_loop()
+            await loop.run_in_executor(None, state.db.insert_straddle, straddle_data)
+            logger.info(f"Straddle saved: {trade_uid}")
+        except Exception as e:
+            logger.error(f"Failed to save straddle to DB: {e}")
+
+        if hasattr(state, 'temp_order_cache') and trade_uid in state.temp_order_cache:
+            del state.temp_order_cache[trade_uid]
+            logger.info(f"Cleared temp order cache for {trade_uid} after build.")
+
+        logger.info("Instrument subscription handled by option chain builder.")
+
+        end_time   = get_ist_now()
+        total_time = (end_time - start_time).total_seconds()
+
+        logger.info("=" * 100)
+        logger.info(
+            f"[{exchange_name}] BUILD_{trade_uid} COMPLETE | "
+            f"Status: {final_status} | Time: {total_time:.2f}s"
+        )
+        logger.info(
+            f"Executed: PE={executed_pe_qty}, CE={executed_ce_qty} | "
+            f"Target Net={net_delta:.4f}"
+        )
+        logger.info(f"Total Premium: {straddle_data['total_premium']:,.2f}")
+        logger.info(f"   CE: {executed_ce_qty} @ {avg_ce_fill:.2f}")
+        logger.info(f"   PE: {executed_pe_qty} @ {avg_pe_fill:.2f}")
+        logger.info("=" * 100)
+
+        if final_status in ['ACTIVE', 'PARTIAL']:
+            logger.info(f"Spawning dedicated process for trade {trade_uid} (status={final_status})...")
+            from trading.trade_process import trade_process_worker_entry
+            command_q = multiprocessing.Queue()
+            process = multiprocessing.Process(
+                target=trade_process_worker_entry,
+                args=(
+                    trade_uid,
+                    straddle_data,
+                    command_q,
+                    dict(state.option_chains) if state.option_chains else {},
+                    getattr(state, 'trade_data_cache', None) or {},
+                    all_verified_fills
+                ),
+                daemon=True,
+                name=f"trade-{trade_uid}"
+            )
+            process.start()
+            state.trade_processes[trade_uid] = {'process': process, 'command_q': command_q}
+            logger.info(f"Process for {trade_uid} started (PID: {process.pid}) and registered.")
+
+        return {
+            "success":       final_status == 'ACTIVE',
+            "straddle_data": straddle_data,
+            "message":       f"Straddle build completed with status: {final_status}"
+        }
+
+    except Exception as e:
+        logger.error(f"Build failed: {e}", exc_info=True)
+        if 'trade_uid' in locals() and trade_uid:
+            try:
+                loop = asyncio.get_event_loop()
+                trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+                if trade and trade.get('status') == 'BUILDING':
+                    await loop.run_in_executor(
+                        None, state.db.update_straddle_status, trade_uid, 'PARTIAL'
+                    )
+                    logger.warning(
+                        f"Build failed with exception. Reverted status to PARTIAL for "
+                        f"{trade_uid} as it may be partially built."
+                    )
+                executor = get_order_executor()
+                if executor:
+                    await executor.cancel_all_open_orders_for_trade(trade_uid)
+            except Exception as db_e:
+                logger.error(
+                    f"CRITICAL: Failed to revert status or cancel orders for {trade_uid} after build exception. "
+                    f"DB Error: {db_e}"
+                )
+    finally:
+        if 'trade_uid' in locals() and trade_uid:
+            if hasattr(state, 'temp_order_cache') and trade_uid in state.temp_order_cache:
+                del state.temp_order_cache[trade_uid]
+                logger.info(
+                    f"Final cleanup: Cleared temp order cache for {trade_uid} "
+                    "after build attempt."
+                )
+
+
+async def get_correct_lot_size(straddle_data: Dict) -> int:
+    symbol = straddle_data.get("symbol", "NIFTY").upper()
+    option_chain = state.get_option_chain(symbol)
+    if option_chain and option_chain.get('lot_size', 0) > 0:
+        return option_chain['lot_size']
+    try:
+        fresh_chain = await get_option_chain_from_service(symbol)
+        if fresh_chain and fresh_chain.get('lot_size', 0) > 0:
+            state.update_option_chain(symbol, fresh_chain)
+            return fresh_chain['lot_size']
+    except Exception:
+        pass
+    db_lot_size = straddle_data.get('lot_size', 0)
+    if db_lot_size > 0:
+        return db_lot_size
+    base_symbol = next((key for key in sorted(SYMBOL_CONFIG.keys(), key=len, reverse=True) if key in symbol), None)
+    if base_symbol:
+        return SYMBOL_CONFIG.get(base_symbol, {}).get('lot_size', 65)
+    return 65
+
+
+async def build_multi_straddle(
+    symbol: str,
+    lots: int,
+    count: int = 1,
+    delta_neutral: bool = True,
+    product_type: str = "MIS",
+    strike_range: int = 5,
+    delay_seconds: float = 1.0,
+    trade_config: Dict = None
+) -> List[Dict]:
+    straddles = []
+    logger.info("=" * 100)
+    logger.info(f"BUILDING {count} STRADDLES")
+    logger.info("=" * 100)
+
+    for i in range(count):
+        logger.info(f"Building straddle {i + 1}/{count}")
+        straddle = await build_straddle(
+            symbol=symbol, lots=lots, delta_neutral=delta_neutral,
+            product_type=product_type, strike_range=strike_range, trade_config=trade_config
+        )
+        if straddle:
+            straddles.append(straddle)
+            logger.info(f"Straddle {i + 1}/{count} built: {straddle['trade_uid']}")
+        else:
+            logger.error(f"Straddle {i + 1}/{count} failed")
+
+        if i < count - 1 and delay_seconds > 0:
+            logger.info(f"Waiting {delay_seconds}s before next straddle...")
+            await asyncio.sleep(delay_seconds)
+
+    logger.info("=" * 100)
+    logger.info(f"Built {len(straddles)}/{count} straddles successfully")
+    logger.info("=" * 100)
+    return straddles
+
+
+def validate_straddle_data(straddle_data: Dict) -> bool:
+    try:
+        required_fields = [
+            'straddle_id', 'trade_uid', 'symbol', 'strike', 'expiry',
+            'ce_token', 'pe_token', 'ce_quantity', 'pe_quantity'
+        ]
+        for field in required_fields:
+            if field not in straddle_data or straddle_data[field] is None:
+                logger.error(f"Missing required field: {field}")
+                return False
+        if straddle_data['ce_quantity'] <= 0 or straddle_data['pe_quantity'] <= 0:
+            logger.error(f"Invalid quantities: CE={straddle_data['ce_quantity']}, PE={straddle_data['pe_quantity']}")
+            return False
+        if straddle_data.get('ce_entry_price', 0) <= 0 or straddle_data.get('pe_entry_price', 0) <= 0:
+            logger.error(f"Invalid entry prices: CE={straddle_data.get('ce_entry_price')}, PE={straddle_data.get('pe_entry_price')}")
+            return False
+        logger.debug(f"Straddle data validation passed for {straddle_data['trade_uid']}")
+        return True
+    except Exception as e:
+        logger.error(f"Validation error: {e}")
+        return False
+
+
+async def manual_sync_trade_orders(trade_uid: str) -> Dict:
+    logger.info(f"MANUAL SYNC initiated for trade {trade_uid}")
+    loop     = asyncio.get_event_loop()
+    executor = get_order_executor()
+    if not executor:
+        return {"success": False, "error": "OrderExecutor not initialized"}
+
+    db_orders_for_trade = await loop.run_in_executor(
+        None, state.db.get_orders_by_trade_id, trade_uid
+    )
+    db_order_map = {
+        str(o.get('AppOrderID') or o.get('app_order_id') or o.get('apporderid')): o
+        for o in db_orders_for_trade
+    }
+    logger.info(f"Found {len(db_order_map)} orders for {trade_uid} in the database.")
+
+    try:
+        if executor.client_id:
+            order_book_func = functools.partial(
+                executor.xt_i.get_order_book, clientID=executor.client_id
+            )
+        else:
+            order_book_func = executor.xt_i.get_order_book
+        broker_order_book = await loop.run_in_executor(None, order_book_func)
+        if not broker_order_book or broker_order_book.get('type') != 'success':
+            error_msg = broker_order_book.get('description', 'Unknown error')
+            logger.error(f"Manual Sync: Order book fetch failed: {error_msg}")
+            return {"success": False, "error": f"Broker order book fetch failed: {error_msg}"}
+        broker_orders    = broker_order_book.get('result', [])
+        broker_order_map = {str(o.get('AppOrderID')): o for o in broker_orders if o.get('AppOrderID')}
+        logger.info(f"Fetched {len(broker_orders)} total orders from broker.")
+    except Exception as e:
+        logger.error(f"Manual Sync: Exception during order book fetch: {e}", exc_info=True)
+        return {"success": False, "error": f"Exception during order book fetch: {e}"}
+
+    newly_found_orders = []
+    orders_to_update   = []
+
+    for broker_order in broker_orders:
+        app_order_id = str(broker_order.get('AppOrderID'))
+        if not app_order_id:
+            continue
+        is_trade_order  = False
+        uid_from_broker = broker_order.get('OrderUniqueIdentifier', '')
+        if trade_uid in uid_from_broker:
+            is_trade_order = True
+        elif app_order_id in db_order_map:
+            is_trade_order = True
+        if not is_trade_order:
+            continue
+
+        broker_status = str(broker_order.get('OrderStatus', 'UNKNOWN')).upper()
+        if app_order_id not in db_order_map:
+            if broker_status in ['FILLED', 'COMPLETE', 'TRADED', 'EXECUTED',
+                                  'CANCELLED', 'CANCELED', 'REJECTED']:
+                logger.info(
+                    f"SYNC: Found new order for {trade_uid} at broker: "
+                    f"ID {app_order_id}, Status: {broker_status}"
+                )
+                newly_found_orders.append(broker_order)
+        else:
+            db_order  = db_order_map[app_order_id]
+            db_status = str(db_order.get('order_status', 'UNKNOWN')).upper()
+            if broker_status != db_status and broker_status in [
+                'FILLED', 'COMPLETE', 'TRADED', 'EXECUTED',
+                'CANCELLED', 'CANCELED', 'REJECTED'
+            ]:
+                logger.info(
+                    f"SYNC: Status mismatch for {trade_uid} ID {app_order_id}. "
+                    f"DB: {db_status}, Broker: {broker_status}. Marking for update."
+                )
+                orders_to_update.append(broker_order)
+
+    NON_TERMINAL_STATUSES = [
+        'PENDINGNEW', 'NEW', 'OPEN', 'REPLACED',
+        'PENDINGCANCEL', 'PENDINGREPLACE', 'PARTIALLYFILLED'
+    ]
+    for app_order_id, db_order in db_order_map.items():
+        if app_order_id not in broker_order_map:
+            db_status = str(db_order.get('order_status', 'UNKNOWN')).upper()
+            if db_status in NON_TERMINAL_STATUSES:
+                logger.warning(
+                    f"SYNC: Ghost order found for {trade_uid}. "
+                    f"ID {app_order_id} is in DB as '{db_status}' but NOT in broker order book. "
+                    "Marking as REJECTED."
+                )
+                updated_ghost_order = dict(db_order)
+                updated_ghost_order['OrderStatus']        = 'REJECTED'
+                updated_ghost_order['CancelRejectReason'] = (
+                    'Not found in broker order book during manual sync'
+                )
+                orders_to_update.append(updated_ghost_order)
+
+    if newly_found_orders:
+        logger.info(f"Inserting {len(newly_found_orders)} newly found orders into DB for {trade_uid}.")
+        for order_data in newly_found_orders:
+            order_data['order_unique_id'] = order_data.get('OrderUniqueIdentifier')
+            await loop.run_in_executor(None, state.db.insert_order, order_data)
+
+    if orders_to_update:
+        logger.info(f"Updating {len(orders_to_update)} orders with status changes in DB for {trade_uid}.")
+        for order_data in orders_to_update:
+            if 'order_unique_id' not in order_data:
+                order_data['order_unique_id'] = order_data.get('OrderUniqueIdentifier')
+            await loop.run_in_executor(None, state.db.insert_order, order_data)
+
+    if not newly_found_orders and not orders_to_update:
+        logger.info(f"Manual Sync for {trade_uid}: No discrepancies found. Database is up to date.")
+        return {"success": True, "message": "No discrepancies found."}
+
+    logger.info(f"Triggering snapshot for {trade_uid} after manual sync.")
+    await trigger_snapshot_and_broadcast(trade_uid, bypass_debounce=True)
+
+    return {
+        "success": True,
+        "message": (
+            f"Sync complete. Found {len(newly_found_orders)} new orders, "
+            f"updated {len(orders_to_update)} orders."
+        )
+    }
+
+
+async def get_straddle_pnl(trade_uid: str) -> Optional[Dict]:
+    try:
+        straddle = state.db.get_straddle(trade_uid)
+        if not straddle:
+            logger.error(f"Straddle {trade_uid} not found")
+            return None
+
+        ce_token = straddle['ce_token']
+        pe_token = straddle['pe_token']
+        ce_ltp   = state.get_price(ce_token) or 0.0
+        pe_ltp   = state.get_price(pe_token) or 0.0
+
+        if ce_ltp <= 0 or pe_ltp <= 0:
+            logger.warning(f"Invalid current prices for {trade_uid}: CE={ce_ltp}, PE={pe_ltp}")
+            return None
+
+        ce_entry = straddle['ce_entry_price']
+        pe_entry = straddle['pe_entry_price']
+        ce_qty   = straddle['ce_quantity']
+        pe_qty   = straddle['pe_quantity']
+
+        ce_pnl    = (ce_entry - ce_ltp) * ce_qty
+        pe_pnl    = (pe_entry - pe_ltp) * pe_qty
+        total_pnl = ce_pnl + pe_pnl
+
+        total_premium = straddle['total_premium']
+        pnl_percent   = (total_pnl / total_premium * 100) if total_premium > 0 else 0
+
+        return {
+            'trade_uid':     trade_uid,
+            'ce_ltp':        ce_ltp,
+            'pe_ltp':        pe_ltp,
+            'ce_pnl':        ce_pnl,
+            'pe_pnl':        pe_pnl,
+            'total_pnl':     total_pnl,
+            'pnl_percent':   pnl_percent,
+            'total_premium': total_premium
+        }
+    except Exception as e:
+        logger.error(f"Error calculating P&L for {trade_uid}: {e}")
+        return None
+
+
+async def resume_pending_trade(trade_uid: str) -> None:
+    try:
+        loop = asyncio.get_running_loop()
+        trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+
+        if not trade:
+            logger.error(f"Resume failed: Trade {trade_uid} not found in DB.")
+            return
+
+        if trade.get('status') != 'PENDING':
+            logger.warning(f"Trade {trade_uid} is {trade.get('status')}, not PENDING. Skipping resume.")
+            return
+
+        logger.info(f"Resuming PENDING trade {trade_uid}...")
+
+        config = trade.get('config', {})
+        entry_time_str = config.get('entry_time')
+
+        if entry_time_str:
+            now = get_ist_now()
+            try:
+                entry_dt = datetime.combine(now.date(), datetime.strptime(entry_time_str, "%H:%M:%S").time())
+            except ValueError:
+                try:
+                    entry_dt = datetime.combine(now.date(), datetime.strptime(entry_time_str, "%H:%M").time())
+                except ValueError:
+                    entry_dt = now
+
+            wait_seconds = (entry_dt - now).total_seconds()
+            if wait_seconds > 0:
+                logger.info(f"Trade {trade_uid} scheduled for {entry_time_str}. Waiting {wait_seconds:.1f}s...")
+                await asyncio.sleep(wait_seconds)
+            else:
+                logger.info(f"Trade {trade_uid} schedule ({entry_time_str}) is in the past. Executing NOW.")
+
+        symbol        = trade.get('symbol')
+        lots          = trade.get('lots')
+        delta_neutral = trade.get('delta_neutral', True)
+        product_type  = trade.get('product_type', 'MIS')
+
+        await build_straddle(
+            symbol=symbol, lots=lots, trade_uid=trade_uid,
+            delta_neutral=delta_neutral, product_type=product_type,
+            trade_config=config
+        )
+
+    except Exception as e:
+        logger.error(f"Error resuming trade {trade_uid}: {e}", exc_info=True)
+"""
+Verification Utilities - Helper functions for processing order verification results.
+"""
+from utils.logger import logger
+from typing import List, Dict
+
+def process_and_get_fills(
+    trade_uid: str,
+    context: str,
+    successful_orders: List[Dict],
+    verified_fills: List[Dict]
+) -> List[Dict]:
+    """
+    Compares verified fills with successful placements and returns the best available data.
+
+    If verification is successful, it returns the verified fills.
+    If verification fails or returns no data, it constructs a 'best-effort'
+    list of fallback fills based on the data from the successful order placements.
+
+    Args:
+        trade_uid: The UID of the parent trade for logging.
+        context: A string describing the operation (e.g., "HEDGE_B1", "SQF_CHUNK2").
+        successful_orders: The list of successfully placed orders from OrderExecutor.
+        verified_fills: The list of successfully verified fills from the verification task.
+
+    Returns:
+        A list of fill data dictionaries to be processed and stored.
+    """
+    if verified_fills:
+        logger.info(f"✅ Using {len(verified_fills)} verified fills for {context} on {trade_uid}.")
+        return verified_fills
+
+    logger.warning(f"⚠️ Verification for {context} on {trade_uid} returned no fills. Using fallback placement data.")
+    
+    fallback_fills = []
+    if not successful_orders:
+        logger.warning(f"⚠️ No successful orders to create fallback fills for {context} on {trade_uid}.")
+        return []
+
+    for order in successful_orders:
+        fallback_fills.append({
+            "AppOrderID": order.get("app_order_id"),
+            "OrderUniqueIdentifier": order.get("uid"),
+            "ExchangeInstrumentID": order.get("token"),
+            "CumulativeQuantity": order.get("quantity"),
+            "OrderAverageTradedPrice": order.get("expected_price", 0.0), # This is an assumption
+            "OrderSide": order.get("action"),
+            "OrderStatus": "FILLED", # Assumed status
+            "TradingSymbol": f"TOKEN_{order.get('token')}", # Placeholder
+        })
+    
+    logger.info(f"Generated {len(fallback_fills)} fallback fills for {context} on {trade_uid}.")
+    return fallback_fills
+import math
+import time
+import asyncio
+import functools
+import os
+import httpx
+import re
+import sqlite3
+import json
+import cred
+from concurrent.futures import ThreadPoolExecutor
+from Connect import XTSConnect
+from typing import Dict, List, Optional, Any
+from datetime import datetime
+from models import state
+from utils.logger import logger
+from market_data import get_market_depth, get_bulk_market_depth
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Exchange Segment Mappings
+# ─────────────────────────────────────────────────────────────────────────────
+
+EXCHANGE_SEGMENT_MAP = {
+    2: "NSEFO",
+    12: "BSEFO",
+    1: "NSECM",
+    11: "BSECM",
+    "NSEFO": "NSEFO",
+    "BSEFO": "BSEFO",
+    "NSECM": "NSECM",
+    "BSECM": "BSECM",
+    "NSECD": "NSECD",
+    "NSECO": "NSECO",
+    "BSECD": "BSECD",
+    "NCDEX": "NCDEX",
+    "MSECM": "MSECM",
+    "MSEFO": "MSEFO",
+    "MSECD": "MSECD",
+    "MCXFO": "MCXFO"
+}
+
+REVERSE_EXCHANGE_SEGMENT_MAP = {v: k for k, v in EXCHANGE_SEGMENT_MAP.items() if isinstance(k, int)}
+
+EXCHANGE_DISPLAY_NAME_MAP = {
+    2: "NSE", 12: "BSE", 1: "NSECM", 11: "BSECM",
+    "NSEFO": "NSE", "BSEFO": "BSE", "NSECM": "NSECM", "BSECM": "BSECM"
+}
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# OrderExecutor
+# ─────────────────────────────────────────────────────────────────────────────
+
+class OrderExecutor:
+    """⚡ ULTRA-FAST PARALLEL ORDER EXECUTION ENGINE"""
+
+    def __init__(self, xt_interactive, max_concurrent: int = 50, client_id: str = None):
+        self.xt_i = xt_interactive
+        self.max_concurrent = max_concurrent
+        self.client_id = client_id
+        self.semaphore = asyncio.Semaphore(max_concurrent)
+        self.executor = ThreadPoolExecutor(max_workers=max_concurrent + 10)
+        self._instrument_tick_cache: Dict = {}
+        logger.info(f"✅ OrderExecutor initialized (max_concurrent={max_concurrent})")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Helpers
+    # ─────────────────────────────────────────────────────────────────────────
+
+    def get_timestamp(self) -> str:
+        return str(int(time.time() * 1_000_000))
+
+    async def cancel_all_open_orders_for_trade(self, trade_uid: str):
+        """Cancels all open orders belonging to a specific trade_uid to prevent rogue fills."""
+        loop = asyncio.get_event_loop()
+        try:
+            if self.client_id:
+                order_book_func = functools.partial(self.xt_i.get_order_book, clientID=self.client_id)
+            else:
+                order_book_func = self.xt_i.get_order_book
+
+            order_book_resp = await loop.run_in_executor(self.executor, order_book_func)
+
+            if order_book_resp and order_book_resp.get('type') == 'success':
+                result = order_book_resp.get('result', {})
+                if isinstance(result, dict):
+                    broker_orders = result.get('orderList', []) or result.get('OrderList', [])
+                elif isinstance(result, list):
+                    broker_orders = result
+                else:
+                    broker_orders = []
+
+                open_statuses = {'OPEN', 'NEW', 'REPLACED', 'PENDINGNEW', 'PARTIALLYFILLED', 'PENDINGREPLACE'}
+                cancel_tasks = []
+
+                for o in broker_orders:
+                    status = str(o.get('OrderStatus', '')).upper()
+                    ouid = str(o.get('OrderUniqueIdentifier', ''))
+                    app_id = str(o.get('AppOrderID', ''))
+
+                    if status in open_statuses and trade_uid in ouid:
+                        logger.info(f"🛑 Cancelling stray open order {app_id} ({status}) for {trade_uid}.")
+                        cancel_func = functools.partial(
+                            self.xt_i.cancel_order,
+                            appOrderID=app_id,
+                            orderUniqueIdentifier=ouid,
+                            clientID=self.client_id
+                        )
+                        cancel_tasks.append(loop.run_in_executor(self.executor, cancel_func))
+
+                if cancel_tasks:
+                    await asyncio.gather(*cancel_tasks, return_exceptions=True)
+                    logger.info(f"✅ Cancelled {len(cancel_tasks)} stray open orders for {trade_uid}.")
+                    await asyncio.sleep(1.0)
+        except Exception as e:
+            logger.error(f"⚠️ Error checking/cancelling stray open orders for {trade_uid}: {e}")
+
+    def _get_instrument_tick_size(self, token: int, exchange_segment) -> float:
+        """Hardcoded to 0.05 (most common for options) — API call removed to avoid failures."""
+        return 0.05
+
+    def _parse_order_book_response(self, order_book) -> List[Dict]:
+        """Parse order book API response into a flat list regardless of response format."""
+        if isinstance(order_book, dict):
+            if order_book.get('type') == 'success':
+                result = order_book.get('result', {})
+                if isinstance(result, dict):
+                    return result.get('orderList', []) or result.get('OrderList', [])
+                elif isinstance(result, list):
+                    return result
+            return []
+        elif isinstance(order_book, list):
+            return order_book
+        return []
+
+    def _build_order_map(self, order_list: List[Dict]) -> Dict[str, Dict]:
+        """Build O(1) lookup map from an order list using AppOrderID."""
+        order_map = {}
+        for order in order_list:
+            oid = (
+                order.get('AppOrderID') or order.get('appOrderID') or
+                order.get('OrderID') or order.get('orderID')
+            )
+            if oid:
+                order_map[str(oid)] = order
+        return order_map
+
+    def _classify_order_symbol(self, trading_symbol: str, order_side: str) -> tuple:
+        """Returns (option_type, order_type_label) from a trading symbol."""
+        if 'CE' in trading_symbol:
+            return 'CE', f'CE {order_side}'
+        elif 'PE' in trading_symbol:
+            return 'PE', f'PE {order_side}'
+        return 'UNKNOWN', order_side
+
+    def _resolve_exchange_name(self, exchange_segment) -> str:
+        return EXCHANGE_DISPLAY_NAME_MAP.get(exchange_segment, f"SEG{exchange_segment}")
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Single Order Placement
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def place_single_order(
+        self,
+        token: int,
+        option_type: str,
+        action: str,
+        quantity: int,
+        uid: str,
+        limit_price: float,
+        exchange_segment: int,
+        product_type: str,
+        expected_price: float = 0.0,
+        order_type: str = "LIMIT",
+        stop_price: float = 0.0,
+        buy_buffer: float = 2.0,
+        sell_buffer: float = 2.0
+    ) -> Dict:
+        """Place a single order. Limit price must be pre-calculated in execute_batch."""
+        async with self.semaphore:
+            loop = asyncio.get_event_loop()
+            try:
+                if exchange_segment is None:
+                    exchange_segment = getattr(self.xt_i, 'EXCHANGE_NSEFO', 2)
+
+                exchange_code = EXCHANGE_SEGMENT_MAP.get(exchange_segment, "NSEFO")
+                exchange_name = self._resolve_exchange_name(exchange_segment)
+
+                if product_type is None:
+                    product_type_value = self.xt_i.PRODUCT_MIS
+                else:
+                    product_map = {
+                        "MIS": self.xt_i.PRODUCT_MIS,
+                        "NRML": self.xt_i.PRODUCT_NRML,
+                        "CNC": getattr(self.xt_i, 'PRODUCT_CNC', 'CNC')
+                    }
+                    product_type_value = product_map.get(product_type.upper(), self.xt_i.PRODUCT_MIS)
+
+                final_limit_price = float(limit_price)
+                if final_limit_price <= 0.0:
+                    raise RuntimeError(
+                        f"Invalid or missing limit price ({final_limit_price:.2f}) for order {uid}. "
+                        "Price must be pre-calculated in execute_batch."
+                    )
+
+                order_params = {
+                    'exchangeSegment':       exchange_code,
+                    'exchangeInstrumentID':  int(token),
+                    'productType':           product_type_value,
+                    'orderType':             self.xt_i.ORDER_TYPE_LIMIT,
+                    'orderSide': (
+                        self.xt_i.TRANSACTION_TYPE_BUY
+                        if action.upper() == "BUY"
+                        else self.xt_i.TRANSACTION_TYPE_SELL
+                    ),
+                    'timeInForce':           self.xt_i.VALIDITY_DAY,
+                    'disclosedQuantity':     0,
+                    'orderQuantity':         int(quantity),
+                    'limitPrice':            final_limit_price,
+                    'stopPrice':             float(stop_price),
+                    'orderUniqueIdentifier': str(uid)[:20],
+                    'clientID':              str(self.client_id),
+                }
+
+                logger.debug(f"🔄 [{exchange_name}] {action} {option_type} {quantity} @ token={token}")
+
+                future = loop.run_in_executor(
+                    self.executor,
+                    self._place_order_sync,
+                    order_params, exchange_name, option_type,
+                    action, token, uid, expected_price, exchange_segment
+                )
+                try:
+                    response = await asyncio.wait_for(future, timeout=2.0)
+                except asyncio.TimeoutError:
+                    logger.error(f"❌ Order placement for {uid} timed out after 2 seconds.")
+                    raise RuntimeError("Order placement timed out.")
+
+                return response
+
+            except Exception as e:
+                logger.error(
+                    f"❌ {option_type} {action} FAILED | token={token} uid={uid} | {e}",
+                    exc_info=True
+                )
+                return {
+                    "success":          False,
+                    "option_type":      option_type,
+                    "action":           action,
+                    "token":            token,
+                    "uid":              uid,
+                    "error":            str(e),
+                    "exchange_segment": exchange_segment if exchange_segment is not None else 2
+                }
+
+    def _place_order_sync(
+        self,
+        order_params: Dict,
+        exchange_name: str,
+        option_type: str,
+        action: str,
+        token: int,
+        uid: str,
+        expected_price: float,
+        exchange_segment
+    ) -> Dict:
+        """Synchronous order placement — runs inside thread pool."""
+        try:
+            response = self.xt_i.place_order(**order_params)
+
+            if not isinstance(response, dict):
+                raise RuntimeError(f"Invalid broker response: {response}")
+
+            if "Order quantity is not a multiple of lot size" in response.get("description", ""):
+                raise RuntimeError("Broker rejected: Quantity not a multiple of lot size.")
+
+            if response.get("type") != "success":
+                error_desc = response.get("description", "Unknown error")
+                if "Token/Authorization not found" in error_desc or "token" in error_desc.lower():
+                    logger.warning("🔄 Token expired, attempting refresh...")
+                    try:
+                        from cred import API_KEY_I, API_SECRET_I
+                        new_xt_i = XTSConnect(API_KEY_I, API_SECRET_I, "WEBAPI")
+                        login_response = new_xt_i.interactive_login()
+
+                        if login_response.get('type') == 'success':
+                            logger.info("✅ Token refreshed successfully")
+                            self.xt_i = new_xt_i
+                            response = self.xt_i.place_order(**order_params)
+
+                            if not isinstance(response, dict):
+                                raise RuntimeError(f"Invalid broker response after retry: {response}")
+                            if response.get("type") != "success":
+                                raise RuntimeError(
+                                    f"Order failed after token refresh: "
+                                    f"{response.get('description', 'Unknown error')}"
+                                )
+                        else:
+                            raise RuntimeError(
+                                f"Token refresh failed: {login_response.get('description', 'Login failed')}"
+                            )
+                    except Exception as refresh_error:
+                        logger.error(f"❌ Token refresh failed: {refresh_error}")
+                        raise RuntimeError(f"Token expired and refresh failed: {error_desc}")
+                else:
+                    raise RuntimeError(f"Broker rejected order: {error_desc}")
+
+            result = response.get("result", {})
+            app_order_id = result.get("AppOrderID")
+            if not app_order_id:
+                raise RuntimeError("No AppOrderID in broker response")
+
+            logger.info(f"✅ [{exchange_name}] {action} {option_type}: OrderID={app_order_id}")
+
+            return {
+                "success":          True,
+                "option_type":      option_type,
+                "action":           action,
+                "token":            token,
+                "quantity":         order_params.get('orderQuantity', 0),
+                "order_id":         str(app_order_id),
+                "app_order_id":     app_order_id,
+                "uid":              uid,
+                "fill_price":       expected_price,
+                "expected_price":   expected_price,
+                "exchange_segment": exchange_segment,
+                "exchange_name":    exchange_name
+            }
+
+        except Exception as e:
+            logger.error(f"❌ Order placement failed: {e}")
+            raise
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Order Modification / Chase
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def modify_and_chase_order(
+        self,
+        pending_order_data: Dict,
+        attempt_number: int = 0,
+        trade_uid: str = None
+    ) -> Dict:
+        """
+        Modifies a pending limit order with an escalating aggressive price.
+
+        FIX: If market depth is unavailable (subscription lag / new token),
+        the order is LEFT OPEN and a retry signal is returned instead of
+        cancelling a perfectly valid resting order.
+        Cancellation on depth failure only fires for OPEN/REPLACED (stale reprices).
+        """
+        app_order_id     = pending_order_data.get('AppOrderID')
+        original_uid     = pending_order_data.get('OrderUniqueIdentifier')
+        token            = pending_order_data.get('ExchangeInstrumentID')
+        order_side       = pending_order_data.get('OrderSide')
+        exchange_segment = pending_order_data.get('ExchangeSegment')
+        order_status     = str(pending_order_data.get('OrderStatus', '')).upper()
+
+        if not all([app_order_id, original_uid, token, order_side, exchange_segment]):
+            msg = f"Missing required data for order modification: {app_order_id}"
+            logger.error(msg)
+            return {'success': False, 'error': msg}
+
+        try:
+            loop = asyncio.get_event_loop()
+
+            buy_buffer = sell_buffer = 2.0
+            if trade_uid and hasattr(state, 'db'):
+                trade = await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+                if trade and 'config' in trade:
+                    symbol = trade.get('symbol', '').upper()
+                    if "SENSEX" in symbol:
+                        buy_buffer = sell_buffer = 6.0
+                    buy_buffer  = float(trade['config'].get('buy_buffer', buy_buffer))
+                    sell_buffer = float(trade['config'].get('sell_buffer', sell_buffer))
+
+            depth = await get_market_depth(token, exchange_segment)
+
+            if not (depth and depth.get('bid_price', 0) > 0 and depth.get('ask_price', 0) > 0):
+                # ── FIX: Depth unavailable ────────────────────────────────────────────────
+                # For NEW orders: depth subscription may not be ready yet.
+                # DO NOT cancel — leave order open and let the next verification pass retry.
+                # Only cancel for OPEN/REPLACED (genuinely stale limit orders needing reprice).
+                # ─────────────────────────────────────────────────────────────────────────
+                if order_status == 'NEW':
+                    logger.warning(
+                        f"⚠️ No depth for token {token} on NEW order {app_order_id}. "
+                        f"Leaving open — next verification pass will retry."
+                    )
+                    return {
+                        'success':      False,
+                        'status':       'DEPTH_UNAVAILABLE_RETRY',
+                        'order_id':     app_order_id,
+                        'should_retry': True,
+                        'error':        'No depth data yet; order left open for re-verification.'
+                    }
+                else:
+                    # OPEN / REPLACED — these need repricing, safe to cancel
+                    logger.warning(
+                        f"⚠️ Could not get market depth for token {token} "
+                        f"on {order_status} order {app_order_id}. Attempting to CANCEL."
+                    )
+                    cancel_func = functools.partial(
+                        self.xt_i.cancel_order,
+                        appOrderID=app_order_id,
+                        orderUniqueIdentifier=original_uid,
+                        clientID=self.client_id
+                    )
+                    cancel_response = await loop.run_in_executor(self.executor, cancel_func)
+
+                    if cancel_response and cancel_response.get('type') == 'success':
+                        logger.info(f"✅ Order {app_order_id} cancelled (failed depth fetch).")
+                        return {
+                            'success':  False,
+                            'status':   'CANCELLED',
+                            'order_id': app_order_id,
+                            'error':    'Cancelled due to failed market depth fetch.'
+                        }
+                    else:
+                        error_msg = cancel_response.get('description', 'Cancellation failed') if cancel_response else 'No response'
+                        logger.error(f"❌ Failed to cancel order {app_order_id}: {error_msg}")
+                        return {
+                            'success':  False,
+                            'status':   'CANCEL_FAILED',
+                            'order_id': app_order_id,
+                            'error':    error_msg
+                        }
+
+            tick_size          = self._get_instrument_tick_size(token, exchange_segment)
+            base_buffer_ticks  = 2
+            escalation_factor  = attempt_number + 2
+            chase_buffer_ticks = base_buffer_ticks * escalation_factor
+
+            logger.info(
+                f"🔥 Chasing order {app_order_id} "
+                f"(Attempt: {attempt_number + 1}, Buffer Ticks: {chase_buffer_ticks})"
+            )
+
+            if order_side == self.xt_i.TRANSACTION_TYPE_BUY:
+                new_limit_price = depth['ask_price'] + (chase_buffer_ticks)
+            else:
+                new_limit_price = depth['bid_price'] - (chase_buffer_ticks)
+
+            if new_limit_price <= 0:
+                msg = f"Calculated chase price is not positive ({new_limit_price:.2f}). Aborting."
+                logger.error(f"❌ {msg}")
+                return {'success': False, 'error': msg}
+
+            final_price = round(new_limit_price , 2)
+
+            mod_params = {
+                'appOrderID':                app_order_id,
+                'modifiedProductType':       pending_order_data.get('ProductType'),
+                'modifiedOrderType':         self.xt_i.ORDER_TYPE_LIMIT,
+                'modifiedOrderQuantity':     pending_order_data.get('OrderQuantity'),
+                'modifiedDisclosedQuantity': pending_order_data.get('OrderDisclosedQuantity'),
+                'modifiedLimitPrice':        final_price,
+                'modifiedStopPrice':         pending_order_data.get('OrderStopPrice'),
+                'modifiedTimeInForce':       pending_order_data.get('TimeInForce'),
+                'orderUniqueIdentifier':     original_uid,
+                'clientID':                  self.client_id
+            }
+
+            mod_func = functools.partial(self.xt_i.modify_order, **mod_params)
+            response = await loop.run_in_executor(self.executor, mod_func)
+
+            if response and response.get('type') == 'success':
+                logger.info(f"✅ Order {app_order_id} modified → ₹{final_price:.2f}")
+                return {'success': True, 'order_id': app_order_id, 'response': response}
+            else:
+                error_msg = response.get('description', 'Modification failed') if response else 'No response'
+                logger.error(f"❌ Failed to modify order {app_order_id}: {error_msg}")
+                return {'success': False, 'order_id': app_order_id, 'error': error_msg}
+
+        except Exception as e:
+            logger.error(f"❌ Exception while chasing order {app_order_id}: {e}", exc_info=True)
+            return {'success': False, 'order_id': app_order_id, 'error': str(e)}
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Batch Execution
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def execute_batch(
+        self,
+        orders: List[Dict],
+        batch_name: str = "BATCH",
+        progress_interval: int = 5,
+        max_retries: int = 2,
+        retry_delay: float = 1.0
+    ) -> Dict:
+        """
+        Execute a batch of orders with automatic retry on failure.
+        Limit prices are calculated via bulk market depth before dispatch.
+        Verification must be done separately via verify_orders_bulk().
+        """
+        execution_start = time.time()
+        logger.info("=" * 100)
+        logger.info(f"⚡ {batch_name} | Total: {len(orders)} orders | Max Retries: {max_retries}")
+        logger.info("=" * 100)
+
+        all_successful_orders: List[Dict] = []
+        final_failed_orders:   List[Dict] = []
+        orders_to_attempt = list(orders)
+
+        for attempt in range(max_retries + 1):
+            if not orders_to_attempt:
+                break
+
+            current_batch_name = f"{batch_name} (Attempt {attempt + 1}/{max_retries + 1})"
+            if attempt > 0:
+                logger.info(f"⏳ Waiting {retry_delay}s before retrying {len(orders_to_attempt)} orders...")
+                await asyncio.sleep(retry_delay)
+                logger.info(f"🔄 Retrying → {current_batch_name}")
+
+            # ── Bulk Price Calculation ──────────────────────────────────────
+            orders_needing_price = [o for o in orders_to_attempt if o.get('limit_price', 0.0) <= 0.0]
+            if orders_needing_price:
+                logger.info(
+                    f"🔄 Calculating limit prices for {len(orders_needing_price)} orders "
+                    f"in '{current_batch_name}'..."
+                )
+                instruments_for_depth = []
+                for o in orders_needing_price:
+                    seg = o.get('exchange_segment')
+                    if isinstance(seg, str):
+                        seg = REVERSE_EXCHANGE_SEGMENT_MAP.get(seg.upper(), 2)
+                    elif seg is None:
+                        seg = 2
+                    instruments_for_depth.append({
+                        'exchangeSegment':      seg,
+                        'exchangeInstrumentID': int(o['token'])
+                    })
+
+                depth_map = await get_bulk_market_depth(instruments_for_depth)
+
+                for order in orders_needing_price:
+                    calc_price = 0.0
+                    tick_size  = self._get_instrument_tick_size(order['token'], order.get('exchange_segment'))
+                    buffer     = order.get('limit_order_buffer', 2.0)
+                    action     = order.get('action') or order.get('order_side', '')
+
+                    depth = depth_map.get(int(order['token']))
+                    if depth and depth.get('bid_price', 0) > 0 and depth.get('ask_price', 0) > 0:
+                        bid_price = depth['bid_price']
+                        ask_price = depth['ask_price']
+                        if action.upper() == "BUY":
+                            calc_price = ask_price + (buffer )
+                        else:
+                            calc_price = bid_price - (buffer)
+                            if calc_price <= 0:
+                                calc_price = bid_price
+                        logger.info(
+                            f"✅ Price [{order['uid']}] {action} | "
+                            f"Bid={bid_price:.2f} Ask={ask_price:.2f} "
+                            f"Buffer={buffer} → {calc_price:.2f}"
+                        )
+                    else:
+                        logger.warning(
+                            f"⚠️ Depth failed for token {order['token']}. "
+                            f"Falling back to expected_price for [{order['uid']}]."
+                        )
+                        expected_price = order.get('expected_price', 0.0)
+                        if expected_price > 0:
+                            if action.upper() == "BUY":
+                                calc_price = expected_price + (buffer )
+                            else:
+                                calc_price = expected_price - (buffer)
+                                if calc_price <= 0:
+                                    calc_price = buffer
+                            logger.info(
+                                f"✅ Fallback price [{order['uid']}] | "
+                                f"Expected={expected_price:.2f} → {calc_price:.2f}"
+                            )
+                        else:
+                            logger.error(
+                                f"❌ No depth and no expected_price for token {order['token']} "
+                                f"[{order['uid']}]. Order will fail."
+                            )
+
+                    if calc_price > 0:
+                        rounded = calc_price
+                        order['limit_price'] = round(rounded, 2)
+                        logger.info(f"   → Final price [{order['uid']}]: {order['limit_price']:.2f}")
+                    else:
+                        order['limit_price'] = 0
+
+            # ── Task Dispatch ───────────────────────────────────────────────
+            tasks:       List       = []
+            temp_failed: List[Dict] = []
+
+            for order in orders_to_attempt:
+                action = order.get('action') or order.get('order_side')
+                if not action:
+                    err = "Order failed pre-flight: Missing 'action' or 'order_side' key."
+                    logger.error(f"❌ {err} | Order: {order}")
+                    temp_failed.append({"success": False, "error": err, **order})
+                    continue
+
+                tasks.append(self.place_single_order(
+                    token=            order['token'],
+                    option_type=      order.get('option_type', 'UNKNOWN'),
+                    action=           action,
+                    quantity=         order['quantity'],
+                    uid=              order['uid'],
+                    limit_price=      order.get('limit_price', 0.0),
+                    exchange_segment= order.get('exchange_segment'),
+                    product_type=     order.get('product_type'),
+                    expected_price=   order.get('expected_price', 0.0),
+                    stop_price=       order.get('stop_price', 0.0)
+                ))
+
+            # ── Collect Results ─────────────────────────────────────────────
+            completed        = 0
+            total            = len(orders_to_attempt)
+            temp_successful: List[Dict] = []
+
+            for coro in asyncio.as_completed(tasks):
+                result = await coro
+                completed += 1
+
+                if result.get("success"):
+                    temp_successful.append(result)
+                else:
+                    temp_failed.append(result)
+                    logger.error(
+                        f"❌ [{current_batch_name}] {result.get('option_type')} "
+                        f"{result.get('action')}: {result.get('error')}"
+                    )
+
+                if completed % progress_interval == 0 or completed == total:
+                    logger.info(
+                        f"⚡ [{current_batch_name}] {completed}/{total} | "
+                        f"✅ {len(temp_successful)} | ❌ {len(temp_failed)}"
+                    )
+
+            all_successful_orders.extend(temp_successful)
+
+            if temp_failed and attempt < max_retries:
+                failed_uids       = {f['uid'] for f in temp_failed}
+                orders_to_attempt = [o for o in orders_to_attempt if o['uid'] in failed_uids]
+            else:
+                final_failed_orders = temp_failed
+                orders_to_attempt   = []
+
+        # ── Final Stats ─────────────────────────────────────────────────────
+        execution_time = time.time() - execution_start
+        stats: Dict = {}
+
+        for result in all_successful_orders:
+            key = f"{result.get('exchange_name', 'NSE')}_{result['action']}_{result['option_type']}"
+            if key not in stats:
+                stats[key] = {'count': 0, 'quantity': 0, 'fill_prices': []}
+            stats[key]['count']    += 1
+            stats[key]['quantity'] += result['quantity']
+            stats[key]['fill_prices'].append(result['fill_price'])
+
+        for key, data in stats.items():
+            data['avg_fill_price'] = (
+                sum(data['fill_prices']) / len(data['fill_prices'])
+                if data['fill_prices'] else 0.0
+            )
+
+        logger.info("=" * 100)
+        logger.info(f"✅ {batch_name} FINAL | Time: {execution_time:.2f}s")
+        logger.info(
+            f"✅ Success: {len(all_successful_orders)}/{len(orders)} | "
+            f"❌ Failed: {len(final_failed_orders)}"
+        )
+        for key, data in stats.items():
+            logger.info(f"   {key}: {data['quantity']} @ ₹{data['avg_fill_price']:.2f}")
+        logger.info("=" * 100)
+
+        return {
+            'success':           len(final_failed_orders) == 0,
+            'total_orders':      len(orders),
+            'successful_count':  len(all_successful_orders),
+            'failed_count':      len(final_failed_orders),
+            'successful_orders': all_successful_orders,
+            'failed_orders':     final_failed_orders,
+            'stats':             stats,
+            'execution_time':    execution_time,
+            'batch_name':        batch_name
+        }
+
+    # ─────────────────────────────────────────────────────────────────────────
+    # Bulk Order Verification
+    # ─────────────────────────────────────────────────────────────────────────
+
+    async def verify_orders_bulk(
+        self,
+        order_ids: List[str],
+        batch_name: str = "VERIFY",
+        trade_uid: str = None,
+        timeout: float = 5.0
+    ) -> Dict:
+        """
+        Bulk verification: fetch the order book ONCE and verify all order IDs in memory.
+
+        Status triage:
+          - FILLED / COMPLETE / TRADED / EXECUTED  → verified_success
+          - REJECTED / CANCELLED / CANCELED        → verified_failed (terminal)
+          - NEW (pass 1)                           → wait one free cycle
+          - NEW (pass 2+)                          → cancel + REEXECUTE_NEEDED
+          - OPEN / REPLACED                        → cancel + REEXECUTE_NEEDED
+          - PARTIALLYFILLED                        → chase via modify_and_chase_order()
+          - PENDINGCANCEL / PENDINGREPLACE /
+            PENDINGNEW                             → wait (still_pending)
+          - not found in order book yet            → still_pending (re-poll)
+          - timeout                                → verified_failed (TIMEOUT)
+        """
+        verified_success: List[Dict] = []
+        verified_failed:  List[Dict] = []
+
+        pending_ids = set(str(oid) for oid in order_ids)
+        start_time  = time.time()
+
+        FILLED_STATUSES        = {'FILLED', 'COMPLETE', 'TRADED', 'EXECUTED'}
+        TERMINAL_FAIL_STATUSES = {'REJECTED', 'CANCELLED', 'CANCELED'}
+        CANCEL_AND_RETRY       = {'OPEN', 'REPLACED'}
+        WAIT_FOR_FILL_STATUSES = {'NEW'}
+        MODIFY_STATUSES        = {'PARTIALLYFILLED'}
+        WAIT_STATUSES          = {'PENDINGCANCEL', 'PENDINGREPLACE', 'PENDINGNEW'}
+
+        try:
+            if not self.xt_i:
+                logger.error("❌ Cannot verify — XTS connection not available")
+                return {'verified_success': [], 'verified_failed': []}
+
+            loop = asyncio.get_event_loop()
+
+            async def _fetch_order_book() -> List[Dict]:
+                try:
+                    if self.client_id:
+                        fn = functools.partial(self.xt_i.get_order_book, clientID=self.client_id)
+                    else:
+                        fn = self.xt_i.get_order_book
+                    raw = await loop.run_in_executor(self.executor, fn)
+                    return self._parse_order_book_response(raw)
+                except Exception as e:
+                    logger.error(f"❌ Order book fetch failed: {e}")
+                    return []
+
+            logger.info(f"📊 Polling verification for {len(order_ids)} orders (Timeout: {timeout}s)...")
+
+            # ── CHANGE 1: counters for NEW sighting tracking ──────────────────
+            new_sighting_count: Dict[str, int] = {}
+            MAX_NEW_WAIT_CYCLES = 1  # 1 free pass, then cancel+reexec on 2nd sighting
+            # ─────────────────────────────────────────────────────────────────
+
+            while pending_ids and (time.time() - start_time < timeout):
+                order_list = await _fetch_order_book()
+                if not order_list:
+                    await asyncio.sleep(0.5)
+                    continue
+
+                order_map   = self._build_order_map(order_list)
+                still_pending = set()
+
+                for order_id in list(pending_ids):
+                    if order_id not in order_map:
+                        # Not in order book yet — propagation lag, keep waiting
+                        still_pending.add(order_id)
+                        continue
+
+                    broker_order   = order_map[order_id]
+                    status         = str(broker_order.get('OrderStatus', 'UNKNOWN')).upper()
+                    order_side     = broker_order.get('OrderSide', 'UNKNOWN')
+                    filled_qty     = int(broker_order.get('CumulativeQuantity', 0) or 0)
+                    order_qty      = int(broker_order.get('OrderQuantity', 0) or 0)
+                    avg_price      = float(broker_order.get('OrderAverageTradedPrice', 0) or 0)
+                    exchange_seg   = broker_order.get('ExchangeSegment', 0)
+                    trading_symbol = broker_order.get('TradingSymbol', '')
+                    exchange_name  = self._resolve_exchange_name(exchange_seg)
+                    option_type, order_type_label = self._classify_order_symbol(trading_symbol, order_side)
+
+                    if status in FILLED_STATUSES:
+                        logger.info(f"✅ [{batch_name}] FILLED: {order_id} @ ₹{avg_price:.2f}")
+                        verified_success.append({
+                            'order_id': order_id, 'status': status,
+                            'option_type': option_type, 'action': order_side,
+                            'order_type': order_type_label, 'order_side': order_side,
+                            'filled_qty': filled_qty, 'quantity': filled_qty,
+                            'order_qty': order_qty, 'avg_price': avg_price,
+                            'fill_price': avg_price, 'exchange_segment': exchange_seg,
+                            'exchange_name': exchange_name, 'trading_symbol': trading_symbol,
+                            **broker_order
+                        })
+                        pending_ids.remove(order_id)
+
+                    elif status in TERMINAL_FAIL_STATUSES:
+                        reason = broker_order.get('OrderRejectionReason', 'Unknown')
+                        logger.error(f"❌ [{batch_name}] {status}: {order_id} - {reason}")
+                        verified_failed.append({
+                            'order_id': order_id, 'status': status,
+                            'order_type': order_type_label, 'reason': reason,
+                            'exchange_segment': exchange_seg
+                        })
+                        pending_ids.remove(order_id)
+
+                    elif status in WAIT_FOR_FILL_STATUSES:  # NEW
+                        # ── CHANGE 2: counter-based NEW handling ──────────────
+                        new_sighting_count[order_id] = new_sighting_count.get(order_id, 0) + 1
+
+                        if new_sighting_count[order_id] <= MAX_NEW_WAIT_CYCLES:
+                            # First sighting — just placed, give one free pass
+                            logger.info(
+                                f"⏳ [{batch_name}] NEW: {order_id} — "
+                                f"waiting for exchange fill (pass {new_sighting_count[order_id]})..."
+                            )
+                            still_pending.add(order_id)
+                        else:
+                            # Stuck in NEW — stale price or closed market, cancel + re-exec
+                            logger.warning(
+                                f"⚠️ [{batch_name}] NEW→STALE: {order_id} stuck for "
+                                f"{new_sighting_count[order_id]} polls. Cancelling for re-exec."
+                            )
+                            original_uid = broker_order.get('OrderUniqueIdentifier')
+                            if original_uid:
+                                try:
+                                    cancel_func = functools.partial(
+                                        self.xt_i.cancel_order,
+                                        appOrderID=order_id,
+                                        orderUniqueIdentifier=original_uid,
+                                        clientID=self.client_id
+                                    )
+                                    await loop.run_in_executor(self.executor, cancel_func)
+                                    logger.info(f"✅ Stale NEW order {order_id} cancelled — will re-execute.")
+                                    verified_failed.append({
+                                        'order_id': order_id,
+                                        'status': 'REEXECUTE_NEEDED',
+                                        'reason': f'NEW for {new_sighting_count[order_id]} polls, cancelled for re-exec'
+                                    })
+                                    pending_ids.remove(order_id)
+                                except Exception as e:
+                                    logger.error(f"❌ Cancel failed for stale NEW order {order_id}: {e}")
+                                    verified_failed.append({
+                                        'order_id': order_id,
+                                        'status': 'CANCEL_FAILED',
+                                        'reason': str(e)
+                                    })
+                                    pending_ids.remove(order_id)
+                            else:
+                                verified_failed.append({
+                                    'order_id': order_id,
+                                    'status': 'REEXECUTE_NEEDED',
+                                    'reason': 'Stale NEW, no UID to cancel'
+                                })
+                                pending_ids.remove(order_id)
+                        # ─────────────────────────────────────────────────────
+
+                    elif status in CANCEL_AND_RETRY:
+                        # OPEN / REPLACED — unfilled limit, cancel and re-exec at fresh price
+                        logger.warning(f"⏳ [{batch_name}] {status}: {order_id}. Cancelling for re-exec.")
+                        original_uid = broker_order.get('OrderUniqueIdentifier')
+                        if original_uid:
+                            try:
+                                cancel_func = functools.partial(
+                                    self.xt_i.cancel_order,
+                                    appOrderID=order_id,
+                                    orderUniqueIdentifier=original_uid,
+                                    clientID=self.client_id
+                                )
+                                await loop.run_in_executor(self.executor, cancel_func)
+                                verified_failed.append({
+                                    'order_id': order_id,
+                                    'status': 'REEXECUTE_NEEDED',
+                                    'reason': f'Cancelled {status} for re-exec'
+                                })
+                                pending_ids.remove(order_id)
+                            except Exception as e:
+                                logger.error(f"❌ Cancel failed for {order_id}: {e}")
+                                verified_failed.append({
+                                    'order_id': order_id,
+                                    'status': 'CANCEL_FAILED',
+                                    'reason': str(e)
+                                })
+                                pending_ids.remove(order_id)
+                        else:
+                            still_pending.add(order_id)
+
+                    elif status in MODIFY_STATUSES:
+                        logger.warning(f"⏳ [{batch_name}] {status}: {order_id}. Chasing...")
+                        attempt_num = 0
+                        match = re.search(r'_ATTEMPT(\d+)', batch_name)
+                        if match:
+                            attempt_num = int(match.group(1)) - 1
+
+                        mod_result = await self.modify_and_chase_order(
+                            broker_order, attempt_number=attempt_num, trade_uid=trade_uid
+                        )
+                        if mod_result.get('should_retry'):
+                            still_pending.add(order_id)
+                        elif not mod_result.get('success'):
+                            verified_failed.append({
+                                'order_id': order_id, 'status': 'MODIFY_FAILED',
+                                'reason': mod_result.get('error')
+                            })
+                            pending_ids.remove(order_id)
+                        else:
+                            still_pending.add(order_id)
+
+                    elif status in WAIT_STATUSES:
+                        # Broker-side pending transitions — just wait
+                        still_pending.add(order_id)
+
+                    else:
+                        # Unhandled status — keep waiting until timeout
+                        logger.debug(f"[{batch_name}] Unhandled status '{status}' for {order_id}. Waiting...")
+                        still_pending.add(order_id)
+
+                pending_ids = still_pending
+                if pending_ids:
+                    await asyncio.sleep(0.5)
+
+            # Handle timeouts
+            for oid in pending_ids:
+                logger.warning(f"⚠️ [{batch_name}] Verification timed out for {oid}")
+                verified_failed.append({
+                    'order_id': oid, 'status': 'TIMEOUT', 'reason': 'Verification timed out'
+                })
+
+        except Exception as e:
+            import traceback
+            logger.error(f"❌ Bulk verification error: {e}")
+            logger.error(traceback.format_exc())
+
+        return {
+            'verified_success': verified_success,
+            'verified_failed':  verified_failed
+        }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Global Executor Singleton
+# ─────────────────────────────────────────────────────────────────────────────
+
+global_executor: Optional[OrderExecutor] = None
+
+
+def _initialize_worker_executor() -> bool:
+    """
+    Auto-initializes the global OrderExecutor for worker processes
+    by reading the shared XTS session token from SQLite.
+    """
+    try:
+        db_path = os.path.abspath("shared_tokens.db")
+        if not os.path.exists(db_path):
+            logger.error(f"❌ Worker Init: Shared token DB not found at {db_path}")
+            return False
+
+        conn   = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        cursor.execute("SELECT value FROM tokens WHERE key = 'xts_interactive_token'")
+        result = cursor.fetchone()
+        conn.close()
+
+        if not result:
+            logger.error(f"❌ Worker Init: Key 'xts_interactive_token' not found in {db_path}")
+            return False
+
+        token_data  = json.loads(result[0])
+        token       = token_data.get('token')
+        user_id     = token_data.get('userID')
+        is_investor = token_data.get('isInvestorClient')
+
+        if not (token and user_id):
+            logger.error("❌ Worker Init: Token data incomplete in DB")
+            return False
+
+        logger.info(f"🔄 Auto-initializing OrderExecutor for worker (User: {user_id})")
+
+        xt = XTSConnect(cred.API_KEY_I, cred.API_SECRET_I, "WEBAPI")
+        xt._set_common_variables(token, user_id, is_investor)
+        xt.isInvestorClient = False
+
+        client_id = getattr(cred, 'clientID', user_id)
+        logger.info(f"   Using clientID: '{client_id}' for order placement in worker.")
+
+        set_order_executor(xt, max_concurrent=20, client_id=client_id)
+        return True
+
+    except Exception as e:
+        logger.error(f"❌ Failed to auto-initialize worker executor: {e}", exc_info=True)
+        return False
+
+
+def set_order_executor(xt_interactive, max_concurrent: int = 20, client_id: str = None) -> None:
+    """Set (or replace) the global OrderExecutor instance."""
+    global global_executor
+    global_executor = OrderExecutor(xt_interactive, max_concurrent, client_id)
+    logger.info(f"✅ Global OrderExecutor set (max_concurrent={max_concurrent})")
+
+
+def get_order_executor() -> Optional[OrderExecutor]:
+    """
+    Returns the global OrderExecutor.
+    Auto-initializes from shared_tokens.db if not yet set (worker process support).
+    """
+    global global_executor
+    if global_executor is None:
+        _initialize_worker_executor()
+    return global_executor
+"""
+Order Manager - Fixed XTS API Methods
+"""
+from typing import Dict, List, Optional
+from utils.logger import logger
+from models.state import state
+import cred
+import time
+
+
+xt_interactive = None
+_positions_cache = None
+_cache_timestamp = 0
+CACHE_DURATION = 30  # seconds
+
+
+def set_interactive_instance(xt_i):
+    """Set XTS Interactive instance"""
+    global xt_interactive
+    xt_interactive = xt_i
+    logger.info("✅ Order Manager initialized")
+
+
+def get_positions() -> List[Dict]:
+    """
+    Get broker positions
+    
+    ✅ Using correct XTS API method: get_position_netwise()
+    ✅ Added caching to prevent rate limiting (30s cache)
+    """
+    global _positions_cache, _cache_timestamp
+    
+    try:
+        # Check cache first
+        current_time = time.time()
+        if _positions_cache is not None and (current_time - _cache_timestamp) < CACHE_DURATION:
+            logger.info("📋 Using cached positions data")
+            return _positions_cache
+        
+        if not xt_interactive:
+            logger.error("❌ XTS Interactive not initialized")
+            return []
+        
+        # ✅ Correct method name - NetWise for net positions
+        response = xt_interactive.get_position_netwise()
+        
+        logger.info(f"Positions API response: {response}")
+        
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            
+            # Handle both dict and list response formats
+            if isinstance(result, dict):
+                positions = result.get('positionList', [])
+            elif isinstance(result, list):
+                positions = result
+            else:
+                positions = []
+            
+            # Cache the result
+            _positions_cache = positions
+            _cache_timestamp = current_time
+            
+            logger.info(f"✅ Fetched {len(positions)} positions")
+            return positions
+        else:
+            error_msg = response.get('description', 'Unknown error') if response else 'No response'
+            
+            # Handle "Data Not Available" as no positions (not an error)
+            if error_msg == 'Data Not Available':
+                logger.info("ℹ️  No positions available (Data Not Available)")
+                _positions_cache = []
+                _cache_timestamp = current_time
+                return []
+            
+            logger.error(f"❌ Get positions failed: {error_msg}")
+            return []
+            
+    except Exception as e:
+        logger.error(f"❌ Get positions error: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        return []
+
+
+def get_order_book() -> List[Dict]:
+    """
+    Get broker order book
+    
+    ✅ XTS API doesn't have get_all_orders, we track orders in database instead
+    """
+    try:
+        if not xt_interactive:
+            logger.error("❌ XTS Interactive not initialized for get_order_book")
+            return []
+        
+        # ✅ Correct method name - get_order_book()
+        # This needs the clientID for non-investor clients.
+        client_id = getattr(cred, 'clientID', None)
+        response = xt_interactive.get_order_book(clientID=client_id)
+        
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            
+            # Handle both dict and list response formats
+            if isinstance(result, dict):
+                orders = result.get('orderList', []) or result.get('OrderList', [])
+            elif isinstance(result, list):
+                orders = result
+            else:
+                orders = []
+            
+            logger.info(f"✅ Fetched {len(orders)} orders from broker order book.")
+            return orders
+        else:
+            error_msg = response.get('description', 'Unknown error') if response else 'No response'
+            logger.error(f"❌ Get order book failed: {error_msg}")
+            return []
+            
+    except Exception as e:
+        logger.error(f"❌ Get order book error: {e}", exc_info=True)
+        return []
+        
+def get_order_book_with_token(token: str, userID: str, isInvestorClient: bool) -> List[Dict]:
+    """
+    Get broker order book using a specific token (for microservices).
+    """
+    try:
+        from Connect import XTSConnect
+        # Initialize XTSConnect with credentials (needed for structure)
+        # but override the token immediately.
+        xt_temp = XTSConnect(cred.API_KEY_I, cred.API_SECRET_I, "WEBAPI")
+        
+        # Manually set the common variables
+        xt_temp._set_common_variables(token, userID, isInvestorClient)
+        
+        # Force isInvestorClient to False if we want to see all orders (Pro mode)
+        xt_temp.isInvestorClient = False 
+        
+        client_id = getattr(cred, 'clientID', userID)
+        response = xt_temp.get_order_book(clientID=client_id)
+        
+        if response and response.get('type') == 'success':
+            result = response.get('result', {})
+            if isinstance(result, dict):
+                return result.get('orderList', []) or result.get('OrderList', [])
+            elif isinstance(result, list):
+                return result
+        return []
+    except Exception as e:
+        logger.error(f"❌ get_order_book_with_token error: {e}")
+        return []
+
+def get_trade_book() -> List[Dict]:
+    """Get trade book"""
+    try:
+        if not xt_interactive:
+            return []
+        
+        response = xt_interactive.get_trade()
+        
+        if response and response.get('type') == 'success':
+            result = response.get('result', [])
+            
+            if isinstance(result, dict):
+                trades = result.get('tradeList', [])
+            elif isinstance(result, list):
+                trades = result
+            else:
+                trades = []
+            
+            return trades
+        return []
+        
+    except Exception as e:
+        logger.error(f"❌ Get trades error: {e}")
+        return []
+
+
+def place_straddle_order(symbol: str, lots: int) -> Optional[Dict]:
+    """Place straddle order (delegated to builder)"""
+    from trading.builder import build_straddle
+    import asyncio
+    
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            # Already in async context
+            return None
+        else:
+            return loop.run_until_complete(build_straddle(symbol, lots))
+    except Exception as e:
+        logger.error(f"❌ Place straddle error: {e}")
+        return None
+import math
+import time
+from typing import List, Dict, Optional
+from utils.logger import logger
+
+
+CHUNK_DIVISOR = 7  # always fixed
+
+
+def generate_chunked_orders(
+    trade_uid_prefix: str,
+    legs_data: List[Dict],
+    base_lots_for_trade: int,
+    chunk_divisor: int = CHUNK_DIVISOR,       # kept for signature compat, value ignored
+    max_order_qty: int = 1755,
+    order_lots_per_call: Optional[int] = None,
+    aggressive: bool = False,                 # True only for SL-triggered SQF → max lots/order
+) -> List[List[Dict]]:
+    """
+    Generates orders grouped into exactly 7 execution chunks.
+
+    chunk_divisor is ALWAYS 7.
+
+    min_lots_per_order priority (highest → lowest):
+      1. aggressive=True  — SL SQF: use broker max lots/order (fastest exit)
+      2. order_lots_per_call  — manual UI override
+      3. range-based auto — ceil(base_lots / 100):
+                               1–100  lots → 1 lot/order
+                               101–200     → 2 lots/order
+                               201–300     → 3 lots/order  etc.
+
+    All paths capped at max_lots_per_order (broker limit).
+    SQF / PSQF use the same range-based auto path as regular BUILD.
+    """
+    if not legs_data:
+        return []
+
+    n_chunks = CHUNK_DIVISOR
+
+    lot_size_for_calc  = legs_data[0]['lot_size']
+    max_lots_per_order = max(1, max_order_qty // lot_size_for_calc)
+
+    # ── min_lots_per_order ────────────────────────────────────────────────────
+    if aggressive:
+        # SL SQF — use maximum possible order size to exit fastest
+        min_lots_per_order = max_lots_per_order
+        path = f"AGGRESSIVE/SL-SQF (max={max_lots_per_order})"
+
+    elif order_lots_per_call and order_lots_per_call > 0:
+        # Manual UI override
+        min_lots_per_order = min(order_lots_per_call, max_lots_per_order)
+        path = f"MANUAL order_lots_per_call={order_lots_per_call} → capped={min_lots_per_order}"
+
+    else:
+        # Range-based auto (BUILD default, SQF, PSQF — all same)
+        raw  = math.ceil(base_lots_for_trade / 100) if base_lots_for_trade > 0 else 1
+        min_lots_per_order = min(raw, max_lots_per_order)
+        path = f"RANGE-AUTO ceil({base_lots_for_trade}/100)={raw} → capped={min_lots_per_order}"
+
+    logger.debug(
+        f"[chunking] {trade_uid_prefix} | "
+        f"base_lots={base_lots_for_trade} | "
+        f"chunks={n_chunks} (fixed) | "
+        f"min_lots/order={min_lots_per_order} via {path}"
+    )
+
+    # ── Build chunk buckets ───────────────────────────────────────────────────
+    all_chunks: List[List[Dict]] = [[] for _ in range(n_chunks)]
+    ts_now        = int(time.time() * 1_000_000)
+    order_counter = 0
+
+    for leg in legs_data:
+        total_lots_for_leg = leg['total_lots']
+        lot_size           = leg['lot_size']
+
+        if total_lots_for_leg == 0:
+            continue
+
+        lots_base      = total_lots_for_leg // n_chunks
+        lots_remainder = total_lots_for_leg % n_chunks
+
+        base_params = {k: v for k, v in leg.items() if k != 'total_lots'}
+
+        for chunk_idx in range(n_chunks):
+            lots_this_chunk = lots_base + (1 if chunk_idx < lots_remainder else 0)
+            if lots_this_chunk == 0:
+                continue
+
+            n_full_orders  = lots_this_chunk // min_lots_per_order
+            remainder_lots = lots_this_chunk %  min_lots_per_order
+
+            for _ in range(n_full_orders):
+                uid = f"{trade_uid_prefix}_{ts_now + order_counter}"
+                all_chunks[chunk_idx].append({
+                    **base_params,
+                    'quantity': min_lots_per_order * lot_size,
+                    'uid':      uid,
+                })
+                order_counter += 1
+
+            if remainder_lots > 0:
+                uid = f"{trade_uid_prefix}_{ts_now + order_counter}"
+                all_chunks[chunk_idx].append({
+                    **base_params,
+                    'quantity': remainder_lots * lot_size,
+                    'uid':      uid,
+                })
+                order_counter += 1
+
+    return [chunk for chunk in all_chunks if chunk]
+"""
+Trade Manager - Manages the lifecycle and monitoring of a single trade.
+"""
+import asyncio
+import httpx
+from typing import Dict, Optional
+
+from utils.logger import logger
+from models.state import state
+import config
+from trading.monitors.sl_monitor import SLMonitor
+from trading.monitors.hedge_monitor import HedgeMonitor
+from trading.monitors.roll_monitor import RollMonitor
+from trading.monitors.square_off_monitor import SquareOffMonitor
+from trading.monitors.straddle_price_monitor import StraddlePriceMonitor
+
+
+# Global registry for trade managers (per-process)
+_trade_managers: Dict[str, 'TradeManager'] = {}
+
+
+class TradeManager:
+    """Manages all monitoring aspects for a single trade."""
+
+    def __init__(self, trade_uid: str, trade_data: Dict):
+        self.trade_uid = trade_uid
+        self.trade_data = trade_data
+        self.config    = trade_data.get('config', {})
+        self.db        = state.db
+        self._initialize_monitors()
+        logger.info(f"✅ TradeManager created: {self.trade_uid}")
+
+    def _initialize_monitors(self):
+        # ── IMPORTANT: SL and Roll must receive self.config (the nested config dict),
+        #    NOT self.trade_data. sl_start_time / roll_start_time live inside config.
+        self.sl_monitor             = SLMonitor(self.trade_uid, self.config)           # ← FIXED
+        self.hedge_monitor          = HedgeMonitor(self.trade_uid, self.config)        # unchanged
+        self.roll_monitor           = RollMonitor(self.trade_uid, self.config)         # ← FIXED
+        self.square_off_monitor     = SquareOffMonitor(self.trade_uid, self.config)    # ← FIXED
+        self.straddle_price_monitor = StraddlePriceMonitor(self.trade_uid, self.config)
+        logger.info(f"✅ All monitors initialized for {self.trade_uid}")
+
+    async def start_monitoring(self):
+        logger.info(f"📊 Starting all monitors for trade: {self.trade_uid}")
+        await self.sl_monitor.start()
+        await self.hedge_monitor.start()
+        await self.roll_monitor.start()
+        await self.square_off_monitor.start()
+        await self.straddle_price_monitor.start()
+
+    async def stop_monitoring(self):
+        logger.info(f"🛑 Stopping all monitors for trade: {self.trade_uid}")
+        await self.sl_monitor.stop()
+        await self.hedge_monitor.stop()
+        await self.roll_monitor.stop()
+        await self.square_off_monitor.stop()
+        await self.straddle_price_monitor.stop()
+
+    async def restore_and_start_monitoring(self):
+        logger.info(f"🔄 Restoring and starting monitoring for {self.trade_uid}...")
+        await self.start_monitoring()
+
+    async def run_all_checks(self):
+        """
+        Fetches latest snapshot from snapshot_service, updates local state,
+        then runs all active monitor checks. Called every 1s by trade_process_worker.
+        Each monitor is self-gated by start_time + interval so actual logic
+        only executes at the configured frequency.
+        """
+        snapshot = await _get_snapshot_from_service(self.trade_uid)
+        if not snapshot:
+            logger.warning(f"[{self.trade_uid}] No snapshot from service. Skipping checks.")
+            return
+
+        if not hasattr(state, "trade_snapshots") or state.trade_snapshots is None:
+            state.trade_snapshots = {}
+        state.trade_snapshots[self.trade_uid] = snapshot
+
+        if self.sl_monitor and self.sl_monitor.running:
+            await self.sl_monitor.check()
+        if self.hedge_monitor and self.hedge_monitor.running:
+            await self.hedge_monitor.check()
+        if self.roll_monitor and self.roll_monitor.running:
+            await self.roll_monitor.check()
+        if self.square_off_monitor and self.square_off_monitor.running:
+            await self.square_off_monitor.check()
+        if self.straddle_price_monitor and self.straddle_price_monitor.running:
+            await self.straddle_price_monitor.check()
+
+    async def update_configuration(self, new_config: dict):
+        """Updates the trade's config and restarts all monitors."""
+        logger.info(f"[{self.trade_uid}] Updating configuration: {new_config}")
+        try:
+            await self.stop_monitoring()
+
+            loop = asyncio.get_event_loop()
+            trade_data = await loop.run_in_executor(None, self.db.get_straddle_by_id, self.trade_uid)
+            if not trade_data:
+                logger.error(f"[{self.trade_uid}] Trade not found. Aborting config update.")
+                return
+
+            if 'config' not in trade_data or not isinstance(trade_data.get('config'), dict):
+                trade_data['config'] = {}
+            trade_data['config'].update(new_config)
+
+            await loop.run_in_executor(None, self.db.insert_straddle, trade_data)
+            logger.info(f"[{self.trade_uid}] Updated config saved to DB.")
+
+            self.config = trade_data['config']
+            self._initialize_monitors()
+            await self.start_monitoring()
+            logger.info(f"✅ [{self.trade_uid}] Monitors restarted with new config.")
+
+        except Exception as e:
+            logger.error(f"[{self.trade_uid}] Config update failed: {e}", exc_info=True)
+
+
+# ── Private helper ────────────────────────────────────────────────────────────
+
+async def _get_snapshot_from_service(trade_uid: str) -> Optional[dict]:
+    """Fetch latest snapshot for a trade from snapshot_service REST API."""
+    url = f"http://localhost:{getattr(config, 'SNAPSHOT_SERVICE_PORT', 8003)}/api/snapshots/{trade_uid}"
+    try:
+        async with httpx.AsyncClient(timeout=1.0) as client:
+            resp = await client.get(url)
+            if resp.status_code == 200:
+                return resp.json()
+    except Exception as e:
+        logger.debug(f"[{trade_uid}] Snapshot fetch failed: {e}")
+    return None
+
+
+# ── Event handlers (run inside worker process) ────────────────────────────────
+
+async def _handle_hedge(event):
+    """Handle hedge_needed — delegates to hedger.py"""
+    try:
+        from trading.hedger import execute_synthetic_hedge
+        data = event.data or {}
+        net_delta              = data.get('net_delta', 0.0)
+        target_delta_reduction = data.get('target_delta_reduction')
+        atm_strike             = data.get('atm_strike')
+        logger.warning(f"🛡️ Hedge executing for {event.trade_uid} | Δ={net_delta:.2f}")
+        await execute_synthetic_hedge(
+            trade_uid              = event.trade_uid,
+            net_delta              = net_delta,
+            target_delta_reduction = target_delta_reduction,
+            hedge_type             = "DELTA",
+            atm_strike_override    = atm_strike,
+        )
+    except Exception as e:
+        logger.error(f"❌ Hedge handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_sl(event):
+    """Handle sl_triggered — delegates to square_off.py"""
+    try:
+        from trading.square_off import square_off_by_trade_uid
+        logger.warning(f"🚨 SL executing square-off for {event.trade_uid}")
+        await square_off_by_trade_uid(event.trade_uid, reason="SL")
+    except Exception as e:
+        logger.error(f"❌ SL handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_square_off(event):
+    """Handle square_off_needed (manual) or time_to_square_off (auto)"""
+    try:
+        from trading.square_off import square_off_by_trade_uid
+        reason = "Manual" if event.data.get('manual_trigger') else "Time-based"
+        logger.warning(f"⏹️ {reason} square-off executing for {event.trade_uid}")
+        await square_off_by_trade_uid(event.trade_uid, reason=reason)
+    except Exception as e:
+        logger.error(f"❌ Square-off handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_roll(event):
+    """Handle roll_needed — delegates to roller.py"""
+    try:
+        from trading.roller import roll_position
+        logger.warning(f"🔄 Roll executing for {event.trade_uid}")
+        await roll_position(event.trade_uid, event.data)
+    except Exception as e:
+        logger.error(f"❌ Roll handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+async def _handle_partial_square_off(event):
+    """Handle partial_square_off_needed — delegates to square_off.py"""
+    try:
+        from trading.square_off import partial_square_off
+        logger.warning(f"⚡ Partial square-off executing for {event.trade_uid}")
+        percentage = event.data.get('percentage')
+        if percentage is None:
+            logger.error(f"❌ Partial square-off handler error [{event.trade_uid}]: 'percentage' missing from event data.")
+            return
+        await partial_square_off(event.trade_uid, percentage)
+    except Exception as e:
+        logger.error(f"❌ Partial square-off handler error [{event.trade_uid}]: {e}", exc_info=True)
+
+
+# ── Registry helpers ──────────────────────────────────────────────────────────
+
+def register_event_handlers():
+    """
+    Register all event handlers on the current process's global event bus.
+    Called once per worker process after set_event_bus() has been called.
+    """
+    from trading.event_bus import get_event_bus
+    eb = get_event_bus()
+    if eb is None:
+        logger.warning("⚠️ register_event_handlers: event_bus is None. Skipping.")
+        return
+
+    eb.register_handler("hedge_needed",              _handle_hedge)
+    eb.register_handler("sl_triggered",              _handle_sl)
+    eb.register_handler("square_off_needed",         _handle_square_off)
+    eb.register_handler("time_to_square_off",        _handle_square_off)
+    eb.register_handler("partial_square_off_needed", _handle_partial_square_off)
+    eb.register_handler("roll_needed",               _handle_roll)
+
+    logger.info("✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll")
+
+
+def create_trade_manager(trade_uid: str, config: Dict) -> 'TradeManager':
+    if trade_uid in _trade_managers:
+        logger.warning(f"TradeManager for {trade_uid} already exists. Returning existing.")
+        return _trade_managers[trade_uid]
+    manager = TradeManager(trade_uid, config)
+    _trade_managers[trade_uid] = manager
+    return manager
+
+
+def get_trade_manager(trade_uid: str) -> Optional['TradeManager']:
+    return _trade_managers.get(trade_uid)
+
+
+def remove_trade_manager(trade_uid: str):
+    logger.info(f"Removing trade manager and process for {trade_uid}...")
+    if trade_uid in state.trade_processes:
+        process_info = state.trade_processes.pop(trade_uid, None)
+        if not process_info:
+            return
+        process = process_info.get('process')
+        if process and process.is_alive():
+            logger.warning(f"Force-terminating process for {trade_uid} (PID: {process.pid}).")
+            process.terminate()
+            process.join(timeout=5)
+        logger.info(f"✅ Process for {trade_uid} removed.")
+    else:
+        logger.warning(f"⚠️ No process found for {trade_uid}.")
+"""
+Trade Process Worker
+This module contains the entry point and logic for a dedicated process
+that manages the entire lifecycle of a single trade.
+"""
+import asyncio
+import multiprocessing
+import time
+import logging
+import os
+from typing import Dict, List
+
+from utils.logger import logger
+from models.state import state
+import config
+from database.db_manager import Database
+from market_data.data_client import (
+    initialize_market_data_client,
+    close_market_data_client,
+    sync_prices_from_service_loop,
+)
+from trading.trade_manager import TradeManager, register_event_handlers
+
+
+def setup_process_logging(trade_uid: str):
+    """Sets up a file handler for the specific trade process."""
+    try:
+        log_dir = "logs"
+        if not os.path.exists(log_dir):
+            os.makedirs(log_dir)
+        log_file = os.path.join(log_dir, f"trade_{trade_uid}.log")
+        handler = logging.FileHandler(log_file, encoding='utf-8')
+        formatter = logging.Formatter(
+            '%(asctime)s [%(levelname)s] %(message)s',
+            datefmt='%Y-%m-%d %H:%M:%S'
+        )
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+    except Exception as e:
+        logger.error(f"Failed to setup process logging for {trade_uid}: {e}")
+
+
+async def trade_process_worker(
+    trade_uid: str,
+    initial_trade_data: Dict,
+    command_q: multiprocessing.Queue,
+    initial_option_chains: Dict,
+    shared_trade_data_cache: Dict,
+    initial_orders: List[Dict] = None,
+):
+    """The main async worker for a single trade process."""
+    setup_process_logging(trade_uid)
+    logger.info(f"🚀 Process for trade {trade_uid} started.")
+
+    loop = asyncio.get_event_loop()
+
+    # ── Step 1: Database ──────────────────────────────────────────────────
+    state.db = Database()
+    state.option_chains = initial_option_chains
+    state.trade_data_cache = shared_trade_data_cache if shared_trade_data_cache is not None else {}
+
+    # ── Step 2: Local event bus ───────────────────────────────────────────
+    # Must be initialized BEFORE TradeManager so monitor @property event_bus
+    # lookups and register_event_handlers() both find a valid instance.
+    from trading.event_bus import EventBus, set_event_bus
+    local_event_bus = EventBus()
+    set_event_bus(local_event_bus)
+    event_bus_task = asyncio.create_task(local_event_bus.process_events())
+    logger.info(f"✅ Local event bus initialized for {trade_uid}")
+
+    # ── Step 3: Register all action handlers onto the local event bus ─────
+    register_event_handlers()
+
+    # ── Step 4: Seed temp order cache ─────────────────────────────────────
+    state.temp_order_cache = {}
+    if initial_orders:
+        state.temp_order_cache[trade_uid] = initial_orders
+        logger.info(f"Worker cache seeded with {len(initial_orders)} orders for {trade_uid}.")
+
+    # ── Step 5: Market data + price sync ──────────────────────────────────
+    await initialize_market_data_client()
+    price_sync_task = asyncio.create_task(sync_prices_from_service_loop())
+
+    # ── Step 6: TradeManager + monitors (using initial data) ───────────────
+    manager = TradeManager(trade_uid, initial_trade_data)
+    await manager.start_monitoring()
+
+    monitor_check_interval = 1.0
+    last_check_time        = 0.0
+
+    try:
+        while True:
+            # ── Command queue ─────────────────────────────────────────────
+            if not command_q.empty():
+                command_data = command_q.get()
+                command      = command_data.get('command')
+                logger.info(f"📨 Command received: {command} for {trade_uid}")
+
+                if command == 'HEDGE':
+                    from trading.hedger import execute_synthetic_hedge
+                    # The snapshot is kept up-to-date by the run_all_checks loop
+                    snapshot = state.trade_snapshots.get(trade_uid)
+                    if snapshot:
+                        net_delta = snapshot.get('net_delta', 0.0)
+                        logger.info(f"Manual HEDGE triggered for {trade_uid} with net_delta: {net_delta}")
+                        # Execute a full delta neutralization hedge
+                        await execute_synthetic_hedge(trade_uid, net_delta, target_delta_reduction=-net_delta)
+                    else:
+                        logger.error(f"Cannot execute manual hedge for {trade_uid}: no snapshot available.")
+
+                elif command == 'ROLL':
+                    from trading.roller import roll_position
+                    logger.info(f"Manual ROLL triggered for {trade_uid}")
+                    # The roll_position function handles fetching the latest data and executing the roll.
+                    # It expects the status to have been set to 'ROLLING' by the main process.
+                    await roll_position(trade_uid)
+
+                elif command == 'SQUARE_OFF':
+                    from trading.square_off import square_off_by_trade_uid
+                    reason = command_data.get('reason')
+                    await square_off_by_trade_uid(trade_uid, reason=reason)
+                    break
+                elif command == 'STOP':
+                    logger.info(f"🛑 STOP command for {trade_uid}. Shutting down.")
+                    break
+                elif command == 'UPDATE_CONFIG':
+                    new_config = command_data.get('data') or command_data.get('config')
+                    if new_config:
+                        await manager.update_configuration(new_config)
+                
+                elif command == 'PARTIAL_SQUARE_OFF':
+                    from trading.square_off import partial_square_off
+                    percentage = command_data.get('percentage')
+                    if percentage:
+                        logger.info(f"Manual PARTIAL SQUARE OFF ({percentage}%) triggered for {trade_uid}")
+                        await partial_square_off(trade_uid, percentage)
+                    else:
+                        logger.error(f"Cannot execute partial square off for {trade_uid}: missing 'percentage'.")
+
+            # ── Monitor checks (every 1s, each monitor self-gates) ────────
+            now = time.time()
+            if now - last_check_time >= monitor_check_interval:
+                await manager.run_all_checks()
+                last_check_time = now
+
+            # ── Auto-exit if trade closed in DB ───────────────────────────
+            trade_data   = await loop.run_in_executor(None, state.db.get_straddle_by_id, trade_uid)
+            trade_status = trade_data.get('status') if trade_data else None
+            if trade_status and trade_status.startswith('CLOSED'):
+                logger.info(f"Trade {trade_uid} closed ({trade_status}). Shutting down.")
+                break
+
+            await asyncio.sleep(0.1)
+
+    except Exception as e:
+        logger.error(f"❌ Unhandled exception in trade process for {trade_uid}: {e}", exc_info=True)
+    finally:
+        logger.info(f"🛑 Shutting down trade process for {trade_uid}.")
+        price_sync_task.cancel()
+        event_bus_task.cancel()
+        await manager.stop_monitoring()
+        await close_market_data_client()
+        if state.db:
+            state.db.close()
+        logger.info(f"✅ Process for {trade_uid} finished.")
+
+
+def trade_process_worker_entry(
+    trade_uid: str,
+    initial_trade_data: Dict,
+    command_q: multiprocessing.Queue,
+    initial_option_chains: Dict,
+    shared_trade_data_cache: Dict,
+    initial_orders: List[Dict] = None,
+):
+    """Synchronous entry point for multiprocessing.Process."""
+    asyncio.run(
+        trade_process_worker(
+            trade_uid,
+            initial_trade_data,
+            command_q,
+            initial_option_chains,
+            shared_trade_data_cache,
+            initial_orders,
+        )
+    )
+"""
+Heavy CPU reconciliation loop.
+Runs every 2s, parses all orders, verifies per trade, writes SHM.
+"""
+import asyncio
+import time
+from concurrent.futures import ThreadPoolExecutor
+from typing import Dict, List
+from utils.logger import logger
+from database.db_manager import Database
+from reconciler.order_book import fetch_order_book_raw
+from reconciler.verifier   import verify_all_trades
+from core.shared_memory    import OrderSHM
+from core.zmq_bus          import FillsPublisher
+
+
+class ReconcilerLoop:
+    def __init__(self):
+        self._pending: Dict[str, dict] = {}
+        self._results: Dict[str, dict] = {}
+        self._executor  = ThreadPoolExecutor(max_workers=4)
+        self._order_shm = OrderSHM(create=True)
+        self._publisher = FillsPublisher()
+        self._db        = Database()
+        self._order_dict: Dict[str, dict] = {}
+        self._verified:   Dict[str, bool]  = {}
+
+    def add_batch(self, batch_name: str, order_ids: List[str], trade_uid: str):
+        self._pending[batch_name] = {
+            'order_ids':    order_ids,
+            'trade_uid':    trade_uid,
+            'submitted_at': time.time(),
+            'attempts':     0,
+        }
+        logger.info(f"📬 Queued: {batch_name} ({len(order_ids)} orders, trade={trade_uid})")
+
+    async def run(self):
+        logger.info("🔄 Reconciler loop started (2s interval)")
+        while True:
+            try:
+                await asyncio.sleep(2.0)
+                await self._cycle()
+            except asyncio.CancelledError:
+                logger.info("🔄 Reconciler loop cancelled")
+                break
+            except Exception as e:
+                logger.error(f"❌ Reconciler error: {e}")
+                await asyncio.sleep(5.0)
+
+    async def _cycle(self):
+        # 1. Fetch raw order book
+        order_book = await fetch_order_book_raw(self._executor)
+        if not order_book:
+            return
+
+        # 2. Parse + build ORDER_DICT
+        self._order_dict = self._parse_order_book(order_book)
+
+        # 3. Increment attempts on all pending
+        for b in self._pending.values():
+            b['attempts'] += 1
+
+        # 4. Verify all pending trades in parallel
+        if self._pending:
+            results = await verify_all_trades(
+                self._pending, order_book, self._db
+            )
+            completed = []
+            for batch_name, result in results.items():
+                if result:
+                    self._results[batch_name] = result
+                    trade_uid = result['trade_uid']
+                    self._verified[trade_uid] = len(result['failed']) == 0
+                    completed.append(batch_name)
+
+            for b in completed:
+                self._pending.pop(b, None)
+
+        # 5. Write to SHM so run_dev can read
+        self._order_shm.write(self._order_dict, self._verified)
+
+        # 6. Signal run_dev
+        await self._publisher.publish("FILLS_UPDATED")
+
+        # 7. Prune old results
+        if len(self._results) > 500:
+            oldest = sorted(self._results.keys())[:len(self._results) - 500]
+            for k in oldest:
+                self._results.pop(k, None)
+
+    def _parse_order_book(self, orders: List[dict]) -> Dict[str, dict]:
+        result = {}
+        for o in orders:
+            oid = str(o.get('AppOrderID') or o.get('app_order_id') or '')
+            if not oid:
+                continue
+            result[oid] = { 'status': str(o.get('OrderStatus') or o.get('order_status') or '').upper(), 'avg_price': float(o.get('OrderAverageTradedPrice') or o.get('order_avg_price') or 0), 'qty': int(o.get('CumulativeQuantity') or o.get('cumulative_quantity') or 0), 'order': o, }
+        return result
+
+    def close(self):
+        self._order_shm.close(unlink=True)
+        self._publisher.close()
+        self._executor.shutdown(wait=False)
+"""
+Order book poller — fetches XTS order book every 1s.
+Runs inside order_reconciler.py process.
+"""
+import asyncio
+import json
+import sqlite3
+import os
+from typing import List, Dict, Optional
+from utils.logger import logger
+import config
+
+_cached_xt = None   # ← cached XTSConnect, created once
+
+def _load_token_from_db() -> Optional[Dict]:
+    db_path = os.path.abspath("shared_tokens.db")
+    try:
+        conn   = sqlite3.connect(db_path)
+        cursor = conn.cursor()
+        cursor.execute("SELECT value FROM tokens WHERE key = 'xts_interactive_token'")
+        result = cursor.fetchone()
+        conn.close()
+        if result:
+            return json.loads(result[0])
+    except Exception as e:
+        logger.error(f"❌ OrderBook: token load failed: {e}")
+    return None
+
+
+def _get_or_create_xt():
+    """Return cached XTSConnect — create only once, reuse forever."""
+    global _cached_xt
+    if _cached_xt is not None:
+        return _cached_xt
+    token_data = _load_token_from_db()
+    if not token_data:
+        return None
+    try:
+        from Connect import XTSConnect
+        import cred
+        xt = XTSConnect(cred.API_KEY_I, cred.API_SECRET_I, "WEBAPI")
+        xt._set_common_variables(
+            token_data['token'],
+            token_data.get('userID'),
+            token_data.get('isInvestorClient')
+        )
+        xt.isInvestorClient = False
+        _cached_xt = xt
+        logger.info("✅ OrderBook: XTSConnect instance cached.")
+        return _cached_xt
+    except Exception as e:
+        logger.error(f"❌ OrderBook: failed to create XTSConnect: {e}")
+        return None
+
+
+async def fetch_order_book_raw(executor) -> List[dict]:
+    """Fetch full XTS order book using cached XTSConnect instance."""
+    global _cached_xt
+
+    xt = _get_or_create_xt()
+    if not xt:
+        logger.error("OrderBook: no XTS instance available")
+        return []
+
+    def _fetch():
+        global _cached_xt
+        try:
+            import cred
+            client_id = getattr(cred, 'clientID', None)
+            response  = xt.get_order_book(clientID=client_id)
+            if response and response.get('type') == 'success':
+                result = response.get('result', {})
+                if isinstance(result, dict):
+                    return result.get('orderList', []) or result.get('OrderList', [])
+                elif isinstance(result, list):
+                    return result
+            return []
+        except Exception as e:
+            logger.error(f"❌ OrderBook fetch error: {e}")
+            _cached_xt = None   # reset so next call recreates on token expiry
+            return []
+
+    try:
+        loop   = asyncio.get_event_loop()
+        orders = await asyncio.wait_for(
+            loop.run_in_executor(executor, _fetch),
+            timeout=5.0   # ← reduced from 10s
+        )
+        return orders or []
+    except asyncio.TimeoutError:
+        logger.warning("OrderBook: fetch timed out")
+        return []
+    except Exception as e:
+        logger.error(f"❌ OrderBook fetch failed: {e}")
+        return []
+"""
+Per-trade parallel verifier.
+Reads raw order book → matches order IDs → returns verified fills.
+"""
+import asyncio
+from typing import List, Dict
+from utils.logger import logger
+from utils.helpers import get_ist_now
+
+
+async def verify_all_trades(
+    pending:    Dict[str, dict],   # batch_name → {order_ids, trade_uid, attempts}
+    order_book: List[dict],
+    db,
+) -> Dict[str, dict]:
+    """
+    Verify all pending batches in parallel.
+    Returns {batch_name: result_dict}
+    """
+    book_map: Dict[str, dict] = {
+        str(o.get('AppOrderID') or o.get('app_order_id') or ''): o
+        for o in order_book
+        if o.get('AppOrderID') or o.get('app_order_id')
+    }
+
+    tasks = {
+        batch_name: _verify_single(batch_name, batch, book_map, db)
+        for batch_name, batch in pending.items()
+    }
+
+    results = await asyncio.gather(*tasks.values(), return_exceptions=True)
+    return {
+        name: res
+        for name, res in zip(tasks.keys(), results)
+        if isinstance(res, dict)
+    }
+
+
+async def _verify_single(
+    batch_name: str,
+    batch:      dict,
+    book_map:   Dict[str, dict],
+    db,
+) -> dict:
+    order_ids  = batch['order_ids']
+    trade_uid  = batch['trade_uid']
+    attempts   = batch['attempts']
+
+    verified       = []
+    failed         = []
+    still_pending  = []
+
+    for oid in order_ids:
+        order = book_map.get(str(oid))
+        if not order:
+            still_pending.append(oid)
+            continue
+
+        status = str(
+            order.get('OrderStatus') or order.get('order_status') or ''
+        ).upper()
+
+        if status in ['FILLED', 'COMPLETE', 'TRADED', 'EXECUTED']:
+            verified.append({'order_id': oid, 'status': status, 'order': order})
+            if db:
+                try:
+                    loop = asyncio.get_event_loop()
+                    await loop.run_in_executor(
+                        None, db.update_order_status, oid, status, order
+                    )
+                except Exception as e:
+                    logger.warning(f"DB update failed for {oid}: {e}")
+
+        elif status in ['CANCELLED', 'REJECTED', 'CANCELED']:
+            failed.append({ 'order_id': oid, 'status':   status, 'reason':   order.get('CancelRejectReason', 'Unknown'), })
+        else:
+            still_pending.append(oid)
+
+    all_resolved = len(still_pending) == 0
+    timed_out    = attempts >= 5
+
+    if not (all_resolved or timed_out):
+        return None   # not done yet
+
+    if timed_out and still_pending:
+        logger.warning(f"⚠ [{batch_name}] timed out — {len(still_pending)} unresolved")
+        failed += [ {'order_id': oid, 'status': 'TIMEOUT', 'reason': 'Not found after 5 attempts'} for oid in still_pending ]
+
+    logger.info(f"✅ [{batch_name}] {len(verified)}/{len(order_ids)} filled, {len(failed)} failed | trade={trade_uid}")
+    return { 'batch_name': batch_name, 'trade_uid':  trade_uid, 'timestamp':  get_ist_now().isoformat(), 'verified':   verified, 'failed':     failed, 'total':      len(order_ids), 'status':     'complete', }
+"""
+Database Manager - SQLite Operations with Config Support
+"""
+import sqlite3
+import json
+import threading
+from typing import Dict, List, Optional
+from utils.logger import logger
+from utils.helpers import get_ist_date_str
+import config
+
+
+class Database:
+    """SQLite Database Manager with thread-safe operations"""
+    
+    def __init__(self, db_name: str = config.DATABASE_NAME):
+        self.db_name = db_name
+        self.conn = None
+        self.cursor = None
+        self.lock = threading.Lock()
+        self.init_db()
+    
+    def init_db(self):
+        """Initialize database tables"""
+        try:
+            self.conn = sqlite3.connect(self.db_name, check_same_thread=False)
+            self.conn.row_factory = sqlite3.Row  # Enable dict-like access
+            self.cursor = self.conn.cursor()
+            
+            # ══════════════════════════════════════════════════════════════
+            # ORDERS TABLE
+            # ══════════════════════════════════════════════════════════════
+            self.cursor.execute("""
+                CREATE TABLE IF NOT EXISTS orders (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    app_order_id TEXT UNIQUE,
+                    order_unique_id TEXT,
+                    exchange_order_id TEXT,
+                    symbol TEXT,
+                    trading_symbol TEXT,
+                    exchange_segment TEXT,
+                    exchange_instrument_id INTEGER,
+                    order_side TEXT,
+                    order_type TEXT,
+                    product_type TEXT,
+                    order_quantity INTEGER,
+                    order_price REAL,
+                    order_stop_price REAL,
+                    order_status TEXT,
+                    order_avg_price REAL,
+                    cumulative_quantity INTEGER,
+                    leaves_quantity INTEGER,
+                    cancel_reject_reason TEXT,
+                    order_generated_datetime TEXT,
+                    exchange_transact_time TEXT,
+                    last_update_datetime TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    created_date TEXT
+                )
+            """)
+            
+            # ══════════════════════════════════════════════════════════════
+            # STRADDLES TABLE - UPDATED with Delta-Neutral & Config
+            # ══════════════════════════════════════════════════════════════
+            self.cursor.execute("""
+                CREATE TABLE IF NOT EXISTS straddles (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    straddle_id TEXT UNIQUE,
+                    trade_uid TEXT,
+                    symbol TEXT,
+                    strike INTEGER,
+                    expiry_date TEXT,
+                    exchange_segment INTEGER,
+                    exchange_name TEXT,
+                    product_type TEXT,
+                    expiry TEXT,
+                    
+                    -- Lots and Quantities (Delta-Neutral Support)
+                    pe_lots INTEGER,
+                    ce_lots INTEGER,
+                    lots INTEGER,
+                    pe_quantity INTEGER,
+                    ce_quantity INTEGER,
+                    quantity INTEGER, -- Kept for compatibility
+                    initial_pe_quantity INTEGER,
+                    initial_ce_quantity INTEGER,
+                    total_quantity INTEGER,
+                    lot_size INTEGER DEFAULT 0,
+                    
+                    -- CE Details
+                    ce_token INTEGER,
+                    ce_symbol TEXT,
+                    ce_order_id TEXT,
+                    ce_app_order_id TEXT,
+                    ce_entry_price REAL,
+                    ce_delta REAL,
+                    ce_gamma REAL,
+                    ce_theta REAL,
+                    ce_vega REAL,
+                    ce_iv REAL,
+                    
+                    -- PE Details
+                    pe_token INTEGER,
+                    pe_symbol TEXT,
+                    pe_order_id TEXT,
+                    pe_app_order_id TEXT,
+                    pe_entry_price REAL,
+                    pe_delta REAL,
+                    pe_gamma REAL,
+                    pe_theta REAL,
+                    pe_vega REAL,
+                    pe_iv REAL,
+                    
+                    -- Greeks & Delta-Neutral
+                    net_delta REAL,
+                    delta_neutral INTEGER DEFAULT 0,
+                    
+                    -- Premium & Status
+                    total_premium REAL,
+                    status TEXT DEFAULT 'PENDING',
+                    execution_time REAL,
+                    
+                    -- Config-Based Trading
+                    config TEXT,
+                    entry_spot REAL,
+                    spot_price REAL,
+                    fut_token INTEGER,
+                    sl_points REAL,
+                    
+                    -- Timestamps
+                    entry_timestamp TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    closed_at TIMESTAMP,
+                    created_date TEXT,
+                    realized_pnl REAL DEFAULT 0,
+                    psqf_percentage REAL DEFAULT 0
+                )
+            """)
+            
+            # ══════════════════════════════════════════════════════════════
+            # MIGRATION: Add missing columns if they don't exist
+            # ══════════════════════════════════════════════════════════════
+            self._migrate_database()
+            
+            self.conn.commit()
+            logger.info("✅ Database initialized")
+            
+        except Exception as e:
+            logger.error(f"❌ Database init error: {e}")
+            raise
+    
+    def _migrate_database(self):
+        """Add missing columns to existing tables"""
+        try:
+            # Check if trade_uid column exists
+            self.cursor.execute("PRAGMA table_info(straddles)")
+            columns = [col[1] for col in self.cursor.fetchall()]
+            
+            # Add trade_uid if missing
+            if 'trade_uid' not in columns:
+                logger.info("🔄 Migrating database: Adding trade_uid column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN trade_uid TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: trade_uid added")
+            
+            # Add ce_app_order_id if missing
+            if 'ce_app_order_id' not in columns:
+                logger.info("🔄 Migrating database: Adding ce_app_order_id column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN ce_app_order_id TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: ce_app_order_id added")
+            
+            # Add pe_app_order_id if missing
+            if 'pe_app_order_id' not in columns:
+                logger.info("🔄 Migrating database: Adding pe_app_order_id column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN pe_app_order_id TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: pe_app_order_id added")
+            
+            if 'lot_size' not in columns:
+                logger.info("🔄 Migrating database: Adding lot_size column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN lot_size INTEGER DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: lot_size added")
+
+
+            # Add ce_gamma if missing
+            if 'ce_gamma' not in columns:
+                logger.info("🔄 Migrating database: Adding ce_gamma column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN ce_gamma REAL DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: ce_gamma added")
+            
+            # Add pe_gamma if missing
+            if 'pe_gamma' not in columns:
+                logger.info("🔄 Migrating database: Adding pe_gamma column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN pe_gamma REAL DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: pe_gamma added")
+            
+            # Add ce_theta if missing
+            if 'ce_theta' not in columns:
+                logger.info("🔄 Migrating database: Adding ce_theta column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN ce_theta REAL DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: ce_theta added")
+            
+            # Add pe_theta if missing
+            if 'pe_theta' not in columns:
+                logger.info("🔄 Migrating database: Adding pe_theta column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN pe_theta REAL DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: pe_theta added")
+
+            # Add entry_timestamp if missing
+            if 'entry_timestamp' not in columns:
+                logger.info("🔄 Migrating database: Adding entry_timestamp column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN entry_timestamp TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: entry_timestamp added")
+
+            if 'expiry_date' not in columns:
+                logger.info("🔄 Migrating database: Adding expiry_date column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN expiry_date TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: expiry_date added")
+
+            if 'exchange_segment' not in columns:
+                logger.info("🔄 Migrating database: Adding exchange_segment column")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN exchange_segment INTEGER")
+                self.conn.commit()
+                logger.info("✅ Migration complete: exchange_segment added")
+
+            if 'exchange_name' not in columns:
+                logger.info("🔄 Migrating database: Adding exchange_name TEXT")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN exchange_name TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: exchange_name added")
+
+            if 'product_type' not in columns:
+                logger.info("🔄 Migrating database: Adding product_type TEXT")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN product_type TEXT")
+                self.conn.commit()
+                logger.info("✅ Migration complete: product_type added")
+
+            if 'initial_pe_quantity' not in columns:
+                logger.info("🔄 Migrating database: Adding initial_pe_quantity INTEGER")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN initial_pe_quantity INTEGER")
+                self.conn.commit()
+                logger.info("✅ Migration complete: initial_pe_quantity added")
+
+            if 'initial_ce_quantity' not in columns:
+                logger.info("🔄 Migrating database: Adding initial_ce_quantity INTEGER")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN initial_ce_quantity INTEGER")
+                self.conn.commit()
+                logger.info("✅ Migration complete: initial_ce_quantity added")
+
+            if 'ce_vega' not in columns:
+                logger.info("🔄 Migrating database: Adding ce_vega REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN ce_vega REAL")
+                self.conn.commit()
+                logger.info("✅ Migration complete: ce_vega added")
+
+            if 'ce_iv' not in columns:
+                logger.info("🔄 Migrating database: Adding ce_iv REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN ce_iv REAL")
+                self.conn.commit()
+                logger.info("✅ Migration complete: ce_iv added")
+
+            if 'pe_vega' not in columns:
+                logger.info("🔄 Migrating database: Adding pe_vega REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN pe_vega REAL")
+                self.conn.commit()
+                logger.info("✅ Migration complete: pe_vega added")
+
+            if 'pe_iv' not in columns:
+                logger.info("🔄 Migrating database: Adding pe_iv REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN pe_iv REAL")
+                self.conn.commit()
+                logger.info("✅ Migration complete: pe_iv added")
+
+            if 'spot_price' not in columns:
+                logger.info("🔄 Migrating database: Adding spot_price REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN spot_price REAL")
+                self.conn.commit()
+                logger.info("✅ Migration complete: spot_price added")
+
+            if 'fut_token' not in columns:
+                logger.info("🔄 Migrating database: Adding fut_token INTEGER")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN fut_token INTEGER")
+                self.conn.commit()
+                logger.info("✅ Migration complete: fut_token added")
+
+            if 'closed_at' not in columns:
+                logger.info("🔄 Migrating database: Adding closed_at TIMESTAMP")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN closed_at TIMESTAMP")
+                self.conn.commit()
+                logger.info("✅ Migration complete: closed_at added")
+                
+            if 'realized_pnl' not in columns:
+                logger.info("🔄 Migrating database: Adding realized_pnl REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN realized_pnl REAL DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: realized_pnl added")
+                
+            if 'psqf_percentage' not in columns:
+                logger.info("🔄 Migrating database: Adding psqf_percentage REAL")
+                self.cursor.execute("ALTER TABLE straddles ADD COLUMN psqf_percentage REAL DEFAULT 0")
+                self.conn.commit()
+                logger.info("✅ Migration complete: psqf_percentage added")
+            
+        except Exception as e:
+            logger.error(f"❌ Migration error: {e}")
+            # Don't raise, continue with existing schema
+    
+    def insert_order(self, order_data: Dict):
+        """Insert/update order"""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    INSERT OR REPLACE INTO orders (
+                        app_order_id, order_unique_id, exchange_order_id, symbol,
+                        trading_symbol, exchange_segment, exchange_instrument_id,
+                        order_side, order_type, product_type, order_quantity,
+                        order_price, order_stop_price, order_status, order_avg_price,
+                        cumulative_quantity, leaves_quantity, cancel_reject_reason,
+                        order_generated_datetime, exchange_transact_time, last_update_datetime,
+                        created_date
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    str(order_data.get('AppOrderID')),
+                    order_data.get('OrderUniqueIdentifier'),
+                    order_data.get('ExchangeOrderID'),
+                    order_data.get('Symbol', ''),
+                    order_data.get('TradingSymbol', ''),
+                    order_data.get('ExchangeSegment'),
+                    order_data.get('ExchangeInstrumentID'),
+                    order_data.get('OrderSide'),
+                    order_data.get('OrderType'),
+                    order_data.get('ProductType'),
+                    order_data.get('OrderQuantity'),
+                    order_data.get('OrderPrice', 0),
+                    order_data.get('OrderStopPrice', 0),
+                    order_data.get('OrderStatus'),
+                    order_data.get('OrderAverageTradedPrice', 0),
+                    order_data.get('CumulativeQuantity', 0),
+                    order_data.get('LeavesQuantity', 0),
+                    order_data.get('CancelRejectReason', ''),
+                    order_data.get('OrderGeneratedDateTime'),
+                    order_data.get('ExchangeTransactTime'),
+                    order_data.get('LastUpdateDateTime'),
+                    get_ist_date_str()
+                ))
+                self.conn.commit()
+            except Exception as e:
+                logger.error(f"Insert order error: {e}")
+    
+    def insert_straddle(self, straddle_data: Dict):
+        """Insert straddle with delta-neutral support"""
+        with self.lock:
+            try:
+                # --- NEW: Handle config object ---
+                config_json = None
+                if 'config' in straddle_data and isinstance(straddle_data['config'], dict):
+                    config_json = json.dumps(straddle_data['config'])
+
+                # Define the full list of columns in the correct order
+                columns = [
+                    'straddle_id', 'trade_uid', 'symbol', 'strike', 'expiry', 'expiry_date', 'exchange_segment',
+                    'exchange_name', 'product_type', 'pe_lots', 'ce_lots', 'lots', 'pe_quantity', 'ce_quantity',
+                    'quantity', 'initial_pe_quantity', 'initial_ce_quantity', 'total_quantity', 'lot_size',
+                    'ce_token', 'ce_symbol', 'ce_order_id', 'ce_app_order_id', 'ce_entry_price', 'ce_delta',
+                    'ce_gamma', 'ce_theta', 'ce_vega', 'ce_iv',
+                    'pe_token', 'pe_symbol', 'pe_order_id', 'pe_app_order_id', 'pe_entry_price', 'pe_delta',
+                    'pe_gamma', 'pe_theta', 'pe_vega', 'pe_iv',
+                    'net_delta', 'delta_neutral', 'total_premium', 'status', 'execution_time', 'entry_spot',
+                    'spot_price', 'fut_token', 'config', 'sl_points', 'entry_timestamp', 'closed_at', 'created_date',
+                    'realized_pnl', 'psqf_percentage'
+                ]
+
+                # Prepare the values tuple, ensuring all keys are safely accessed
+                values = (
+                    straddle_data['straddle_id'],
+                    straddle_data.get('trade_uid', straddle_data['straddle_id']),
+                    straddle_data['symbol'],
+                    straddle_data['strike'],
+                    straddle_data.get('expiry', ''),
+                    straddle_data.get('expiry_date'),
+                    straddle_data.get('exchange_segment'),
+                    straddle_data.get('exchange_name'),
+                    straddle_data.get('product_type'),
+                    straddle_data.get('pe_lots', straddle_data.get('lots', 1)),
+                    straddle_data.get('ce_lots', straddle_data.get('lots', 1)),
+                    straddle_data.get('lots', 1),
+                    straddle_data.get('pe_quantity', 0),
+                    straddle_data.get('ce_quantity', 0),
+                    straddle_data.get('quantity', 0),
+                    straddle_data.get('initial_pe_quantity', 0),
+                    straddle_data.get('initial_ce_quantity', 0),
+                    straddle_data.get('total_quantity', 0),
+                    straddle_data.get('lot_size', 0),
+                    straddle_data['ce_token'],
+                    straddle_data['ce_symbol'],
+                    straddle_data.get('ce_order_id', ''),
+                    straddle_data.get('ce_app_order_id', ''),
+                    straddle_data.get('ce_entry_price', 0),
+                    straddle_data.get('ce_delta', 0),
+                    straddle_data.get('ce_gamma', 0.0),
+                    straddle_data.get('ce_theta', 0.0),
+                    straddle_data.get('ce_vega', 0.0),
+                    straddle_data.get('ce_iv', 0.0),
+                    straddle_data['pe_token'],
+                    straddle_data['pe_symbol'],
+                    straddle_data.get('pe_order_id', ''),
+                    straddle_data.get('pe_app_order_id', ''),
+                    straddle_data.get('pe_entry_price', 0),
+                    straddle_data.get('pe_delta', 0),
+                    straddle_data.get('pe_gamma', 0.0),
+                    straddle_data.get('pe_theta', 0.0),
+                    straddle_data.get('pe_vega', 0.0),
+                    straddle_data.get('pe_iv', 0.0),
+                    straddle_data.get('net_delta', 0),
+                    1 if straddle_data.get('delta_neutral', False) else 0,
+                    straddle_data.get('total_premium', 0),
+                    straddle_data.get('status', 'ACTIVE'),
+                    straddle_data.get('execution_time', 0),
+                    straddle_data.get('entry_spot', 0),
+                    straddle_data.get('spot_price', 0),
+                    straddle_data.get('fut_token'),
+                    config_json,
+                    straddle_data.get('sl_points', 0.0),
+                    straddle_data.get('entry_timestamp', ''),
+                    straddle_data.get('closed_at'), # Can be None
+                    get_ist_date_str(),
+                    straddle_data.get('realized_pnl', 0.0),
+                    straddle_data.get('psqf_percentage', 0.0)
+                )
+
+                logger.debug(f"Columns: {len(columns)}, Values: {len(values)}")
+                
+                self.cursor.execute(f"""
+                    INSERT OR REPLACE INTO straddles (
+                        {','.join(columns)}
+                    ) VALUES ({','.join(['?'] * len(columns))})
+                """, values)
+                self.conn.commit()
+                logger.info(f"💾 Straddle saved: {straddle_data['straddle_id']}")
+            except Exception as e:
+                logger.error(f"Insert straddle error: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+
+    def update_order_status(self, app_order_id: str, status: str, order_data: Dict):
+        """
+        Update the status and other relevant fields of an existing order.
+        This method is crucial for the reconciler to persist order state changes.
+        """
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    UPDATE orders SET
+                        order_status = ?,
+                        order_avg_price = ?,
+                        cumulative_quantity = ?,
+                        leaves_quantity = ?,
+                        cancel_reject_reason = ?,
+                        exchange_transact_time = ?,
+                        last_update_datetime = ?
+                    WHERE app_order_id = ?
+                """, (
+                    status,
+                    order_data.get('OrderAverageTradedPrice', 0) or order_data.get('order_avg_price', 0),
+                    order_data.get('CumulativeQuantity', 0) or order_data.get('cumulative_quantity', 0),
+                    order_data.get('LeavesQuantity', 0) or order_data.get('leaves_quantity', 0),
+                    order_data.get('CancelRejectReason', ''),
+                    order_data.get('ExchangeTransactTime'),
+                    order_data.get('LastUpdateDateTime'),
+                    app_order_id
+                ))
+                self.conn.commit()
+            except Exception as e:
+                logger.error(f"❌ Update order status error for {app_order_id}: {e}")
+    
+    def update_straddle_entry_prices(self, straddle_id: str, ce_price: float, pe_price: float):
+        """Update straddle with fill prices"""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    UPDATE straddles 
+                    SET ce_entry_price = ?, pe_entry_price = ?, 
+                        total_premium = (? + ?) * quantity,
+                        status = 'FILLED'
+                    WHERE straddle_id = ? OR trade_uid = ?
+                """, (ce_price, pe_price, ce_price, pe_price, straddle_id, straddle_id))
+                self.conn.commit()
+                logger.info(f"✅ {straddle_id}: CE=₹{ce_price}, PE=₹{pe_price}")
+            except Exception as e:
+                logger.error(f"Update error: {e}")
+    
+    def update_straddle_config(self, straddle_id: str, config: Dict, sl_points: float):
+        """Store config with straddle"""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    UPDATE straddles 
+                    SET config = ?, sl_points = ?
+                    WHERE straddle_id = ? OR trade_uid = ?
+                """, (json.dumps(config), sl_points, straddle_id, straddle_id))
+                
+                self.conn.commit()
+                logger.info(f"✅ Config saved: {straddle_id}")
+                
+            except Exception as e:
+                logger.error(f"❌ Save config error: {e}")
+    
+    def update_straddle_status(self, straddle_id: str, status: str):
+        """Update straddle status"""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    UPDATE straddles 
+                    SET status = ?,
+                        closed_at = CASE WHEN ? LIKE 'CLOSED%' THEN CURRENT_TIMESTAMP ELSE closed_at END
+                    WHERE straddle_id = ? OR trade_uid = ?
+                """, (status, status, straddle_id, straddle_id))
+                
+                self.conn.commit()
+                logger.info(f"✅ Status updated: {straddle_id} -> {status}")
+                
+            except Exception as e:
+                logger.error(f"❌ Update status error: {e}")
+    
+    def update_straddle_strike(self, trade_uid: str, new_strike: int):
+        """Update the strike price of a straddle after a roll."""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    UPDATE straddles 
+                    SET strike = ?
+                    WHERE trade_uid = ? OR straddle_id = ?
+                """, (new_strike, trade_uid, trade_uid))
+                self.conn.commit()
+                logger.info(f"✅ Strike updated for {trade_uid} -> {new_strike}")
+            except Exception as e:
+                logger.error(f"❌ Update strike error for {trade_uid}: {e}")
+
+    def get_straddle_by_id(self, straddle_id: str) -> Optional[Dict]:
+        """Get straddle by ID"""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    SELECT * FROM straddles WHERE straddle_id = ? OR trade_uid = ?
+                """, (straddle_id, straddle_id))
+                
+                row = self.cursor.fetchone()
+                if row:
+                    result = dict(row)
+                    # Parse config JSON if present
+                    if result.get('config'):
+                        try:
+                            result['config'] = json.loads(result['config'])
+                        except:
+                            pass
+                    return result
+                return None
+                
+            except Exception as e:
+                logger.error(f"❌ Get straddle error: {e}")
+                return None
+    
+    def get_orders_by_trade_id(self, trade_uid: str) -> List[Dict]:
+        """
+        Fetches all orders from the database for a specific trade UID.
+        This is a more efficient replacement for fetching all orders and filtering in Python.
+        """
+        with self.lock:
+            try:
+                # The trade_uid is part of the order_unique_id (e.g., BUILD_ny1234_... or HEDGE_ny1234_...)
+                self.cursor.execute("SELECT * FROM orders WHERE order_unique_id LIKE ?", (f'%{trade_uid}%',))
+                rows = self.cursor.fetchall()
+                orders = [dict(row) for row in rows]
+
+                logger.info(f"🔍 Found {len(orders)} orders in DB for trade {trade_uid} via get_orders_by_trade_id.")
+                return orders
+            except Exception as e:
+                logger.error(f"❌ Database error in get_orders_by_trade_id for {trade_uid}: {e}")
+                return []
+
+    def get_todays_orders(self) -> List[Dict]:
+        """Get today's orders"""
+        with self.lock:
+            try:
+                today = get_ist_date_str()
+                self.cursor.execute("""
+                    SELECT * FROM orders 
+                    WHERE created_date = ? 
+                    ORDER BY created_at DESC
+                """, (today,))
+                rows = self.cursor.fetchall()
+                return [dict(row) for row in rows]
+            except Exception as e:
+                logger.error(f"Get orders error: {e}")
+                return []
+    
+    def get_todays_straddles(self) -> List[Dict]:
+        """Get today's straddles"""
+        with self.lock:
+            try:
+                today = get_ist_date_str()
+                self.cursor.execute("""
+                    SELECT * FROM straddles 
+                    WHERE created_date = ? 
+                    ORDER BY created_at DESC
+                """, (today,))
+                rows = self.cursor.fetchall()
+                result = []
+                for row in rows:
+                    straddle = dict(row)
+                    # Parse config JSON if present
+                    if straddle.get('config'):
+                        try:
+                            straddle['config'] = json.loads(straddle['config'])
+                        except:
+                            pass
+                    result.append(straddle)
+                return result
+            except Exception as e:
+                logger.error(f"Get straddles error: {e}")
+                return []
+    
+    def get_active_straddles(self) -> List[Dict]:
+        """Get active straddles"""
+        with self.lock:
+            try:
+                today = get_ist_date_str()
+                self.cursor.execute("""
+                    SELECT * FROM straddles 
+                    WHERE status IN ('FILLED', 'ACTIVE', 'PENDING','SQUARING-OFF') 
+                    AND created_date = ?
+                    ORDER BY created_at DESC
+                """, (today,))
+                rows = self.cursor.fetchall()
+                result = []
+                for row in rows:
+                    straddle = dict(row)
+                    # Parse config JSON if present
+                    if straddle.get('config'):
+                        try:
+                            straddle['config'] = json.loads(straddle['config'])
+                        except:
+                            pass
+                    result.append(straddle)
+                return result
+            except Exception as e:
+                logger.error(f"Get active straddles error: {e}")
+                return []
+    
+    def get_all_straddles(self) -> List[Dict]:
+        """Get all straddles (for debugging)"""
+        with self.lock:
+            try:
+                self.cursor.execute("""
+                    SELECT * FROM straddles 
+                    ORDER BY created_at DESC
+                """)
+                rows = self.cursor.fetchall()
+                result = []
+                for row in rows:
+                    straddle = dict(row)
+                    if straddle.get('config'):
+                        try:
+                            straddle['config'] = json.loads(straddle['config'])
+                        except:
+                            pass
+                    result.append(straddle)
+                return result
+            except Exception as e:
+                logger.error(f"Get all straddles error: {e}")
+                return []
+    
+    def insert_orders_bulk(self, orders_data: List[Dict]):
+        """Insert/update a batch of orders in a single transaction."""
+        if not orders_data:
+            return
+
+        with self.lock:
+            try:
+                # Prepare data for executemany
+                records_to_insert = []
+                for order_data in orders_data:
+                    record = (
+                        str(order_data.get('AppOrderID')),
+                        order_data.get('OrderUniqueIdentifier'),
+                        order_data.get('ExchangeOrderID'),
+                        order_data.get('Symbol', ''),
+                        order_data.get('TradingSymbol', ''),
+                        order_data.get('ExchangeSegment'),
+                        order_data.get('ExchangeInstrumentID'),
+                        order_data.get('OrderSide'),
+                        order_data.get('OrderType'),
+                        order_data.get('ProductType'),
+                        order_data.get('OrderQuantity'),
+                        order_data.get('OrderPrice', 0),
+                        order_data.get('OrderStopPrice', 0),
+                        order_data.get('OrderStatus'),
+                        order_data.get('OrderAverageTradedPrice', 0),
+                        order_data.get('CumulativeQuantity', 0),
+                        order_data.get('LeavesQuantity', 0),
+                        order_data.get('CancelRejectReason', ''),
+                        order_data.get('OrderGeneratedDateTime'),
+                        order_data.get('ExchangeTransactTime'),
+                        order_data.get('LastUpdateDateTime'),
+                        get_ist_date_str()
+                    )
+                    records_to_insert.append(record)
+
+                # Use a single transaction for bulk insert/replace
+                self.cursor.execute("BEGIN TRANSACTION")
+                self.cursor.executemany("""
+                    INSERT OR REPLACE INTO orders (app_order_id, order_unique_id, exchange_order_id, symbol, trading_symbol, exchange_segment, exchange_instrument_id, order_side, order_type, product_type, order_quantity, order_price, order_stop_price, order_status, order_avg_price, cumulative_quantity, leaves_quantity, cancel_reject_reason, order_generated_datetime, exchange_transact_time, last_update_datetime, created_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, records_to_insert)
+                self.conn.commit()
+                logger.info(f"✅ Bulk inserted/updated {len(records_to_insert)} orders.")
+            except Exception as e:
+                logger.error(f"Bulk insert orders error: {e}")
+                self.conn.rollback() # Rollback on error
+
+    def close(self):
+        """Close database"""
+        if self.conn:
+            self.conn.close()
+            logger.info("🔒 Database closed")

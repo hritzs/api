@@ -1,0 +1,119 @@
+
+============================================================
+  SNAPSHOT — started at 2026-05-04 09:14:24
+============================================================
+
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260504.log
+[2026-05-04 09:14:24] [OUT] 2026-05-04 09:14:24 [INFO] ================================================================================
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-05-04 09:14:25] [ERR] INFO:     Started server process [9288]
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ================================================================================
+[2026-05-04 09:14:25] [ERR] INFO:     Waiting for application startup.
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ================================================================================
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Database initialized
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Database initialized
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Attached to shared memory for prices.
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Attached to ChainSHM for BANKNIFTY
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Attached to ChainSHM for FINNIFTY
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Attached to ChainSHM for MIDCPNIFTY
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Attached to ChainSHM for SENSEX
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Initialized local cache for option chains.
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ================================================================================
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ================================================================================
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ NIFTY chain ready — fut_ltp=24063.55
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-05-04 09:14:25] [ERR] INFO:     Application startup complete.
+[2026-05-04 09:14:25] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-05-04 09:14:25] [ERR] INFO:     ('127.0.0.1', 58714) - "WebSocket /ws/snapshots" [accepted]
+[2026-05-04 09:14:25] [OUT] 2026-05-04 09:14:25 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-05-04 09:14:25] [ERR] INFO:     connection open
+[2026-05-04 09:14:26] [OUT] INFO:     127.0.0.1:58764 - "GET /health HTTP/1.1" 200 OK
+[2026-05-04 09:14:55] [OUT] 2026-05-04 09:14:55 [INFO] 📸 Snapshotter: cycle #31, 0 trades, 1 WS clients
+[2026-05-04 09:15:25] [OUT] 2026-05-04 09:15:25 [INFO] 📸 Snapshotter: cycle #61, 0 trades, 1 WS clients
+[2026-05-04 09:15:55] [OUT] 2026-05-04 09:15:55 [INFO] 📸 Snapshotter: cycle #91, 0 trades, 1 WS clients
+
+[2026-05-04 09:16:05] [SYSTEM] Process terminated.
+
+============================================================
+  SNAPSHOT — started at 2026-05-04 09:16:13
+============================================================
+
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ================================================================================
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 📝 Logger initialized - Console + File: logs\trading_20260504.log
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ================================================================================
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 🚀 Starting Snapshot Service on port 8003
+[2026-05-04 09:16:13] [ERR] INFO:     Started server process [11080]
+[2026-05-04 09:16:13] [ERR] INFO:     Waiting for application startup.
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ================================================================================
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 🚀 STARTING SNAPSHOT SERVICE
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ================================================================================
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Database initialized
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Database initialized
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Attached to shared memory for prices.
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Attached to ChainSHM for NIFTY
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Attached to ChainSHM for BANKNIFTY
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Initialized local cache for option chains.
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ================================================================================
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ SNAPSHOT SERVICE READY on port 8003
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO]    WS:  ws://localhost:8003/ws/snapshots
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ================================================================================
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 🔥 Pre-warming NIFTY option chain in background...
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ NIFTY chain ready — fut_ltp=24174.25
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 📸 Snapshot compute loop started (1s interval)
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 📸 Snapshotter: cycle #1, 0 trades, 0 WS clients
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 📬 Verification listener running on PULL socket 5566
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] 📬 Force snapshot listener running on PULL socket 5567
+[2026-05-04 09:16:13] [ERR] INFO:     Application startup complete.
+[2026-05-04 09:16:13] [ERR] INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+[2026-05-04 09:16:13] [ERR] INFO:     ('127.0.0.1', 59121) - "WebSocket /ws/snapshots" [accepted]
+[2026-05-04 09:16:13] [OUT] 2026-05-04 09:16:13 [INFO] ✅ Snapshot WS client connected. Total: 1
+[2026-05-04 09:16:13] [ERR] INFO:     connection open
+[2026-05-04 09:16:15] [OUT] INFO:     127.0.0.1:59223 - "GET /health HTTP/1.1" 200 OK
+[2026-05-04 09:16:43] [OUT] 2026-05-04 09:16:43 [INFO] 📸 Snapshotter: cycle #31, 0 trades, 1 WS clients
+[2026-05-04 09:17:13] [OUT] 2026-05-04 09:17:13 [INFO] 📸 Snapshotter: cycle #61, 0 trades, 1 WS clients
+[2026-05-04 09:17:44] [OUT] 2026-05-04 09:17:44 [INFO] 📸 Snapshotter: cycle #91, 0 trades, 1 WS clients
+[2026-05-04 09:18:14] [OUT] 2026-05-04 09:18:14 [INFO] 📸 Snapshotter: cycle #121, 0 trades, 1 WS clients
+[2026-05-04 09:18:44] [OUT] 2026-05-04 09:18:44 [INFO] 📸 Snapshotter: cycle #151, 0 trades, 1 WS clients
+[2026-05-04 09:19:14] [OUT] 2026-05-04 09:19:14 [INFO] 📸 Snapshotter: cycle #181, 0 trades, 1 WS clients
+[2026-05-04 09:19:44] [OUT] 2026-05-04 09:19:44 [INFO] 📸 Snapshotter: cycle #211, 0 trades, 1 WS clients
+[2026-05-04 09:20:14] [OUT] 2026-05-04 09:20:14 [INFO] 📸 Snapshotter: cycle #241, 0 trades, 1 WS clients
+[2026-05-04 09:20:45] [OUT] 2026-05-04 09:20:45 [INFO] 📸 Snapshotter: cycle #271, 0 trades, 1 WS clients
+[2026-05-04 09:21:15] [OUT] 2026-05-04 09:21:15 [INFO] 📸 Snapshotter: cycle #301, 0 trades, 1 WS clients
+[2026-05-04 09:21:45] [OUT] 2026-05-04 09:21:45 [INFO] 📸 Snapshotter: cycle #331, 0 trades, 1 WS clients
+[2026-05-04 09:22:15] [OUT] 2026-05-04 09:22:15 [INFO] 📸 Snapshotter: cycle #361, 0 trades, 1 WS clients
+[2026-05-04 09:22:45] [OUT] 2026-05-04 09:22:45 [INFO] 📸 Snapshotter: cycle #391, 0 trades, 1 WS clients
+[2026-05-04 09:23:15] [OUT] 2026-05-04 09:23:15 [INFO] 📸 Snapshotter: cycle #421, 0 trades, 1 WS clients
+[2026-05-04 09:23:46] [OUT] 2026-05-04 09:23:46 [INFO] 📸 Snapshotter: cycle #451, 0 trades, 1 WS clients
+[2026-05-04 09:24:17] [OUT] 2026-05-04 09:24:17 [INFO] 📸 Snapshotter: cycle #482, 0 trades, 1 WS clients
+[2026-05-04 09:24:47] [OUT] 2026-05-04 09:24:47 [INFO] 📸 Snapshotter: cycle #512, 0 trades, 1 WS clients
+[2026-05-04 09:25:17] [OUT] 2026-05-04 09:25:17 [INFO] 📸 Snapshotter: cycle #542, 0 trades, 1 WS clients
+[2026-05-04 09:25:47] [OUT] 2026-05-04 09:25:47 [INFO] 📸 Snapshotter: cycle #572, 0 trades, 1 WS clients
+[2026-05-04 09:26:17] [OUT] 2026-05-04 09:26:17 [INFO] 📸 Snapshotter: cycle #602, 0 trades, 1 WS clients
+[2026-05-04 09:26:47] [OUT] 2026-05-04 09:26:47 [INFO] 📸 Snapshotter: cycle #632, 0 trades, 1 WS clients
+[2026-05-04 09:27:18] [OUT] 2026-05-04 09:27:18 [INFO] 📸 Snapshotter: cycle #662, 0 trades, 1 WS clients
+[2026-05-04 09:27:48] [OUT] 2026-05-04 09:27:48 [INFO] 📸 Snapshotter: cycle #692, 0 trades, 1 WS clients
+[2026-05-04 09:28:18] [OUT] 2026-05-04 09:28:18 [INFO] 📸 Snapshotter: cycle #722, 0 trades, 1 WS clients
+[2026-05-04 09:28:48] [OUT] 2026-05-04 09:28:48 [INFO] 📸 Snapshotter: cycle #752, 0 trades, 1 WS clients
+[2026-05-04 09:29:18] [OUT] 2026-05-04 09:29:18 [INFO] 📸 Snapshotter: cycle #782, 0 trades, 1 WS clients
+[2026-05-04 09:29:49] [OUT] 2026-05-04 09:29:49 [INFO] 📸 Snapshotter: cycle #812, 0 trades, 1 WS clients
+[2026-05-04 09:30:19] [OUT] 2026-05-04 09:30:19 [INFO] 📸 Snapshotter: cycle #842, 0 trades, 1 WS clients
+[2026-05-04 09:30:49] [OUT] 2026-05-04 09:30:49 [INFO] 📸 Snapshotter: cycle #872, 0 trades, 1 WS clients
+[2026-05-04 09:31:19] [OUT] 2026-05-04 09:31:19 [INFO] 📸 Snapshotter: cycle #902, 0 trades, 1 WS clients
+[2026-05-04 09:31:49] [OUT] 2026-05-04 09:31:49 [INFO] 📸 Snapshotter: cycle #932, 0 trades, 1 WS clients
+[2026-05-04 09:32:19] [OUT] 2026-05-04 09:32:19 [INFO] 📸 Snapshotter: cycle #962, 0 trades, 1 WS clients
+[2026-05-04 09:32:50] [OUT] 2026-05-04 09:32:50 [INFO] 📸 Snapshotter: cycle #992, 0 trades, 1 WS clients
+[2026-05-04 09:33:20] [OUT] 2026-05-04 09:33:20 [INFO] 📸 Snapshotter: cycle #1022, 0 trades, 1 WS clients
+[2026-05-04 09:33:50] [OUT] 2026-05-04 09:33:50 [INFO] 📸 Snapshotter: cycle #1052, 0 trades, 1 WS clients
+[2026-05-04 09:34:20] [OUT] 2026-05-04 09:34:20 [INFO] 📸 Snapshotter: cycle #1082, 0 trades, 1 WS clients
+[2026-05-04 09:34:50] [OUT] 2026-05-04 09:34:50 [INFO] 📸 Snapshotter: cycle #1112, 0 trades, 1 WS clients
+
+[2026-05-04 09:35:20] [SYSTEM] Process terminated.

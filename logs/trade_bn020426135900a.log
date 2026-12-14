@@ -1,0 +1,170 @@
+2026-04-02 13:58:12 [INFO] 🚀 Process for trade bn020426135900a started.
+2026-04-02 13:58:12 [INFO] ✅ Database initialized
+2026-04-02 13:58:12 [INFO] ✅ EventBus initialized
+2026-04-02 13:58:12 [INFO] 📋 Priority: HEDGE(1) > SL(2) > SQF(3) > ROLL(4) > MON(5)
+2026-04-02 13:58:12 [INFO] ✅ Global EventBus set
+2026-04-02 13:58:12 [INFO] ✅ Local event bus initialized for bn020426135900a
+2026-04-02 13:58:12 [INFO] ✅ Handler registered: hedge_needed
+2026-04-02 13:58:12 [INFO] ✅ Handler registered: sl_triggered
+2026-04-02 13:58:12 [INFO] ✅ Handler registered: square_off_needed
+2026-04-02 13:58:12 [INFO] ✅ Handler registered: time_to_square_off
+2026-04-02 13:58:12 [INFO] ✅ Handler registered: partial_square_off_needed
+2026-04-02 13:58:12 [INFO] ✅ Handler registered: roll_needed
+2026-04-02 13:58:12 [INFO] ✅ Event handlers registered: hedge | sl | square_off (manual/auto) | partial_sqoff | roll
+2026-04-02 13:58:12 [INFO] Worker cache seeded with 2 orders for bn020426135900a.
+2026-04-02 13:58:12 [INFO] ✅ Market Data Client initialized.
+2026-04-02 13:58:12 [INFO] ✅ SLMonitor initialized: bn020426135900a
+2026-04-02 13:58:12 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 13:59:00
+2026-04-02 13:58:12 [INFO] ✅ HedgeMonitor initialized: bn020426135900a
+2026-04-02 13:58:12 [INFO]    Interval: 60.0s | Start: 13:59:00
+2026-04-02 13:58:12 [INFO] ✅ RollMonitor initialized: bn020426135900a
+2026-04-02 13:58:12 [INFO]    Interval: 60.0s | Start: 13:59:00 | Div: 2.0
+2026-04-02 13:58:12 [INFO] ✅ SquareOffMonitor initialized for bn020426135900a at 15:27:00
+2026-04-02 13:58:12 [INFO] ✅ StraddlePriceMonitor initialized: bn020426135900a | Interval: 10.0s
+2026-04-02 13:58:12 [INFO] ✅ All monitors initialized for bn020426135900a
+2026-04-02 13:58:12 [INFO] ✅ TradeManager created: bn020426135900a
+2026-04-02 13:58:12 [INFO] 📊 Starting all monitors for trade: bn020426135900a
+2026-04-02 13:58:12 [INFO] 🛡️ SLMonitor enabled: bn020426135900a | First check in 48s
+2026-04-02 13:58:12 [INFO] ✅ HedgeMonitor enabled for bn020426135900a | First check in 48s
+2026-04-02 13:58:12 [INFO] 🔄 RollMonitor enabled: bn020426135900a | First check in 48s
+2026-04-02 13:58:12 [INFO] ⏹️ SquareOffMonitor enabled: bn020426135900a | Exit at 15:27:00
+2026-04-02 13:58:12 [INFO] 🎯 StraddlePriceMonitor enabled: bn020426135900a | Initial HWM: 3394.50
+2026-04-02 13:58:12 [INFO] 📨 Command received: UPDATE_CONFIG for bn020426135900a
+2026-04-02 13:58:12 [INFO] [bn020426135900a] Updating configuration: {'symbol': 'BANKNIFTY', 'size': 1, 'entry_time': '13:59:00', 'exit_time': '15:27:00', 'sl_bps': 14, 'hedge_div': 57, 'straddle_div': 4, 'roll_straddle_div': 0.2, 'hedge_monitor_interval': 60.0, 'sl_monitor_interval': 60.0, 'roll_monitor_interval': 60.0, 'roll_flag_check_interval': 60.0, 'hedge_frac': 1.0, 'straddle_price_drop_trigger': 0.0, 'straddle_price_monitor_interval': 10.0, 'hedge_start_time': '13:59:00', 'sl_start_time': '13:59:00', 'roll_start_time': '13:59:00', 'order_lots_per_call': 1, 'buy_buffer': 2, 'sell_buffer': 2}
+2026-04-02 13:58:12 [INFO] 🛑 Stopping all monitors for trade: bn020426135900a
+2026-04-02 13:58:12 [INFO] 🛑 SLMonitor disabled: bn020426135900a
+2026-04-02 13:58:12 [INFO] 🛑 HedgeMonitor disabled for bn020426135900a.
+2026-04-02 13:58:12 [INFO] 🛑 RollMonitor disabled: bn020426135900a
+2026-04-02 13:58:12 [INFO] 🛑 SquareOffMonitor disabled for bn020426135900a.
+2026-04-02 13:58:12 [INFO] 🛑 StraddlePriceMonitor disabled: bn020426135900a
+2026-04-02 13:58:12 [INFO] 🚌 EventBus processing started
+2026-04-02 13:58:12 [INFO] 🚀 Listening to Market Data Service stream on tcp://localhost:5561...
+2026-04-02 13:58:12 [INFO] 💾 Straddle saved: bn020426135900a
+2026-04-02 13:58:12 [INFO] [bn020426135900a] Updated config saved to DB.
+2026-04-02 13:58:12 [INFO] ✅ SLMonitor initialized: bn020426135900a
+2026-04-02 13:58:12 [INFO]    SL BPS: 14.0 | Interval: 60.0s | Start: 13:59:00
+2026-04-02 13:58:12 [INFO] ✅ HedgeMonitor initialized: bn020426135900a
+2026-04-02 13:58:12 [INFO]    Interval: 60.0s | Start: 13:59:00
+2026-04-02 13:58:12 [INFO] ✅ RollMonitor initialized: bn020426135900a
+2026-04-02 13:58:12 [INFO]    Interval: 60.0s | Start: 13:59:00 | Div: 0.2
+2026-04-02 13:58:12 [INFO] ✅ SquareOffMonitor initialized for bn020426135900a at 15:27:00
+2026-04-02 13:58:12 [INFO] ✅ StraddlePriceMonitor initialized: bn020426135900a | Interval: 10.0s
+2026-04-02 13:58:12 [INFO] ✅ All monitors initialized for bn020426135900a
+2026-04-02 13:58:12 [INFO] 📊 Starting all monitors for trade: bn020426135900a
+2026-04-02 13:58:12 [INFO] 🛡️ SLMonitor enabled: bn020426135900a | First check in 48s
+2026-04-02 13:58:12 [INFO] ✅ HedgeMonitor enabled for bn020426135900a | First check in 48s
+2026-04-02 13:58:12 [INFO] 🔄 RollMonitor enabled: bn020426135900a | First check in 48s
+2026-04-02 13:58:12 [INFO] ⏹️ SquareOffMonitor enabled: bn020426135900a | Exit at 15:27:00
+2026-04-02 13:58:12 [INFO] 🎯 StraddlePriceMonitor enabled: bn020426135900a | Initial HWM: 3394.50
+2026-04-02 13:58:12 [INFO] ✅ [bn020426135900a] Monitors restarted with new config.
+2026-04-02 13:58:20 [INFO] Received and updated option chain for NIFTY via ZMQ.
+2026-04-02 13:58:21 [INFO] 📨 Command received: SQUARE_OFF for bn020426135900a
+2026-04-02 13:58:21 [WARNING] Process for trade bn020426135900a not found. Executing square-off in main process.
+2026-04-02 13:58:21 [INFO] ℹ️  Trade bn020426135900a marked as 'closing' to prevent concurrent actions.
+2026-04-02 13:58:21 [WARNING] ⚠️ Could not find TradeManager for bn020426135900a to stop monitors, but proceeding with square-off.
+2026-04-02 13:58:21 [INFO] ✅ Status updated: bn020426135900a -> SQUARING-OFF
+2026-04-02 13:58:21 [INFO] 🔄 Status updated: bn020426135900a -> SQUARING-OFF (monitors will now pause)
+2026-04-02 13:58:21 [INFO] 🛡️  Checking for delta neutralization before squaring off bn020426135900a...
+2026-04-02 13:58:21 [INFO] 🔌 ZMQ PUSH socket connected to snapshot service (force) on port 5567
+2026-04-02 13:58:21 [INFO] ⚡ Force snapshot triggered for bn020426135900a via ZMQ.
+2026-04-02 13:58:21 [INFO] ✅ Delta (-1.08) is within tolerance (30.0). No pre-square-off hedge needed.
+2026-04-02 13:58:21 [INFO] 🔄 Auto-initializing OrderExecutor for worker (User: 213)
+2026-04-02 13:58:21 [INFO]    Using clientID: '*****' for order placement in worker.
+2026-04-02 13:58:21 [INFO] ✅ OrderExecutor initialized (max_concurrent=20)
+2026-04-02 13:58:21 [INFO] ✅ Global OrderExecutor set (max_concurrent=20)
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] ⏹️  SQUARE OFF | Trade UID: bn020426135900a
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] 🔍 Calculating net open positions for bn020426135900a from order history...
+2026-04-02 13:58:21 [INFO] Found 2 orders in temp cache for bn020426135900a. Merging for square-off.
+2026-04-02 13:58:21 [INFO] Found 2 filled orders for bn020426135900a.
+2026-04-02 13:58:21 [INFO] ✅ Net positions calculated: 2 legs.
+2026-04-02 13:58:21 [INFO] ✅ Verified lot_size: 30
+2026-04-02 13:58:21 [INFO] 📊 Position summary: 2 legs
+2026-04-02 13:58:21 [INFO]    51000 PE SELL: 30 (1 lots x 30)
+2026-04-02 13:58:21 [INFO]    51000 CE SELL: 30 (1 lots x 30)
+2026-04-02 13:58:21 [INFO]    Chunk  1: BUY 1 lots PE 67415, BUY 1 lots CE 67414
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] 🔄 CHUNKED EXECUTION PLAN (min_lots_per_order based on max leg lots)
+2026-04-02 13:58:21 [INFO]    Total chunks: 1
+2026-04-02 13:58:21 [INFO]    Legs: 51000 PE SELL, 51000 CE SELL
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] ⚡ Executing SQUARE OFF chunk 1/1 (Re-Exec Attempt 1) with 2 orders.
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] ⚡ SQF_bn020426135900a_CHUNK1_ATTEMPT1 | Total: 2 orders | Max Retries: 2
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] 🔄 Calculating limit prices for 2 orders in 'SQF_bn020426135900a_CHUNK1_ATTEMPT1 (Attempt 1/3)'...
+2026-04-02 13:58:21 [INFO] ✅ Price [SQF_bn020426135900a_1775118501425619] BUY | Bid=1690.70 Ask=1697.70 Buffer=2.0 → 1699.70
+2026-04-02 13:58:21 [INFO]    → Final price [SQF_bn020426135900a_1775118501425619]: 1699.70
+2026-04-02 13:58:21 [INFO] ✅ Price [SQF_bn020426135900a_1775118501425620] BUY | Bid=1706.00 Ask=1712.70 Buffer=2.0 → 1714.70
+2026-04-02 13:58:21 [INFO]    → Final price [SQF_bn020426135900a_1775118501425620]: 1714.70
+2026-04-02 13:58:21 [INFO] Received and updated option chain for BANKNIFTY via ZMQ.
+2026-04-02 13:58:21 [INFO] ✅ [NSE] BUY PE: OrderID=1110025874
+2026-04-02 13:58:21 [INFO] ✅ [NSE] BUY CE: OrderID=1110025875
+2026-04-02 13:58:21 [INFO] ⚡ [SQF_bn020426135900a_CHUNK1_ATTEMPT1 (Attempt 1/3)] 2/2 | ✅ 2 | ❌ 0
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] ✅ SQF_bn020426135900a_CHUNK1_ATTEMPT1 FINAL | Time: 0.05s
+2026-04-02 13:58:21 [INFO] ✅ Success: 2/2 | ❌ Failed: 0
+2026-04-02 13:58:21 [INFO]    NSE_BUY_PE: 30 @ ₹1692.85
+2026-04-02 13:58:21 [INFO]    NSE_BUY_CE: 30 @ ₹1707.60
+2026-04-02 13:58:21 [INFO] ====================================================================================================
+2026-04-02 13:58:21 [INFO] 📊 Verifying chunk 1 (Attempt 1), verification 1/3 for 2 orders...
+2026-04-02 13:58:21 [INFO] 📊 Polling verification for 2 orders (Timeout: 5.0s)...
+2026-04-02 13:58:21 [INFO] Received and updated option chain for FINNIFTY via ZMQ.
+2026-04-02 13:58:22 [INFO] ✅ [SQF_bn020426135900a_CHUNK1_ATTEMPT1_VERIFY1] FILLED: 1110025875 @ ₹1706.30
+2026-04-02 13:58:22 [INFO] ⏳ [SQF_bn020426135900a_CHUNK1_ATTEMPT1_VERIFY1] NEW: 1110025874 — waiting for exchange fill (pass 1)...
+2026-04-02 13:58:22 [WARNING] ⚠️ [SQF_bn020426135900a_CHUNK1_ATTEMPT1_VERIFY1] NEW→STALE: 1110025874 stuck for 2 polls. Cancelling for re-exec.
+2026-04-02 13:58:22 [INFO] ✅ Stale NEW order 1110025874 cancelled — will re-execute.
+2026-04-02 13:58:22 [INFO] 🔄 Order SQF_bn020426135900a_1775118501425619 marked for re-execution in this chunk.
+2026-04-02 13:58:22 [INFO] Corrected success tracking: Removed 1 orders that were cancelled for re-execution in this attempt.
+2026-04-02 13:58:22 [INFO] 🔄 Re-executing 1 orders within chunk 1 (Attempt 2) | buffer=2x...
+2026-04-02 13:58:22 [INFO] Received and updated option chain for MIDCPNIFTY via ZMQ.
+2026-04-02 13:58:23 [INFO] ⚡ Executing SQUARE OFF chunk 1/1 (Re-Exec Attempt 2) with 1 orders.
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] ⚡ SQF_bn020426135900a_CHUNK1_ATTEMPT2 | Total: 1 orders | Max Retries: 2
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] 🔄 Calculating limit prices for 1 orders in 'SQF_bn020426135900a_CHUNK1_ATTEMPT2 (Attempt 1/3)'...
+2026-04-02 13:58:23 [INFO] ✅ Price [SQF_bn020426135900a_] BUY | Bid=1699.70 Ask=1703.60 Buffer=4.0 → 1707.60
+2026-04-02 13:58:23 [INFO]    → Final price [SQF_bn020426135900a_]: 1707.60
+2026-04-02 13:58:23 [INFO] ✅ [NSE] BUY PE: OrderID=1110025876
+2026-04-02 13:58:23 [INFO] ⚡ [SQF_bn020426135900a_CHUNK1_ATTEMPT2 (Attempt 1/3)] 1/1 | ✅ 1 | ❌ 0
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] ✅ SQF_bn020426135900a_CHUNK1_ATTEMPT2 FINAL | Time: 0.05s
+2026-04-02 13:58:23 [INFO] ✅ Success: 1/1 | ❌ Failed: 0
+2026-04-02 13:58:23 [INFO]    NSE_BUY_PE: 30 @ ₹1692.85
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] 📊 Verifying chunk 1 (Attempt 2), verification 1/3 for 1 orders...
+2026-04-02 13:58:23 [INFO] 📊 Polling verification for 1 orders (Timeout: 5.0s)...
+2026-04-02 13:58:23 [INFO] ✅ [SQF_bn020426135900a_CHUNK1_ATTEMPT2_VERIFY1] FILLED: 1110025876 @ ₹1703.20
+2026-04-02 13:58:23 [INFO] Inserting 4 total verified square-off orders into DB for bn020426135900a...
+2026-04-02 13:58:23 [INFO] ⚡ Force snapshot triggered for bn020426135900a via ZMQ.
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] ⚡ EXECUTION COMPLETE: 2/2 | Time: 2.24s
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] ✅ SQUARE-OFF_bn020426135900a COMPLETE | Time: 2.27s
+2026-04-02 13:58:23 [INFO] ✅ Placed: 2/2 | ❌ Failed to Place: 0 | ❌ Verification Failures: 0
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO]    51000 CE SELL: 30 @ ₹1706.30
+2026-04-02 13:58:23 [INFO]    51000 PE SELL: 30 @ ₹1703.20
+2026-04-02 13:58:23 [INFO] 🔍 Found 5 orders in DB for trade bn020426135900a via get_orders_by_trade_id.
+2026-04-02 13:58:23 [INFO] Found 2 recent fills to merge for PnL calculation.
+2026-04-02 13:58:23 [INFO] Added 2 new orders from recent_fills for PnL calculation.
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] 💰 REALIZED P&L CALCULATION for bn020426135900a
+2026-04-02 13:58:23 [INFO]    Total Sell Value: ₹101,835.00
+2026-04-02 13:58:23 [INFO]    Total Buy Value:  ₹102,285.00
+2026-04-02 13:58:23 [INFO]    Realized P&L:     ₹-450.00
+2026-04-02 13:58:23 [INFO] ====================================================================================================
+2026-04-02 13:58:23 [INFO] 💾 Straddle saved: bn020426135900a
+2026-04-02 13:58:23 [INFO] ✅ Saved realized PnL (₹-450.00) and set status to CLOSED_SQF for bn020426135900a (Verified).
+2026-04-02 13:58:23 [INFO] ✅ Final snapshot for bn020426135900a broadcasted to UI after full square-off.
+2026-04-02 13:58:23 [INFO] ℹ️  Trade bn020426135900a unmarked as 'closing'.
+2026-04-02 13:58:23 [INFO] Finalizing: Inserting 4 verified orders into DB for bn020426135900a...
+2026-04-02 13:58:23 [INFO] 🛑 Shutting down trade process for bn020426135900a.
+2026-04-02 13:58:23 [INFO] 🛑 Stopping all monitors for trade: bn020426135900a
+2026-04-02 13:58:23 [INFO] 🛑 SLMonitor disabled: bn020426135900a
+2026-04-02 13:58:23 [INFO] 🛑 HedgeMonitor disabled for bn020426135900a.
+2026-04-02 13:58:23 [INFO] 🛑 RollMonitor disabled: bn020426135900a
+2026-04-02 13:58:23 [INFO] 🛑 SquareOffMonitor disabled for bn020426135900a.
+2026-04-02 13:58:23 [INFO] 🛑 StraddlePriceMonitor disabled: bn020426135900a
